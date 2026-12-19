@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+*.dll
+*.exe
+.DS_Store
+# never commit media or personal working data
+*.mp4
+*.mov
+*.mp3
+*.wav
+*.veg
+*.veg.bak
+style/
+spend_ledger.json

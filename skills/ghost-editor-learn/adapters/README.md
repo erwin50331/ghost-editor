@@ -1,0 +1,52 @@
+# Timeline export adapters
+
+`music_cues.py` needs, for each of your old projects, two CSV files in `style/timelines/`.
+Any editor works as long as you can produce these columns. Only VEGAS Pro 21 has been tested.
+
+## `<project>_events.csv`
+
+| column | meaning |
+|---|---|
+| track_index | track number, top = 0 |
+| track_name | track name as shown in the editor |
+| track_kind | `audio` or `video` |
+| track_muted | `True` / `False` |
+| start_s, end_s, length_s | where the event sits on the timeline, seconds |
+| media | full path of the source file (only the file name is used) |
+| take_name | optional |
+| take_offset_s | where inside the source file the event starts (the "in point"), seconds |
+| fade_in_s, fade_out_s | fade lengths, seconds |
+| event_gain | event volume, 1 = unchanged |
+| muted | `True` / `False` |
+| playback_rate | 1 = normal speed |
+
+## `<project>_envelopes.csv`
+
+| column | meaning |
+|---|---|
+| track_index, track_name | which track |
+| envelope | envelope type; `Volume` is the one used |
+| time_s | timeline position, seconds |
+| value | envelope value at that point |
+
+Then map each project to its finished video in `style/timelines/map.json`:
+`{"MyTrip2024": "my_trip_2024"}` where the right side is the video's file name in `style/videos/` without extension.
+If the names are already the same you can skip the map.
+
+## Status
+
+| Editor | How to export | Status |
+|---|---|---|
+| VEGAS Pro 21 | `vegas/ExportTimeline.cs` (Tools > Scripting > Run Script) | **tested** |
+| DaVinci Resolve | Python scripting API: `Timeline.GetItemListInTrack()`, `TimelineItem.GetStart()/GetLeftOffset()`; or export an EDL/FCPXML and convert | not tested |
+| Premiere Pro | ExtendScript/UXP: `sequence.audioTracks[i].clips[j]` gives `start`, `end`, `inPoint`, `projectItem.getMediaPath()` | not tested |
+| Final Cut Pro | File > Export XML (FCPXML), then parse `asset-clip` `offset` / `start` / `duration` | not tested |
+| CapCut / 剪映 | no public scripting API; the draft JSON file in the project folder holds the same data, but its format changes between versions | not tested |
+
+If you write an adapter for another editor, please send a pull request.
+
+## Why this step matters
+
+An AI looking at a finished video cannot hear the music reliably. It can guess "music is playing" from the
+loudness, but not which song, which part of it, or how loud. Your project file knows exactly. This step is
+also a deliberate requirement: only the person who edited the videos has the project files.

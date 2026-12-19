@@ -1,0 +1,100 @@
+---
+name: ghost-editor-learn
+description: Learn a creator's own editing style from their past finished videos and their own editing project files, and write a style guide an AI editor can follow. Use when the user wants an AI to learn how they edit, build a personal editing style guide, or analyze the music, pacing, text and sound effects of their own old projects. Works with any genre and any editing software that can export its timeline. Requires the user's own project files.
+---
+
+# Ghost Editor: learn
+
+You help a video creator turn their own past videos into a written editing style guide (`style/style_guide.md`).
+Their next videos are then cut with the companion skill `ghost-editor-cut`.
+
+Talk to the user in the language they write in. Keep the tone plain. The user decides; you prepare, propose and do the tedious work.
+
+## Step 0. Ownership check (always first, never skip)
+
+Before touching any video, ask:
+
+> Are these videos your own work, or do you have the owner's permission to learn from them?
+
+- **Yes** → follow the full workflow below.
+- **No / not sure** → do only a technique study: run steps 1–3, then `synthesize.py <style> study`, which writes
+  general learning notes. Do not write a style guide, do not write a prompt that imitates the creator,
+  and do not hand anything to `ghost-editor-cut`. Explain why in one sentence: this toolkit is for
+  continuing your own style, not copying someone else's.
+
+The full workflow also needs the user's **own editing project files** (step 4). If they cannot provide them,
+the music chapter of the guide will be guesswork; say so and mark it as inferred.
+
+## What you need
+
+- Python 3.10+ with `numpy librosa matplotlib anthropic`, and `ffmpeg`/`ffprobe` on PATH.
+- The user's own Anthropic API key in the `ANTHROPIC_API_KEY` environment variable (steps 3, 5, 6).
+  Never ask the user to paste the key into chat or into a file.
+- 3–8 finished videos is a good amount. More costs more and adds little.
+
+Scripts are in `scripts/` next to this file. Every script takes the style folder as its first argument.
+
+## Workflow
+
+### 1. Set up the folder
+```
+python scripts/init_style.py <path>/style --creator "<channel name>" --genre "<travel vlog | documentary | ...>" --language "<language for the guide>"
+```
+This creates:
+```
+style/
+├── ghost.json      settings: model, prices, budget cap, genre, guide language
+├── videos/         finished videos + optional <id>.info.json {"title": ...}
+├── timelines/      timeline exports from the editing software + map.json
+├── songs/          the original song files used in those videos
+├── music/          (output) cue sheets and song analysis
+├── notes/          (output) segment notes
+├── profiles/       (output) one profile per video
+└── work/           (output) frames, stats, charts
+```
+Ask the user to put files in. Ask for paths when you do not know them; do not guess.
+Check `ghost.json` prices against current Anthropic pricing and set `budget_cap_usd` with the user.
+
+### 2. Local analysis (free)
+```
+python scripts/analyze.py <style>
+```
+Cut detection, frame sampling, per-second audio numbers and a timeline chart per video. Roughly real time or faster.
+
+### 3. Segment notes (API, Batch = half price)
+```
+python scripts/batch_notes.py <style> estimate
+```
+Tell the user the estimate and wait for a yes. Then `submit`, and later `collect` (batches can take up to 24 h, usually much less).
+
+### 4. Real music data from project files (free)
+Have the user export each old project's timeline into `style/timelines/` (see `adapters/README.md`;
+VEGAS users run `adapters/vegas/ExportTimeline.cs`). Fill `timelines/map.json` if project and video names differ.
+```
+python scripts/music_cues.py <style>
+```
+Song files the user no longer has can be skipped; the cue sheet still records name, timing and fades but not BPM or sections.
+
+### 5. Profiles and music analysis (API, normal price)
+```
+python scripts/synthesize.py <style> estimate
+python scripts/synthesize.py <style> profiles
+python scripts/synthesize.py <style> music
+```
+
+### 6. Style guide
+```
+python scripts/synthesize.py <style> guide
+```
+Then read `style/style_guide.md` with the user. Ask what feels wrong; they know their own work better than any analysis.
+Edit the guide by hand together until they agree. Facts they correct override the analysis.
+
+## Rules
+
+- Never modify or delete the user's original videos, songs or project files. Scripts only read them.
+- Estimate cost before every paid step and keep a running total; the ledger is `style/spend_ledger.json`.
+- Do not put real names of private people into notes or the guide. Public song artist names are fine.
+- Mark inferences as inferred. Do not invent numbers.
+- `templates/style_guide_template.md` shows the chapter layout. `examples/` in the repository has one real
+  guide (a travel vlog). It is only an example of the format: every creator's guide must come from their own videos,
+  and a different genre will look very different.

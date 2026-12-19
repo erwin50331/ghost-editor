@@ -1,0 +1,126 @@
+"""Steps 5-6 - turn notes and music data into profiles and the style guide (normal API price).
+
+python synthesize.py <style> estimate     rough cost of all remaining calls, sends nothing
+python synthesize.py <style> profiles     style/profiles/<id>.md, one call per video
+python synthesize.py <style> music        style/music/<id>_music.md, one call per video (needs music/cues.json)
+python synthesize.py <style> guide        style/style_guide.md, one call
+python synthesize.py <style> study        ONLY for videos the user does not own: style/notes/technique_notes.md
+Each step skips files that already exist, so it is safe to re-run after a failure.
+"""
+import os, sys, json, glob
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from common import *
+
+
+def ask(sd, cfg, label, system, content, max_tokens=32000):
+    check_budget(sd, cfg)
+    c = client()
+    with c.messages.stream(model=cfg["model"], max_tokens=max_tokens, system=system,
+                           messages=[{"role": "user", "content": content}]) as s:
+        m = s.get_final_message()
+    usd = record(sd, cfg, label, m.usage.input_tokens, m.usage.output_tokens)
+    print(f"{label}: ${usd:.2f}, total ${spent(sd):.2f}", flush=True)
+    return "".join(x.text for x in m.content if x.type == "text")
+
+
+def stats_line(st):
+    s = st["shot_len_s"]
+    return (f"duration {st['duration_s']/60:.1f} min, {st['n_shots']} shots, shot length mean {s['mean']:.1f}s "
+            f"median {s['median']:.1f}s p10 {s['p10']:.1f}s p90 {s['p90']:.1f}s max {s['max']:.0f}s; "
+            f"cuts per minute {st['cuts_per_minute']}; BPM {st['global_bpm']:.0f}; "
+            f"cuts on beat {st['cuts_on_beat_fraction']} vs random {st['cuts_on_beat_random_baseline']}")
+
+
+def notes_of(sd, vid):
+    segs = sorted(glob.glob(path(sd, "notes", vid[:40] + "__s*.md")))
+    return "\n\n".join(f"### Segment {os.path.basename(p)[-6:-3]}\n" + open(p, encoding="utf-8").read() for p in segs)
+
+
+def stats_of(v):
+    return json.load(open(os.path.join(v["work"], "stats.json"), encoding="utf-8"))
+
+
+def profiles(sd, cfg):
+    sysmsg = fill(prompt("video_profile"), cfg)
+    for v in videos(sd):
+        out = path(sd, "profiles", v["id"] + ".md")
+        if os.path.exists(out):
+            continue
+        content = [{"type": "text", "text": f"Video: {v['title']}\nStats: {stats_line(stats_of(v))}\n\nTimeline chart:"},
+                   image_block(os.path.join(v["work"], "timeline.png"), "image/png"),
+                   {"type": "text", "text": "Segment observations:\n\n" + notes_of(sd, v["id"])}]
+        open(out, "w", encoding="utf-8").write(ask(sd, cfg, "profile " + v["id"], sysmsg, content))
+
+
+def music(sd, cfg):
+    cues = json.load(open(path(sd, "music", "cues.json"), encoding="utf-8"))
+    songs = json.load(open(path(sd, "music", "songs.json"), encoding="utf-8"))
+    sysmsg = fill(prompt("music_profile"), cfg)
+    titles = {v["id"]: v for v in videos(sd)}
+    for vid, d in cues.items():
+        out = path(sd, "music", vid + "_music.md")
+        if os.path.exists(out) or vid not in titles:
+            continue
+        st = stats_of(titles[vid]); cuts = st["cuts"]
+        near = lambda t: round(min(abs(t - x) for x in cuts), 2) if cuts else None
+        for q in d["music_cues"]:
+            q["nearest_cut_to_start_s"] = near(q["video_start"]); q["nearest_cut_to_end_s"] = near(q["video_end"])
+        used = {q["artist"] + " - " + q["title"] for q in d["music_cues"]}
+        info = {k: v for k, v in songs.items() if any(u.split(" - ")[-1][:15] in k for u in used)}
+        prof = open(path(sd, "profiles", vid + ".md"), encoding="utf-8").read()
+        txt = (f"Video: {titles[vid]['title']} ({st['duration_s']:.0f}s)\n\nMUSIC CUES:\n{json.dumps(d['music_cues'], ensure_ascii=False)}"
+               f"\n\nORIGINAL SONG ANALYSIS:\n{json.dumps(info, ensure_ascii=False)}\n\nVIDEO EDITING PROFILE:\n{prof}")
+        open(out, "w", encoding="utf-8").write(ask(sd, cfg, "music " + vid, sysmsg, txt))
+
+
+def guide(sd, cfg):
+    out = path(sd, "style_guide.md")
+    if os.path.exists(out):
+        print("style_guide.md exists; delete or rename it to regenerate"); return
+    cues_p = path(sd, "music", "cues.json")
+    cues = json.load(open(cues_p, encoding="utf-8")) if os.path.exists(cues_p) else {}
+    parts = []
+    for v in videos(sd):
+        part = f"# {v['title']}\nStats: {stats_line(stats_of(v))}\n\n## Picture profile\n" + \
+               open(path(sd, "profiles", v["id"] + ".md"), encoding="utf-8").read()
+        mp = path(sd, "music", v["id"] + "_music.md")
+        if os.path.exists(mp):
+            d = cues.get(v["id"], {})
+            sheet = "\n".join(f"  {q['video_start']:.0f}-{q['video_end']:.0f}s {q['artist']} - {q['title']} "
+                              f"(song {q['song_in']:.0f}-{q['song_out']:.0f}/{q['song_duration']:.0f}s, fade "
+                              f"{q['fade_in']:.1f}/{q['fade_out']:.1f}, gap {q['gap_or_overlap_from_prev_s']}, "
+                              f"note: {q['editor_note_in_filename']})" for q in d.get("music_cues", []))
+            sfx = "\n".join(f"  {x['t']:.1f}s [{x['track']}] {x['name']}" for x in d.get("sfx_candidates", []))
+            part += f"\n\n## Music cue sheet\n{sheet}\n\n## Music analysis\n" + open(mp, encoding="utf-8").read()
+            part += f"\n\n## Sound-effect events ({len(d.get('sfx_candidates', []))})\n{sfx}"
+        else:
+            part += "\n\n(No project-file music data for this video: music chapter must be marked [inferred].)"
+        parts.append(part)
+    open(out, "w", encoding="utf-8").write(
+        ask(sd, cfg, "style guide", fill(prompt("style_guide"), cfg), [{"type": "text", "text": "\n\n".join(parts)}], 48000))
+    print("wrote", out)
+
+
+def study(sd, cfg):
+    out = path(sd, "notes", "technique_notes.md")
+    txt = "\n\n".join(f"# {v['title']}\nStats: {stats_line(stats_of(v))}\n\n" + notes_of(sd, v["id"]) for v in videos(sd))
+    open(out, "w", encoding="utf-8").write(ask(sd, cfg, "technique notes", fill(prompt("technique_notes"), cfg), txt, 8000))
+    print("wrote", out)
+
+
+def estimate(sd, cfg):
+    tin = tout = 0
+    for v in videos(sd):
+        if not os.path.exists(path(sd, "profiles", v["id"] + ".md")):
+            tin += len(notes_of(sd, v["id"])) / 3.5 + 2000; tout += 2500
+        if not os.path.exists(path(sd, "music", v["id"] + "_music.md")):
+            tin += 30000; tout += 2000
+    tin += 60000; tout += 12000   # final guide
+    print(f"~{tin/1e6:.2f}M input, ~{tout/1e3:.0f}k output tokens, about ${price(cfg, tin, tout):.2f} "
+          f"(spent so far ${spent(sd):.2f}, cap ${cfg['budget_cap_usd']})")
+
+
+if __name__ == "__main__":
+    sd = style_dir(); cfg = load_config(sd)
+    cmd = sys.argv[2] if len(sys.argv) > 2 else "estimate"
+    {"estimate": estimate, "profiles": profiles, "music": music, "guide": guide, "study": study}[cmd](sd, cfg)
