@@ -6,7 +6,7 @@ python preview.py <timeline.json> [--out preview.mp4] [--height 720] [--start S 
 - Audio, music and sound effects are mixed with their in points, gains, fades and volume envelopes.
 - Output is always STEREO: a mono preview sounds about 3 dB louder on two speakers than it measures.
 - Text is drawn with libass as an approximation. Sizes are calibrated to VEGAS Titles & Text
-  (1 point = 1.79 px at 720p); the editor's own check render is the real reference for text.
+  (in a 4K project 1 point = 1.79 px at 720p; VEGAS text scales inversely with project height); the editor's own check render is the real reference for text.
 Keep previews short (the new section plus a few seconds before) and under ~20 MB so they open on a phone.
 """
 import os, sys, json, argparse, subprocess, tempfile
@@ -46,7 +46,7 @@ def write_ass(tl, path, W, H, t0):
             bg = st.get("background")
             styles[key] = name
             styles[name + "_def"] = (
-                f"Style: {name},{st['font']},{st['size'] * PX_PER_PT_720 * k:.0f},{ass_color(st['color'])},&H000000FF,"
+                f"Style: {name},{st['font']},{st['size'] * PX_PER_PT_720 * (2160 / tl['project']['height']) * k:.0f},{ass_color(st['color'])},&H000000FF,"
                 f"{ass_color(st['outline_color'])},{ass_color(bg) if bg else '&H80000000'},{-1 if st['bold'] else 0},0,0,0,100,100,0,0,"
                 f"{3 if bg else 1},{st['outline'] * 0.3 * k:.1f},{2 * k if st['shadow'] else 0:.1f},5,0,0,0,1")
         x, y = st["x"] * W, (1 - st["y"]) * H
