@@ -1,6 +1,6 @@
 ---
 name: ghost-editor-cut
-description: Edit a creator's new video in their own style, section by section, from a style guide made with ghost-editor-learn. Use when the user wants help choosing songs, building shot lists, timing subtitles, making previews, or having an AI build a rough-cut timeline in their editing software (VEGAS tested; DaVinci Resolve, Premiere, Final Cut and others through adapters). The creator decides; the AI prepares and builds.
+description: Edit a creator's new video in their own style, section by section, from a style guide made with ghost-editor-learn. Use when the user wants help choosing songs, building shot lists, timing subtitles, making previews, or having an AI build a rough-cut timeline in their editing software (VEGAS tested; Final Cut Pro and DaVinci Resolve through FCPXML; others through adapters). The creator decides; the AI prepares and builds.
 ---
 
 # Ghost Editor: cut
@@ -84,6 +84,13 @@ Steps 1 and 2 swap places or change with the creator's working order (see "Befor
    python adapters/vegas/timeline_to_vegas.py <section json>
    ```
    It compile-checks the script and prints ONE line for the creator to run. Give only that line and say which file it will create.
+   Final Cut Pro or DaVinci Resolve (macOS or Windows):
+   ```
+   python adapters/fcpxml/timeline_to_fcpxml.py <section json>
+   ```
+   It writes a new `.fcpxml` in `03_scripts/`. The creator imports it (Final Cut: File > Import > XML; Resolve:
+   File > Import > Timeline) and exports a short low-quality check render into `06_check/` with the section's name.
+   Read `adapters/fcpxml/NOTES.md` for what is approximate (title size and position, text background boxes).
    Other editors: see `adapters/README.md`.
 7. **Check the result yourself.** Read the log in `03_scripts/`, extract frames from the check render in `06_check/`
    (text size, position, overlaps, faces), measure loudness against the creator's old videos. Fix and re-run if needed.

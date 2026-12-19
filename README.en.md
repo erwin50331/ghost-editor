@@ -52,7 +52,8 @@ Everything goes through a neutral timeline JSON; only the last step is editor-sp
 | Editor | Status |
 |---|---|
 | VEGAS Pro 21 | tested (C# script run with one command; use an Intel QSV render template on recent NVIDIA drivers) |
-| DaVinci Resolve, Premiere Pro, Final Cut Pro | same approach, not tested; see [adapters](skills/ghost-editor-cut/adapters/README.md) |
+| Final Cut Pro, DaVinci Resolve (macOS, Windows) | adapter included: a finished section becomes an FCPXML file to import; for learning, old projects exported as FCPXML become cue sheets. Checked against Apple's FCPXML 1.10 DTD, not yet imported in either app; see [notes](skills/ghost-editor-cut/adapters/fcpxml/NOTES.md) |
+| Premiere Pro | can import FCPXML; not tested |
 | CapCut | no public scripting API; place clips by hand from the shot list |
 
 ## What you need

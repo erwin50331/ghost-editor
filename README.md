@@ -47,7 +47,8 @@ style/                                   <這一集>/
 | 剪輯軟體 | 狀態 |
 |---|---|
 | VEGAS Pro 21 | 已實測（C# 腳本，一行指令執行；輸出建議用 Intel QSV 範本） |
-| DaVinci Resolve、Premiere Pro、Final Cut Pro | 原理相同，未實測，見 [adapters](skills/ghost-editor-cut/adapters/README.md) |
+| Final Cut Pro、DaVinci Resolve（Mac、Windows） | 有轉接程式：AI 剪好的段落輸出成 FCPXML 匯入；學風格時，舊專案匯出 FCPXML 再轉成配樂表。格式照 Apple 官方 DTD 檢查過，但還沒在這兩套軟體裡實際匯入過，見 [說明](skills/ghost-editor-cut/adapters/fcpxml/NOTES.md) |
+| Premiere Pro | 可以匯入 FCPXML，未實測 |
 | 剪映／CapCut | 沒有公開腳本介面，最後一步要照鏡頭表手動排 |
 
 ## 需要什麼

@@ -38,9 +38,9 @@ If the names are already the same you can skip the map.
 | Editor | How to export | Status |
 |---|---|---|
 | VEGAS Pro 21 | `vegas/ExportTimeline.cs` (Tools > Scripting > Run Script) | **tested** |
-| DaVinci Resolve | Python scripting API: `Timeline.GetItemListInTrack()`, `TimelineItem.GetStart()/GetLeftOffset()`; or export an EDL/FCPXML and convert | not tested |
+| DaVinci Resolve | File > Export > Timeline > FCPXML, then `fcpxml/fcpxml_to_csv.py` | written; tested on sample files only |
 | Premiere Pro | ExtendScript/UXP: `sequence.audioTracks[i].clips[j]` gives `start`, `end`, `inPoint`, `projectItem.getMediaPath()` | not tested |
-| Final Cut Pro | File > Export XML (FCPXML), then parse `asset-clip` `offset` / `start` / `duration` | not tested |
+| Final Cut Pro | File > Export XML, then `fcpxml/fcpxml_to_csv.py` | written; tested on sample files only |
 | CapCut / 剪映 | no public scripting API; the draft JSON file in the project folder holds the same data, but its format changes between versions | not tested |
 
 If you write an adapter for another editor, please send a pull request.

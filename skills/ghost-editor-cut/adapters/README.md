@@ -7,9 +7,9 @@ check MP4 so the AI can inspect the result itself.
 | Editor | How a timeline gets in | Status |
 |---|---|---|
 | VEGAS Pro 21 | C# script (`ScriptPortal.Vegas`), run with `vegas210.exe -SCRIPT:"file.cs"` | **tested**: `vegas/timeline_to_vegas.py` |
-| DaVinci Resolve | Python/Lua scripting API (`MediaPool.AppendToTimeline` with clip info dicts: `startFrame`, `endFrame`, `recordFrame`, `trackIndex`), or import FCPXML/EDL | not tested |
-| Premiere Pro | ExtendScript or UXP (`track.overwriteClip`, `clip.inPoint`), or import FCPXML | not tested |
-| Final Cut Pro | Import an FCPXML file (`asset-clip` with `offset`, `start`, `duration`; titles as `title` elements) | not tested |
+| Final Cut Pro | Import the FCPXML from `fcpxml/timeline_to_fcpxml.py` (File > Import > XML) | written, validated against Apple's FCPXML 1.10 DTD; not yet imported in the app |
+| DaVinci Resolve | Same FCPXML (File > Import > Timeline). The scripting API (`MediaPool.AppendToTimeline`) could also be used | as above |
+| Premiere Pro | Can import FCPXML; or ExtendScript/UXP (`track.overwriteClip`, `clip.inPoint`) | not tested |
 | CapCut / 剪映 | No public scripting API. Use the shot list CSV and the preview MP4 as a guide and place clips by hand | not tested |
 
 ## Writing an adapter

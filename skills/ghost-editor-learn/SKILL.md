@@ -69,7 +69,8 @@ Tell the user the estimate and wait for a yes. Then `submit`, and later `collect
 
 ### 4. Real music data from project files (free)
 Have the user export each old project's timeline into `style/timelines/` (see `adapters/README.md`;
-VEGAS users run `adapters/vegas/ExportTimeline.cs`). Fill `timelines/map.json` if project and video names differ.
+VEGAS users run `adapters/vegas/ExportTimeline.cs`; Final Cut Pro and DaVinci Resolve users export FCPXML and run
+`python adapters/fcpxml/fcpxml_to_csv.py <file.fcpxml> --out <style>/timelines`). Fill `timelines/map.json` if project and video names differ.
 ```
 python scripts/music_cues.py <style>
 ```
