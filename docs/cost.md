@@ -37,7 +37,7 @@
 | 你有的 | 學風格（只做一次） | 剪新片 |
 |---|---|---|
 | 任一家的 API key（Anthropic、OpenAI、Gemini、OpenAI 相容服務） | 最省事：先 `estimate` 看價錢。這次用 Claude 批次半價，6 支約 US$20 | API 只用在看畫面；對話還是用月費方案比較划算 |
-| 入門月費（約 US$20：ChatGPT Plus、Claude Pro、Google AI Pro） | 先挑 3 支最有代表性的，一天看 1 支 | 適合 10 分鐘以內的短片，一段一段慢慢剪，會常碰到額度上限 |
+| 入門月費（約 US$20：ChatGPT Plus、Claude Pro、Google AI Pro） | 先挑 3 支最有代表性的，一天看 1 支 | **不建議剪長片**：只適合很短的影片，長片很快會把一週的額度用完 |
 | 進階月費（約 US$100 以上：Claude Max、ChatGPT Pro 等） | 6–8 支，一兩天內看完 | 30 分鐘長片可行，這次就是用 Claude Max 剪完 |
 
 這次用 Claude Max：學風格的 API 費用從方案附的 API 額度扣，剪片對話走月費額度，沒有另外付錢。
