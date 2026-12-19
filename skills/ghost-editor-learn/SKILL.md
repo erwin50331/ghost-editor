@@ -40,6 +40,11 @@ the music chapter of the guide will be guesswork; say so and mark it as inferred
     video's packets to a separate sub-agent if you can.
   Never ask the user to paste a key into chat or into a file.
 - 3–8 finished videos is a good amount. More costs more and adds little.
+- Ask which AI plan the user has and suggest how many videos to learn from (see `docs/cost.md` in the repository;
+  about 50–60k tokens per minute of finished video). Roughly: any API key → run `estimate`; a US$20 plan → about 3
+  videos, one a day; a US$100+ plan → 6–8. These are estimates: plans change often, and no provider publishes exact
+  limits. After the first video, ask the user to check their usage page, then plan the rest. `frame_every_s: 4`
+  roughly halves the cost.
 
 Scripts are in `scripts/` next to this file. Every script takes the style folder as its first argument.
 

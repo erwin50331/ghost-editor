@@ -55,7 +55,7 @@ style/                                   <這一集>/
 
 - 能在你電腦上讀寫檔案、執行指令的 AI 助理。這次用 Claude Code 實測；Codex、Gemini CLI、GitHub Copilot、Cursor 應該也能用（未實測）。
 - Python 3.10 以上、ffmpeg，以及 `pip install numpy librosa matplotlib`（聽寫另需 `faster-whisper`）。
-- 學風格那一步要讓 AI 看大量畫面，不限 AI 廠商：可以用 Anthropic、OpenAI、Google Gemini 或任何 OpenAI 相容服務的 API key，也可以不用 API，直接讓你正在用的 AI 助理自己看（用它的月費額度）。這次用 Claude 看 6 支舊片，API 費用約 US$21，見 [docs/cost.md](docs/cost.md)。
+- 學風格那一步要讓 AI 看大量畫面，不限 AI 廠商：可以用 Anthropic、OpenAI、Google Gemini 或任何 OpenAI 相容服務的 API key，也可以不用 API，直接讓你正在用的 AI 助理自己看（用它的月費額度）。這次用 Claude 看 6 支舊片，API 費用約 US$21。月費方案該選哪一級、看幾支舊片，見 [docs/cost.md](docs/cost.md#該用哪個方案看幾支舊片)。
 
 ## 開始用
 

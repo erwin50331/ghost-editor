@@ -24,6 +24,29 @@
 剪一支 32 分鐘的片，從素材盤點到上架，對話用了約 8.8 億 token（97% 是 AI 每回一句都重讀前面對話的快取讀取）。
 如果按 API 計費，粗估 US$360–520。想照這套流程剪長片，建議用 AI 的月費方案（這次用 Claude Max），不要用 API 按量付費。
 
+## 該用哪個方案、看幾支舊片
+
+各家的月費方案都不公布確切額度，而且常常調整，下面是依這次的用量粗估，請以自己帳號的用量頁為準。
+
+**用量有多大**
+- 學風格：AI 每看 1 分鐘成片，約 5–6 萬 token（大部分是畫面）。6 支、共約 150 分鐘，約 800 萬 token。
+- 剪新片：用量大的是剪片本身的對話，32 分鐘的片約 8.8 億 token，其中 97% 是便宜的快取重讀。
+
+**建議**
+
+| 你有的 | 學風格（只做一次） | 剪新片 |
+|---|---|---|
+| 任一家的 API key（Anthropic、OpenAI、Gemini、OpenAI 相容服務） | 最省事：先 `estimate` 看價錢。這次用 Claude 批次半價，6 支約 US$20 | API 只用在看畫面；對話還是用月費方案比較划算 |
+| 入門月費（約 US$20：ChatGPT Plus、Claude Pro、Google AI Pro） | 先挑 3 支最有代表性的，一天看 1 支 | 適合 10 分鐘以內的短片，一段一段慢慢剪，會常碰到額度上限 |
+| 進階月費（約 US$100 以上：Claude Max、ChatGPT Pro 等） | 6–8 支，一兩天內看完 | 30 分鐘長片可行，這次就是用 Claude Max 剪完 |
+
+這次用 Claude Max：學風格的 API 費用從方案附的 API 額度扣，剪片對話走月費額度，沒有另外付錢。
+
+**還想再省**
+- 在 `ghost.json` 把 `frame_every_s` 從 2 改成 4，看畫面的用量大約減半，細節會少一點。
+- Google 的 Gemini API 有免費額度（每天的請求數有限），可以拿來試看一兩支。但免費版的資料可能被拿去改進 Google 的產品，介意的話用付費版。
+- 先看 1 支，到自己帳號的用量頁看用了多少，再決定剩下的怎麼分天。
+
 ## 省錢
 
 - 看畫面用 Batch API（半價），每支片先 `estimate` 再送。
@@ -31,6 +54,14 @@
 - 舊片 3–8 支就夠，再多花得多、學到的少。
 
 ## English summary
+
+**Which plan?** Learning reads about 50–60k tokens per minute of finished video (six videos, about 150 minutes: roughly 8M).
+Editing a 30-minute episode is mostly conversation (about 880M tokens, 97% cheap cached re-reads). Rough guidance, since
+no provider publishes exact limits: with any API key, run `estimate` first. On a US$20 plan (ChatGPT Plus, Claude Pro,
+Google AI Pro), learn from about 3 videos, one a day, and edit short videos (under 10 minutes). On a US$100+ plan
+(Claude Max, ChatGPT Pro), 6–8 videos and 30-minute episodes are practical. Setting `frame_every_s` to 4 halves the
+learning cost. Check your own usage page after the first video.
+
 
 Learning the style from six videos cost about **US$21** in API calls (mostly the batch frame analysis); inventorying 239 raw clips
 for the new episode about **US$9**. Transcription and audio analysis run locally for free. The editing conversation itself
