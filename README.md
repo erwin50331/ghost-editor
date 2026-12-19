@@ -28,8 +28,6 @@
 
 嗨，我是 [erwin50331](https://github.com/erwin50331)，經營 YouTube 頻道[「艾蜜莉的翼想世界」](https://www.youtube.com/channel/UCJhBl1woG8jm8R_uYbdmatA)。這套工具就是我剪自己的旅遊 vlog 時做出來的。
 
-[![二訪阿曼](docs/images/oman2-thumb.jpg)](https://youtu.be/pX8dAfb-teU)
-
 **先讓 AI 看完我的 6 支舊片** 👀
 
 - 🇯🇴 [約旦](https://www.youtube.com/watch?v=kQ1VIPWFX-M)

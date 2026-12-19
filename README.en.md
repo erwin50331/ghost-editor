@@ -29,8 +29,6 @@ You direct. The AI does the cutting.
 Hi, I'm [erwin50331](https://github.com/erwin50331). I run the travel YouTube channel
 [「艾蜜莉的翼想世界」 (Emily's Travel World)](https://www.youtube.com/channel/UCJhBl1woG8jm8R_uYbdmatA), and I built this toolkit while editing my own vlogs.
 
-[![Oman, Again](docs/images/oman2-thumb.jpg)](https://youtu.be/pX8dAfb-teU)
-
 **First, the AI studied six of my old videos** 👀
 
 - 🇯🇴 [Jordan](https://www.youtube.com/watch?v=kQ1VIPWFX-M)
