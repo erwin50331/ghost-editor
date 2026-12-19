@@ -15,10 +15,13 @@ Talk to the user in the language they write in. Plain tone, no hype.
    that this toolkit continues your own style; offer to build their guide first.
 2. Read the style guide, the creator's rules (`00_instructions/creator_rules.md`) and `rules/editing_rules.md`.
    Summarise the style in five lines or fewer and let the creator correct you.
-3. **Check that this episode has its own project.** If the creator is not working in a project (or a dedicated folder)
-   made only for this episode, suggest it once: on Claude a Project, on other AIs their project feature or one folder.
-   It keeps conversations, memory and files together and lets them total the episode's token usage at the end.
-   Do not insist; carry on if they decline.
+3. **Check the project and the folder, before anything else.** This skill needs both:
+   - a **project made only for this episode** (on Claude a Project; on other AIs their project feature). It keeps the
+     conversations and memory together and lets the creator total the episode's token usage at the end;
+   - a **dedicated episode folder that you can read and write** (the `<episode>` folder below). Test it: list the folder and
+     write a small file into it. If you cannot, stop and tell the creator how to connect the folder to this project in the
+     tool they use (or to open the tool in that folder), in plain steps.
+   If they are not in a dedicated project, suggest it once and carry on if they decline. The folder is required.
 4. Ask for the paths you need: raw footage, music library, sound effects, editing software and version. Do not guess.
 5. **Ask how the creator likes to work, before any editing.** Ask it as one question with four numbered options,
    in the creator's language, and wait for the answer. Say they can also pick a way they do not use yet but want to try.
