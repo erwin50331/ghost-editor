@@ -16,6 +16,20 @@ Talk to the user in the language they write in. Plain tone, no hype.
 2. Read the style guide, the creator's rules (`00_instructions/creator_rules.md`) and `rules/editing_rules.md`.
    Summarise the style in five lines or fewer and let the creator correct you.
 3. Ask for the paths you need: raw footage, music library, sound effects, editing software and version. Do not guess.
+4. **Ask how the creator likes to work** (the style guide's "Workflow" chapter is a guess from data; the creator's answer wins)
+   and write the answer at the top of `creator_rules.md`. The order of step 3 below follows it:
+
+   | Working order | Step 3 runs as |
+   |---|---|
+   | **Music first**: find a song, cut a section to it | song → story to the song's length → timeline |
+   | **Story first**: cut the story, add music at the end | story → timeline without music → measure each section → songs that fit → place music, small trims |
+   | **Script / voice-over first**: write or record narration, cover it with pictures | script or VO → pictures to the voice → music under it |
+   | **Beat-driven montage**: pictures cut on the music's beats | song → beat grid (`librosa` beats) → shots on beats |
+   | **Mixed, or something else** | ask the creator to describe one section they edited recently and follow that order |
+
+   Different sections may use different orders (for example a music-first travel montage, then a story-first dialogue scene).
+   Ask when a section looks different from the usual. The rules about music (never cut and re-join a song, never change its speed)
+   apply in every order.
 
 ## Folders
 ```
@@ -47,10 +61,12 @@ Propose the outline: opening hook, chapters by day and place, estimated length p
 Respect a total length if the creator has one. **Do not continue until the creator approves.**
 
 ### 3. For each section
+Steps 1 and 2 swap places or change with the creator's working order (see "Before anything", point 4).
 1. **Song.** Offer three candidates following `rules/music_selection.md`, with the audio files attached.
-   Wait for the choice.
+   Wait for the choice. (Story first: skip this step now and do it after step 4, choosing songs whose usable stretch
+   fits the measured section length; see "Music last" in `rules/music_selection.md`.)
 2. **Story from dialogue.** Read the transcripts of every clip for this section and lay out the lines that tell the
-   story; then add pictures to the song's length.
+   story; then add pictures (to the song's length when the song came first).
 3. **Timeline JSON.** Write `02_sections/<section>_v<N>.json` following `schema/timeline.schema.json`:
    tracks as in the style guide's track-layout chapter, text styles copied from the creator's old projects (never invented),
    every subtitle with a `source` (clip and in-clip time of the words).

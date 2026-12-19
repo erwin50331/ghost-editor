@@ -1,7 +1,20 @@
 # Choosing music
 
+Creators work in different orders. Follow the one written at the top of `creator_rules.md`.
+
 **Music first: one song = one section.** Find a song that genuinely sounds good and fits the mood, then cut a part
 of the story to its length. When the story needs a breath, find the next song.
+
+**Music last.** The section is already cut. Measure its length and its emotional shape (where it is quiet, where the
+reveal or the joke lands, where speech is dense). Then look for songs that contain one continuous stretch at least that
+long whose changes fall near those moments, using the song analysis (sections, loudest part, BPM). Place the stretch, end it
+on a natural ending or a fade, and make only small picture trims (a few frames to a second) so the key change lands.
+If no song fits without cutting it, say so and offer either a different song or a slightly longer or shorter section.
+
+**Beat-driven montage.** Choose the song first, get its beat times with librosa, and put cuts on beats or half-beats.
+
+**Script or voice-over first.** Music sits under the voice: choose songs that still carry when lowered a lot
+(steady groove, little vocal), and lift them in the gaps between sentences.
 
 ## Each time, offer three candidates
 For each one give:

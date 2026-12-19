@@ -10,7 +10,7 @@ Write an editing style guide that an AI editing assistant can follow to cut the 
 4. Picture (shot type mix, composition, camera movement, color)
 5. Transitions (types and when each is used)
 6. Text and graphics (title cards, subtitle style, labels, maps, stickers)
-7. Music (from the real cue sheets: songs per video and average length, whether songs start from the top and end naturally, how songs change, relation to cuts and chapters, volume under speech, taste in genre, mood and instruments, recurring artists, the creator's own notes from file names)
+7. Music (from the real cue sheets: first, the creator's apparent working order, marked [inferred], e.g. music first (songs start where sections start and sections end where songs end) or music last (songs fitted and faded to already-cut sections); then songs per video and average length, whether songs start from the top and end naturally, how songs change, relation to cuts and chapters, volume under speech, taste in genre, mood and instruments, recurring artists, the creator's own notes from file names)
 8. Sound effects (how many per minute, most used effects and what they go with, how they pair with text and jokes)
 9. Signature moves (concrete techniques that can be copied as-is)
 10. What could be better (objective, few)

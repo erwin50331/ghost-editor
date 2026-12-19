@@ -62,7 +62,7 @@ the creator's own taste lives in their style guide and in `00_instructions/creat
 29. **Never show a real name the creator does not use publicly** in subtitles or cards; avoid shots where someone says it.
 
 ## Process
-30. **One section at a time:** song → shot list → check → preview → script → creator runs it → check render → report.
+30. **One section at a time,** in the creator's own working order (music first, story first, ...): song and story → timeline → check → preview → script → creator runs it → check render → report.
 31. **Every piece of feedback becomes a written rule** in `00_instructions/creator_rules.md` the same day, with the
     creator's words, why, and how to apply it. Re-read it before starting each section. This is what lets a new
     conversation or a different model keep the same standard.
