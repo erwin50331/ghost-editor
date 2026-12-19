@@ -27,6 +27,9 @@ the music chapter of the guide will be guesswork; say so and mark it as inferred
 
 ## What you need
 
+- A project made only for learning the style (on Claude a Project; on other AIs their project feature or a dedicated
+  folder). Suggest it once if the user is not in one: it keeps the work together and makes the token usage easy to total.
+
 - Python 3.10+ with `numpy librosa matplotlib`, and `ffmpeg`/`ffprobe` on PATH.
 - An AI that can read images for steps 3, 5 and 6. Ask the user which one they want; do not assume a company.
   Set `provider` and `model` in `ghost.json` (details in `scripts/providers.py`):

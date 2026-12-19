@@ -15,8 +15,12 @@ Talk to the user in the language they write in. Plain tone, no hype.
    that this toolkit continues your own style; offer to build their guide first.
 2. Read the style guide, the creator's rules (`00_instructions/creator_rules.md`) and `rules/editing_rules.md`.
    Summarise the style in five lines or fewer and let the creator correct you.
-3. Ask for the paths you need: raw footage, music library, sound effects, editing software and version. Do not guess.
-4. **Ask how the creator likes to work, before any editing.** Ask it as one question with four numbered options,
+3. **Check that this episode has its own project.** If the creator is not working in a project (or a dedicated folder)
+   made only for this episode, suggest it once: on Claude a Project, on other AIs their project feature or one folder.
+   It keeps conversations, memory and files together and lets them total the episode's token usage at the end.
+   Do not insist; carry on if they decline.
+4. Ask for the paths you need: raw footage, music library, sound effects, editing software and version. Do not guess.
+5. **Ask how the creator likes to work, before any editing.** Ask it as one question with four numbered options,
    in the creator's language, and wait for the answer. Say they can also pick a way they do not use yet but want to try.
 
    > Which way of working fits you (or which would you like to adopt)?
@@ -82,7 +86,7 @@ Propose the outline: opening hook, chapters by day and place, estimated length p
 Respect a total length if the creator has one. **Do not continue until the creator approves.**
 
 ### 3. For each section
-Steps 1 and 2 swap places or change with the creator's working order (see "Before anything", point 4).
+Steps 1 and 2 swap places or change with the creator's working order (see "Before anything", point 5).
 1. **Song.** Offer three candidates following `rules/music_selection.md`, with the audio files attached.
    Wait for the choice. (Story first: skip this step now and do it after step 4, choosing songs whose usable stretch
    fits the measured section length; see "Music last" in `rules/music_selection.md`.)
