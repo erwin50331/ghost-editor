@@ -4,6 +4,8 @@
 
 讓你的 AI 先看懂你過去怎麼剪片，再照你的指示，用你的風格剪新的一集。
 
+介紹網站：https://ghost-editor-site.pages.dev/
+
 兩個 skill，免費、不綁剪輯軟體：
 
 | skill | 做什麼 | 頻率 |

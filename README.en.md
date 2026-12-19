@@ -4,6 +4,8 @@
 
 Let your AI learn how you have edited your past videos, then cut your next one in your style, on your direction.
 
+About page: https://ghost-editor-site.pages.dev/
+
 Two skills, free, not tied to any editing software:
 
 | skill | what it does | how often |
