@@ -1,4 +1,5 @@
-"""Step 3 - pass 1: every 60 s segment (frames + cuts + audio numbers) is described by the model, via the Batch API (half price).
+"""Step 3 - pass 1: every 60 s segment (frames + cuts + audio numbers) is described by the AI.
+Uses the provider's batch API (half price) where there is one; see providers.py.
 
 python batch_notes.py <style> estimate   count requests and estimate cost, sends nothing
 python batch_notes.py <style> submit     submit (refuses if it would pass budget_cap_usd)
@@ -7,10 +8,10 @@ python batch_notes.py <style> collect    wait for results, save style/notes/<id>
 import os, sys, json, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import *
+from providers import ask, batch_submit, batch_poll, write_packet, provider, BATCH_PROVIDERS
 
 MAX_IMG = 100
 IMG_TOKENS = 1024 * 576 / 750      # rough tokens per 1024-wide frame
-BATCH_BYTES = 180 * 1024 * 1024
 
 
 def build_requests(sd, cfg, v):
@@ -59,45 +60,53 @@ def all_requests(sd, cfg):
 
 def estimate(sd, cfg, reqs):
     tin = sum(r[2] for r in reqs); tout = len(reqs) * 1500
-    usd = price(cfg, tin, tout, batch=True)
-    print(f"{len(reqs)} requests, ~{tin/1e6:.2f}M input tokens, estimated ${usd:.2f} "
+    batch = cfg.get("provider") in BATCH_PROVIDERS
+    if cfg.get("provider") == "assistant":
+        print(f"{len(reqs)} segments. Provider 'assistant': no API cost; your AI assistant reads about "
+              f"{tin/1e6:.2f}M tokens of frames from its own plan's usage.")
+        return 0.0
+    usd = price(cfg, tin, tout, batch=batch) if prices_set(cfg) else 0.0
+    print(f"{len(reqs)} requests, ~{tin/1e6:.2f}M input tokens, estimated ${usd:.2f}{' (batch price)' if batch else ''} "
           f"(already spent ${spent(sd):.2f}, cap ${cfg['budget_cap_usd']})")
     return usd
 
 
 def submit(sd, cfg):
-    from anthropic.types.message_create_params import MessageCreateParamsNonStreaming
-    from anthropic.types.messages.batch_create_params import Request
+    p = provider(cfg)
     reqs = all_requests(sd, cfg)
     if not reqs:
         print("nothing to send"); return
+    system = fill(prompt("segment_notes"), cfg)
+    if p == "assistant":
+        pd = path(sd, "work", "packets")
+        for cid, content, _ in reqs:
+            write_packet(pd, cid, system, content, path(sd, "notes", cid + ".md"))
+        print(f"wrote {len(reqs)} request packets to {pd}. The AI assistant now answers each one "
+              "(ideally one sub-agent per video) and saves the answer where the packet says.")
+        return
+    if not prices_set(cfg):
+        raise SystemExit("set prices first")
     check_budget(sd, cfg, estimate(sd, cfg, reqs))
-    c = client(); system = fill(prompt("segment_notes"), cfg)
-    ids, chunk, size = [], [], 0
-
-    def flush():
-        nonlocal chunk, size
-        if chunk:
-            b = c.messages.batches.create(requests=chunk)
-            ids.append(b.id); print("submitted batch with", len(chunk), "requests")
-            chunk, size = [], 0
-
+    if p in BATCH_PROVIDERS:
+        ids = batch_submit(cfg, [(cid, system, content) for cid, content, _ in reqs], 8000, path(sd, "work"))
+        bp = path(sd, "work", "batches.json")
+        old = json.load(open(bp)) if os.path.exists(bp) else []
+        json.dump(old + ids, open(bp, "w"))
+        print(f"submitted {len(ids)} batch(es); run collect later")
+        return
+    # no batch for this provider: one call at a time, normal price, recorded as it goes
     for cid, content, _ in reqs:
-        sz = sum(len(x.get("source", {}).get("data", "")) for x in content) + 20000
-        if size + sz > BATCH_BYTES:
-            flush()
-        chunk.append(Request(custom_id=cid, params=MessageCreateParamsNonStreaming(
-            model=cfg["model"], max_tokens=8000, system=system,
-            messages=[{"role": "user", "content": content}])))
-        size += sz
-    flush()
-    p = path(sd, "work", "batches.json")
-    old = json.load(open(p)) if os.path.exists(p) else []
-    json.dump(old + ids, open(p, "w"))
+        check_budget(sd, cfg)
+        text, tin, tout = ask(cfg, system, content, 8000)
+        open(path(sd, "notes", cid + ".md"), "w", encoding="utf-8").write(text)
+        usd = record(sd, cfg, "segment " + cid, tin, tout)
+        print(f"{cid}: ${usd:.3f}, total ${spent(sd):.2f}", flush=True)
 
 
 def collect(sd, cfg):
-    c = client()
+    p = provider(cfg)
+    if p not in BATCH_PROVIDERS:
+        print("nothing to collect: notes are written directly for this provider"); return
     ids = json.load(open(path(sd, "work", "batches.json")))
     done_p = path(sd, "work", "batches_done.json")
     done = set(json.load(open(done_p))) if os.path.exists(done_p) else set()
@@ -106,19 +115,15 @@ def collect(sd, cfg):
         for bid in ids:
             if bid in done:
                 continue
-            b = c.messages.batches.retrieve(bid)
-            if b.processing_status != "ended":
-                pending += 1; print("waiting:", b.request_counts); continue
+            res = batch_poll(cfg, bid)
+            if res is None:
+                pending += 1; continue
             tin = tout = 0
-            for r in c.messages.batches.results(bid):
-                if r.result.type == "succeeded":
-                    m = r.result.message
-                    open(path(sd, "notes", r.custom_id + ".md"), "w", encoding="utf-8").write(
-                        "".join(x.text for x in m.content if x.type == "text"))
-                    tin += m.usage.input_tokens + (m.usage.cache_read_input_tokens or 0) + (m.usage.cache_creation_input_tokens or 0)
-                    tout += m.usage.output_tokens
-                else:
-                    print("FAILED", r.custom_id, r.result.type)
+            for cid, text, i, o in res:
+                if text is None:
+                    print("FAILED", cid); continue
+                open(path(sd, "notes", cid + ".md"), "w", encoding="utf-8").write(text)
+                tin += i; tout += o
             usd = record(sd, cfg, "segment notes batch", tin, tout, batch=True)
             print(f"batch done: ${usd:.2f}")
             done.add(bid); json.dump(sorted(done), open(done_p, "w"))

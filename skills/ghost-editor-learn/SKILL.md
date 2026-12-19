@@ -27,9 +27,18 @@ the music chapter of the guide will be guesswork; say so and mark it as inferred
 
 ## What you need
 
-- Python 3.10+ with `numpy librosa matplotlib anthropic`, and `ffmpeg`/`ffprobe` on PATH.
-- The user's own Anthropic API key in the `ANTHROPIC_API_KEY` environment variable (steps 3, 5, 6).
-  Never ask the user to paste the key into chat or into a file.
+- Python 3.10+ with `numpy librosa matplotlib`, and `ffmpeg`/`ffprobe` on PATH.
+- An AI that can read images for steps 3, 5 and 6. Ask the user which one they want; do not assume a company.
+  Set `provider` and `model` in `ghost.json` (details in `scripts/providers.py`):
+  - `anthropic`, `openai`, `gemini`: the user's own API key in `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` or
+    `GEMINI_API_KEY`, plus that company's Python package (`anthropic`, `openai`, `google-genai`).
+  - `openai_compatible`: any service with an OpenAI-style API (OpenRouter, a local model server, ...): `base_url`
+    in `ghost.json` and the key in `GHOST_API_KEY`.
+  - `assistant`: no API key. The scripts write request packets to `style/work/packets/` and you, the assistant
+    running this skill, answer them yourself (read the frames listed in each packet, write the answer to the path
+    it names). This uses the user's own AI plan instead of pay-per-use. It takes a lot of context: hand each
+    video's packets to a separate sub-agent if you can.
+  Never ask the user to paste a key into chat or into a file.
 - 3–8 finished videos is a good amount. More costs more and adds little.
 
 Scripts are in `scripts/` next to this file. Every script takes the style folder as its first argument.
@@ -43,7 +52,7 @@ python scripts/init_style.py <path>/style --creator "<channel name>" --genre "<t
 This creates:
 ```
 style/
-├── ghost.json      settings: model, prices, budget cap, genre, guide language
+├── ghost.json      settings: provider, model, prices, budget cap, genre, guide language
 ├── videos/         finished videos + optional <id>.info.json {"title": ...}
 ├── timelines/      timeline exports from the editing software + map.json
 ├── songs/          the original song files used in those videos
@@ -53,7 +62,8 @@ style/
 └── work/           (output) frames, stats, charts
 ```
 Ask the user to put files in. Ask for paths when you do not know them; do not guess.
-Check `ghost.json` prices against current Anthropic pricing and set `budget_cap_usd` with the user.
+Look up the current price of the chosen model (`price_in_per_mtok`, `price_out_per_mtok`; batch discount if the
+provider has a batch API) and set `budget_cap_usd` with the user. Not needed for `assistant`.
 
 ### 2. Local analysis (free)
 ```
@@ -61,11 +71,13 @@ python scripts/analyze.py <style>
 ```
 Cut detection, frame sampling, per-second audio numbers and a timeline chart per video. Roughly real time or faster.
 
-### 3. Segment notes (API, Batch = half price)
+### 3. Segment notes (paid API, half price where the provider has batch; or `assistant`)
 ```
 python scripts/batch_notes.py <style> estimate
 ```
-Tell the user the estimate and wait for a yes. Then `submit`, and later `collect` (batches can take up to 24 h, usually much less).
+Tell the user the estimate and wait for a yes. Then `submit`. With `anthropic` or `openai` this sends a batch:
+run `collect` later (up to 24 h, usually much less). Other API providers are called one request at a time.
+With `assistant`, `submit` writes packets and you answer them.
 
 ### 4. Real music data from project files (free)
 Have the user export each old project's timeline into `style/timelines/` (see `adapters/README.md`;
@@ -76,7 +88,7 @@ python scripts/music_cues.py <style>
 ```
 Song files the user no longer has can be skipped; the cue sheet still records name, timing and fades but not BPM or sections.
 
-### 5. Profiles and music analysis (API, normal price)
+### 5. Profiles and music analysis (normal price, or `assistant`)
 ```
 python scripts/synthesize.py <style> estimate
 python scripts/synthesize.py <style> profiles

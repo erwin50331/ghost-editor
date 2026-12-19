@@ -1,6 +1,7 @@
 """Create the style/ working folder and a ghost.json settings file.
 
-python init_style.py <path-to-new-style-folder> --creator "My Channel" --genre "travel vlog" --language English
+python init_style.py <path-to-new-style-folder> --creator "My Channel" --genre "travel vlog" --language English \
+    --provider gemini --model <a model that reads images>
 """
 import os, sys, json, argparse
 
@@ -13,6 +14,8 @@ ap.add_argument("style")
 ap.add_argument("--creator", default="")
 ap.add_argument("--genre", default=DEFAULTS["genre"])
 ap.add_argument("--language", default=DEFAULTS["guide_language"])
+ap.add_argument("--provider", default="", help="anthropic | openai | gemini | openai_compatible | assistant")
+ap.add_argument("--model", default="", help="a model of that provider that can read images")
 a = ap.parse_args()
 
 sd = os.path.abspath(a.style)
@@ -21,7 +24,7 @@ for sub in ["videos", "timelines", "songs", "music", "notes", "profiles", "work"
 
 cfg_p = os.path.join(sd, "ghost.json")
 if not os.path.exists(cfg_p):
-    cfg = dict(DEFAULTS, creator=a.creator, genre=a.genre, guide_language=a.language)
+    cfg = dict(DEFAULTS, creator=a.creator, genre=a.genre, guide_language=a.language, provider=a.provider, model=a.model)
     json.dump(cfg, open(cfg_p, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 
 map_p = os.path.join(sd, "timelines", "map.json")
@@ -30,5 +33,7 @@ if not os.path.exists(map_p):
               open(map_p, "w", encoding="utf-8"), indent=1)
 
 print(f"Created {sd}")
+if not a.provider:
+    print('Set "provider" and "model" in ghost.json before steps 3, 5 and 6 (see scripts/providers.py).')
 print("Next: put your own finished videos in videos/, the songs you used in songs/,")
 print("and your editor's timeline exports in timelines/ (see adapters/README.md).")

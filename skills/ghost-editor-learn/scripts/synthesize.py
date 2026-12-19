@@ -1,4 +1,4 @@
-"""Steps 5-6 - turn notes and music data into profiles and the style guide (normal API price).
+"""Steps 5-6 - turn notes and music data into profiles and the style guide (normal price, any provider).
 
 python synthesize.py <style> estimate     rough cost of all remaining calls, sends nothing
 python synthesize.py <style> profiles     style/profiles/<id>.md, one call per video
@@ -10,17 +10,28 @@ Each step skips files that already exist, so it is safe to re-run after a failur
 import os, sys, json, glob
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import *
+import providers
+from providers import provider, write_packet
 
 
-def ask(sd, cfg, label, system, content, max_tokens=32000):
+def ask(sd, cfg, label, system, content, max_tokens=32000, out=None):
+    """One call to the chosen provider; with provider 'assistant', writes a request packet instead."""
+    if isinstance(content, str):
+        content = [{"type": "text", "text": content}]
+    if provider(cfg) == "assistant":
+        pk = write_packet(path(sd, "work", "packets"), label.replace(" ", "_"), system, content, out or "(see label)")
+        print(f"{label}: request packet {pk}; the AI assistant writes the answer to {out}")
+        return None
     check_budget(sd, cfg)
-    c = client()
-    with c.messages.stream(model=cfg["model"], max_tokens=max_tokens, system=system,
-                           messages=[{"role": "user", "content": content}]) as s:
-        m = s.get_final_message()
-    usd = record(sd, cfg, label, m.usage.input_tokens, m.usage.output_tokens)
+    text, tin, tout = providers.ask(cfg, system, content, max_tokens)
+    usd = record(sd, cfg, label, tin, tout)
     print(f"{label}: ${usd:.2f}, total ${spent(sd):.2f}", flush=True)
-    return "".join(x.text for x in m.content if x.type == "text")
+    return text
+
+
+def save(out, text):
+    if text is not None:
+        open(out, "w", encoding="utf-8").write(text)
 
 
 def stats_line(st):
@@ -49,7 +60,7 @@ def profiles(sd, cfg):
         content = [{"type": "text", "text": f"Video: {v['title']}\nStats: {stats_line(stats_of(v))}\n\nTimeline chart:"},
                    image_block(os.path.join(v["work"], "timeline.png"), "image/png"),
                    {"type": "text", "text": "Segment observations:\n\n" + notes_of(sd, v["id"])}]
-        open(out, "w", encoding="utf-8").write(ask(sd, cfg, "profile " + v["id"], sysmsg, content))
+        save(out, ask(sd, cfg, "profile " + v["id"], sysmsg, content, out=out))
 
 
 def music(sd, cfg):
@@ -70,7 +81,7 @@ def music(sd, cfg):
         prof = open(path(sd, "profiles", vid + ".md"), encoding="utf-8").read()
         txt = (f"Video: {titles[vid]['title']} ({st['duration_s']:.0f}s)\n\nMUSIC CUES:\n{json.dumps(d['music_cues'], ensure_ascii=False)}"
                f"\n\nORIGINAL SONG ANALYSIS:\n{json.dumps(info, ensure_ascii=False)}\n\nVIDEO EDITING PROFILE:\n{prof}")
-        open(out, "w", encoding="utf-8").write(ask(sd, cfg, "music " + vid, sysmsg, txt))
+        save(out, ask(sd, cfg, "music " + vid, sysmsg, txt, out=out))
 
 
 def guide(sd, cfg):
@@ -96,16 +107,13 @@ def guide(sd, cfg):
         else:
             part += "\n\n(No project-file music data for this video: music chapter must be marked [inferred].)"
         parts.append(part)
-    open(out, "w", encoding="utf-8").write(
-        ask(sd, cfg, "style guide", fill(prompt("style_guide"), cfg), [{"type": "text", "text": "\n\n".join(parts)}], 48000))
-    print("wrote", out)
+    save(out, ask(sd, cfg, "style guide", fill(prompt("style_guide"), cfg), [{"type": "text", "text": "\n\n".join(parts)}], 48000, out=out))
 
 
 def study(sd, cfg):
     out = path(sd, "notes", "technique_notes.md")
     txt = "\n\n".join(f"# {v['title']}\nStats: {stats_line(stats_of(v))}\n\n" + notes_of(sd, v["id"]) for v in videos(sd))
-    open(out, "w", encoding="utf-8").write(ask(sd, cfg, "technique notes", fill(prompt("technique_notes"), cfg), txt, 8000))
-    print("wrote", out)
+    save(out, ask(sd, cfg, "technique notes", fill(prompt("technique_notes"), cfg), txt, 8000, out=out))
 
 
 def estimate(sd, cfg):
@@ -116,7 +124,10 @@ def estimate(sd, cfg):
         if not os.path.exists(path(sd, "music", v["id"] + "_music.md")):
             tin += 30000; tout += 2000
     tin += 60000; tout += 12000   # final guide
-    print(f"~{tin/1e6:.2f}M input, ~{tout/1e3:.0f}k output tokens, about ${price(cfg, tin, tout):.2f} "
+    if cfg.get("provider") == "assistant":
+        print(f"~{tin/1e6:.2f}M input tokens; provider 'assistant' uses your AI plan, no API cost"); return
+    usd = price(cfg, tin, tout) if prices_set(cfg) else 0.0
+    print(f"~{tin/1e6:.2f}M input, ~{tout/1e3:.0f}k output tokens, about ${usd:.2f} "
           f"(spent so far ${spent(sd):.2f}, cap ${cfg['budget_cap_usd']})")
 
 

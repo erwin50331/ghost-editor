@@ -60,8 +60,8 @@ Everything goes through a neutral timeline JSON; only the last step is editor-sp
 
 - An AI assistant that can read and write files and run commands on your computer. Tested with Claude Code;
   Codex, Gemini CLI, GitHub Copilot and Cursor should work but are not tested.
-- Python 3.10+, ffmpeg, and `pip install numpy librosa matplotlib anthropic` (`faster-whisper` for transcripts).
-- Your own Anthropic API key for the learning step, which looks at many frames. Six videos cost about US$21; see [docs/cost.md](docs/cost.md).
+- Python 3.10+, ffmpeg, and `pip install numpy librosa matplotlib` (`faster-whisper` for transcripts).
+- An AI that reads images for the learning step, from any company: an API key for Anthropic, OpenAI, Google Gemini or any OpenAI-compatible service, or no API at all, letting the AI assistant you already use read the frames itself on its own plan. With Claude, six videos cost about US$21 in API fees; see [docs/cost.md](docs/cost.md).
 
 ## Getting started
 

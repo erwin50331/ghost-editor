@@ -2,7 +2,8 @@
 
 Every script takes the path of the user's `style/` folder as its first argument.
 Settings live in `style/ghost.json` (created by `init_style.py`).
-The API key is read only from the ANTHROPIC_API_KEY environment variable.
+Which AI provider and model to use is set in ghost.json (see providers.py). API keys are read only from
+environment variables, never from files.
 """
 import os, sys, json, csv, base64
 try:
@@ -15,11 +16,14 @@ DEFAULTS = {
     "creator": "",                 # channel or creator name, used in prompts
     "genre": "travel vlog",        # what kind of videos these are
     "guide_language": "English",   # language the style guide is written in
-    "model": "claude-opus-5-5",
-    # USD per million tokens at normal (non-batch) price. Check current pricing before running.
-    "price_in_per_mtok": 4.0,
-    "price_out_per_mtok": 20.0,
-    "batch_discount": 0.5,
+    # Which AI reads the frames and writes the guide. Any provider works; see providers.py.
+    "provider": "",                # anthropic | openai | gemini | openai_compatible | assistant
+    "model": "",                   # a model of that provider that can read images
+    "base_url": "",                # only for openai_compatible
+    # USD per million tokens at the provider's normal price. Look up current pricing for the chosen model.
+    "price_in_per_mtok": 0.0,
+    "price_out_per_mtok": 0.0,
+    "batch_discount": 0.5,         # batch price as a fraction of normal (anthropic, openai)
     "budget_cap_usd": 35.0,
     "segment_seconds": 60,
     "frame_every_s": 2.0,
@@ -80,18 +84,21 @@ def check_budget(sd, cfg, next_estimate=0.0):
                          "Raise budget_cap_usd in ghost.json only if the user agrees.")
 
 
-def client():
-    if not os.environ.get("ANTHROPIC_API_KEY"):
-        raise SystemExit("ANTHROPIC_API_KEY is not set. Set it as an environment variable; never paste it into a file.")
-    import anthropic
-    return anthropic.Anthropic()
+def prices_set(cfg):
+    if cfg.get("provider") == "assistant":
+        return True
+    if not (cfg.get("price_in_per_mtok") and cfg.get("price_out_per_mtok")):
+        print("Prices are not set in ghost.json (price_in_per_mtok, price_out_per_mtok): look up the current "
+              "price of your model and fill them in, so estimates and the budget cap work.")
+        return False
+    return True
 
 
 # ---------- data ----------
 
 def image_block(p, media="image/jpeg"):
-    data = base64.standard_b64encode(open(p, "rb").read()).decode()
-    return {"type": "image", "source": {"type": "base64", "media_type": media, "data": data}}
+    """Provider-neutral image reference; providers.py turns it into each API's format."""
+    return {"type": "image", "path": p, "media": media}
 
 
 def videos(sd):

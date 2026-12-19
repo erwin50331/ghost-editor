@@ -2,7 +2,7 @@
 
 實際案例「二訪阿曼」的花費。 Real numbers from the Oman episode.
 
-## API（用自己的 Anthropic API key）
+## API（這次用 Anthropic 的 API；工具包本身可換成其他廠商或不用 API）
 
 | 步驟 | US$ |
 |---|---|
