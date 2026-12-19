@@ -2,7 +2,7 @@
 
 [中文](README.md)
 
-Let your AI learn how you have edited your past videos, then have it cut your next one in your style. The AI does the editing; you direct.
+Let your AI learn how you have edited your past videos, then cut your next one in your style, on your direction.
 
 Two skills, free, not tied to any editing software:
 
