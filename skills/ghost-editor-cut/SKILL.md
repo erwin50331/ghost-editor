@@ -16,14 +16,15 @@ Talk to the user in the language they write in. Plain tone, no hype.
 2. Read the style guide, the creator's rules (`00_instructions/creator_rules.md`) and `rules/editing_rules.md`.
    Summarise the style in five lines or fewer and let the creator correct you.
 3. Ask for the paths you need: raw footage, music library, sound effects, editing software and version. Do not guess.
-4. **Ask how the creator likes to work, before any editing.** Ask it as one question with three numbered options,
+4. **Ask how the creator likes to work, before any editing.** Ask it as one question with four numbered options,
    in the creator's language, and wait for the answer. Say they can also pick a way they do not use yet but want to try.
 
    > Which way of working fits you (or which would you like to adopt)?
    > 1. **Music first**: find a song with the right vibe, then cut a stretch of story to the song's length. One song is one section.
    > 2. **Script and voice-over first**: the script is written and the sections are set (the narration may already be
    >    recorded). Pictures, subtitles and title cards are cut to the voice.
-   > 3. **Your own way**: describe how you usually edit one section, from start to finish.
+   > 3. **Story first**: cut the story and dialogue first, then find music that fits each finished section.
+   > 4. **Your own way**: describe how you usually edit one section, from start to finish.
 
    If the style guide's "Workflow" chapter has a guess, mention it as a hint ("your old videos look like 1"); the
    creator's answer wins. Write the answer at the top of `creator_rules.md`. Step 3 below then runs as:
@@ -32,7 +33,8 @@ Talk to the user in the language they write in. Plain tone, no hype.
    |---|---|
    | **1. Music first** | song → story to the song's length → timeline |
    | **2. Script and voice-over first** | `vo_align.py` (record the narration first if it is not done) → pictures and title cards to the voice → music under it |
-   | **3. Own way** | repeat the description back as numbered steps and get a yes. Common cases: **story first** (cut the story without music, measure each section, then find songs that fit and place them with small trims) and **beat-driven montage** (song → beat grid from `librosa` → shots on beats) |
+   | **3. Story first** | story → timeline without music → measure each section → songs that fit its length and mood → place music, small picture trims |
+   | **4. Own way** | repeat the description back as numbered steps and get a yes. A common case is a **beat-driven montage** (song → beat grid from `librosa` → shots on beats) |
 
    Different sections may use different orders (for example a music-first travel montage, then a story-first dialogue scene).
    Ask when a section looks different from the usual. The rules about music (never cut and re-join a song, never change its speed)
