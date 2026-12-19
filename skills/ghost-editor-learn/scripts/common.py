@@ -5,6 +5,11 @@ Settings live in `style/ghost.json` (created by `init_style.py`).
 The API key is read only from the ANTHROPIC_API_KEY environment variable.
 """
 import os, sys, json, csv, base64
+try:
+    sys.stdout.reconfigure(encoding="utf-8")
+except Exception:
+    pass
+
 
 DEFAULTS = {
     "creator": "",                 # channel or creator name, used in prompts

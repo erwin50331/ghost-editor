@@ -1,0 +1,121 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "ghost-editor/timeline@1",
+  "title": "Ghost Editor neutral timeline",
+  "description": "One rough cut (usually one section of an episode), independent of any editing software. Adapters turn it into a script or import file for a specific editor. All times are seconds. Tracks are listed top to bottom.",
+  "type": "object",
+  "required": ["schema", "name", "project", "tracks", "events"],
+  "properties": {
+    "schema": {"const": "ghost-editor/timeline@1"},
+    "name": {"type": "string", "description": "Version name, e.g. s03_lost_v4. Used for the saved project and the check render."},
+    "project": {
+      "type": "object",
+      "required": ["width", "height", "fps"],
+      "properties": {
+        "width": {"type": "integer"},
+        "height": {"type": "integer"},
+        "fps": {"type": "number", "description": "29.97 is written as 29.97; adapters convert to 30000/1001."}
+      }
+    },
+    "output": {
+      "type": "object",
+      "properties": {
+        "folder": {"type": "string", "description": "Episode folder. The project is saved under 03_scripts/, never over an existing file."},
+        "save_as": {"type": "string", "description": "File name without extension. A number is appended if it exists."},
+        "check_render": {
+          "type": "object",
+          "description": "Small MP4 the AI inspects after the editor runs the script. Keep it short (rolling: new section + a few seconds before).",
+          "properties": {
+            "start": {"type": "number"},
+            "length": {"type": "number"},
+            "prefer_template": {"type": "string", "description": "Substring of the render template name to prefer, e.g. 'Intel QSV'."}
+          }
+        }
+      }
+    },
+    "tracks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "kind"],
+        "properties": {
+          "name": {"type": "string"},
+          "kind": {"enum": ["video", "audio"]},
+          "gain": {"type": "number", "description": "Track volume multiplier, 1 = 0 dB, 2 = +6 dB."}
+        }
+      }
+    },
+    "text_styles": {
+      "type": "object",
+      "description": "Named text styles. Copy the values from the creator's own old projects; do not invent them.",
+      "additionalProperties": {"$ref": "#/$defs/textStyle"}
+    },
+    "events": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["type", "track", "start", "length"],
+        "properties": {
+          "type": {"enum": ["video", "audio", "music", "image", "text"]},
+          "track": {"type": "string"},
+          "start": {"type": "number", "description": "Position on the timeline."},
+          "length": {"type": "number"},
+          "file": {"type": "string", "description": "Absolute path of the source file (video, audio, music, image)."},
+          "in": {"type": "number", "description": "In point inside the source file. For music this is where the song starts playing."},
+          "label": {"type": "string", "description": "Why this event is here. Becomes the event name in the editor."},
+          "gain": {"type": "number", "description": "Event volume multiplier (audio, music)."},
+          "fade_in": {"type": "number"},
+          "fade_out": {"type": "number"},
+          "speed": {"type": "number", "description": "Playback rate, 1 = normal. Avoid on people."},
+          "group_with_previous": {"type": "boolean", "description": "Group this audio event with the video event placed just before it (same clip, same in point)."},
+          "text": {"type": "string", "description": "For type text. Use '|' for a line break."},
+          "style": {"type": "string", "description": "For type text: a key of text_styles."},
+          "overrides": {"$ref": "#/$defs/textStyle"},
+          "source": {
+            "type": "object",
+            "description": "For subtitles: the clip and in-clip time where the words are spoken. Used by check_timeline.py to make sure no subtitle appears before the voice.",
+            "properties": {"file": {"type": "string"}, "at": {"type": "number"}}
+          }
+        }
+      }
+    },
+    "envelopes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["track", "type", "points"],
+        "properties": {
+          "track": {"type": "string"},
+          "type": {"enum": ["volume"]},
+          "points": {"type": "array", "items": {"type": "array", "prefixItems": [{"type": "number"}, {"type": "number"}]},
+                     "description": "[time, value] pairs. Volume 1 = 0 dB."}
+        }
+      }
+    },
+    "markers": {"type": "array", "items": {"type": "object", "properties": {"t": {"type": "number"}, "name": {"type": "string"}}}},
+    "regions": {"type": "array", "items": {"type": "object", "properties": {"start": {"type": "number"}, "length": {"type": "number"}, "name": {"type": "string"}}}}
+  },
+  "$defs": {
+    "textStyle": {
+      "type": "object",
+      "properties": {
+        "font": {"type": "string"},
+        "fallback_font": {"type": "string", "description": "Used for characters the main font lacks."},
+        "bold": {"type": "boolean"},
+        "size": {"type": "number", "description": "Point size as the editor shows it."},
+        "color": {"type": "array", "items": {"type": "number"}, "description": "RGBA 0-1"},
+        "outline": {"type": "number"},
+        "outline_color": {"type": "array", "items": {"type": "number"}},
+        "shadow": {"type": "boolean"},
+        "background": {"type": "array", "items": {"type": "number"}, "description": "RGBA box behind the text, or omit"},
+        "x": {"type": "number", "description": "0 = left, 1 = right"},
+        "y": {"type": "number", "description": "0 = bottom, 1 = top"},
+        "align": {"enum": ["left", "center"]},
+        "line_spacing": {"type": "number"},
+        "fade_in": {"type": "number"},
+        "fade_out": {"type": "number"},
+        "pop": {"type": "boolean", "description": "Short elastic scale-in."}
+      }
+    }
+  }
+}

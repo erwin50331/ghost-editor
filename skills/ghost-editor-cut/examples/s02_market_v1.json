@@ -1,0 +1,258 @@
+{
+ "schema": "ghost-editor/timeline@1",
+ "name": "s02_market_v1",
+ "project": {
+  "width": 3840,
+  "height": 2160,
+  "fps": 29.97
+ },
+ "output": {
+  "folder": "D:/Videos/MyTrip/episode2",
+  "save_as": "episode2_rough_s02_v1",
+  "check_render": {
+   "start": 0,
+   "length": 95,
+   "prefer_template": "Intel QSV"
+  }
+ },
+ "tracks": [
+  {
+   "name": "Watermark",
+   "kind": "video"
+  },
+  {
+   "name": "Subtitles",
+   "kind": "video"
+  },
+  {
+   "name": "Subtitles 2",
+   "kind": "video"
+  },
+  {
+   "name": "Titles",
+   "kind": "video"
+  },
+  {
+   "name": "Picture",
+   "kind": "video"
+  },
+  {
+   "name": "Dialogue",
+   "kind": "audio",
+   "gain": 2
+  },
+  {
+   "name": "Live sound",
+   "kind": "audio",
+   "gain": 2
+  },
+  {
+   "name": "SFX",
+   "kind": "audio"
+  },
+  {
+   "name": "Music",
+   "kind": "audio"
+  }
+ ],
+ "text_styles": {
+  "subtitle": {
+   "font": "<your subtitle font>",
+   "bold": true,
+   "size": 24,
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "outline": 10,
+   "shadow": false,
+   "x": 0.5,
+   "y": 0.11,
+   "line_spacing": 0.8
+  },
+  "reaction": {
+   "font": "<your card font>",
+   "bold": true,
+   "size": 44,
+   "color": [
+    0.55,
+    0.9,
+    0.75,
+    1
+   ],
+   "outline": 12,
+   "shadow": false,
+   "y": 0.62,
+   "pop": true,
+   "fade_out": 0.3
+  },
+  "place": {
+   "font": "<your card font>",
+   "bold": true,
+   "size": 44,
+   "color": [
+    0.55,
+    0.9,
+    0.75,
+    1
+   ],
+   "outline": 5,
+   "shadow": true,
+   "y": 0.75,
+   "line_spacing": 0.65,
+   "fade_in": 0.3,
+   "fade_out": 0.5
+  },
+  "info": {
+   "font": "<your caption font>",
+   "bold": true,
+   "size": 18,
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "outline": 10,
+   "x": 0.08,
+   "y": 0.15,
+   "align": "left",
+   "background": [
+    0.1,
+    0.54,
+    0.14,
+    0.3
+   ],
+   "fade_in": 0.33,
+   "fade_out": 0.3
+  }
+ },
+ "events": [
+  {
+   "type": "video",
+   "track": "Picture",
+   "start": 0.0,
+   "length": 3.6,
+   "file": "D:/Footage/GX010880.MP4",
+   "in": 0.0,
+   "label": "car drives through the city gate"
+  },
+  {
+   "type": "text",
+   "track": "Titles",
+   "start": 0.8,
+   "length": 2.6,
+   "text": "Old Market|OLD MARKET",
+   "style": "place"
+  },
+  {
+   "type": "audio",
+   "track": "SFX",
+   "start": 0.8,
+   "length": 1.2,
+   "file": "D:/SFX/title_sparkle_2.wav",
+   "in": 0,
+   "gain": 0.5,
+   "label": "place card sound"
+  },
+  {
+   "type": "video",
+   "track": "Picture",
+   "start": 3.6,
+   "length": 4.3,
+   "file": "D:/Footage/GX010883.MP4",
+   "in": 4.0,
+   "label": "we made it before the market closed"
+  },
+  {
+   "type": "audio",
+   "track": "Dialogue",
+   "start": 3.6,
+   "length": 4.3,
+   "file": "D:/Footage/GX010883.MP4",
+   "in": 4.0,
+   "gain": 0.45,
+   "fade_in": 0.04,
+   "fade_out": 0.06,
+   "group_with_previous": true,
+   "label": "we made it"
+  },
+  {
+   "type": "text",
+   "track": "Subtitles",
+   "start": 3.95,
+   "length": 2.1,
+   "text": "We made it!",
+   "style": "subtitle",
+   "source": {
+    "file": "D:/Footage/GX010883.MP4",
+    "at": 4.35
+   }
+  },
+  {
+   "type": "text",
+   "track": "Titles",
+   "start": 6.3,
+   "length": 1.6,
+   "text": "Only cows left?!",
+   "style": "reaction"
+  },
+  {
+   "type": "music",
+   "track": "Music",
+   "start": 0.0,
+   "length": 95.0,
+   "file": "D:/Music/Artist - Song Title.mp3",
+   "in": 0.0,
+   "fade_out": 3.0,
+   "label": "Artist - Song Title"
+  }
+ ],
+ "envelopes": [
+  {
+   "track": "Music",
+   "type": "volume",
+   "points": [
+    [
+     0,
+     0.6
+    ],
+    [
+     3.4,
+     0.6
+    ],
+    [
+     3.8,
+     0.12
+    ],
+    [
+     7.9,
+     0.12
+    ],
+    [
+     8.4,
+     0.6
+    ]
+   ]
+  }
+ ],
+ "markers": [
+  {
+   "t": 0,
+   "name": "2 Old market"
+  },
+  {
+   "t": 3.6,
+   "name": "made it"
+  }
+ ],
+ "regions": [
+  {
+   "start": 0,
+   "length": 95,
+   "name": "2 Old market"
+  }
+ ]
+}
