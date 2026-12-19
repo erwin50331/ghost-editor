@@ -12,3 +12,4 @@ __pycache__/
 *.veg.bak
 style/
 spend_ledger.json
+tools/private_terms.txt

@@ -1,0 +1,72 @@
+# Ghost Editor｜影子剪輯師
+
+[English](README.en.md)
+
+讓你的 AI 先看懂你過去怎麼剪片，再用你的風格陪你剪新的一集。你當導演，AI 負責剪。
+
+兩個 skill，免費、不綁剪輯軟體：
+
+| skill | 做什麼 | 頻率 |
+|---|---|---|
+| [`ghost-editor-learn`](skills/ghost-editor-learn/SKILL.md) | 從你自己的舊片和剪輯專案檔，整理出一本風格指南 | 只做一次 |
+| [`ghost-editor-cut`](skills/ghost-editor-cut/SKILL.md) | 照風格指南一段一段剪：選歌、排鏡頭、對字幕、出預覽，最後產生剪輯軟體的時間軸 | 每一集 |
+
+## 實際案例
+
+作者 [erwin50331](https://github.com/erwin50331) 經營 YouTube 頻道[「艾蜜莉的翼想世界」](https://www.youtube.com/channel/UCJhBl1woG8jm8R_uYbdmatA)。AI 先看完 6 支舊片：
+
+- [約旦](https://www.youtube.com/watch?v=kQ1VIPWFX-M)
+- [義大利 上集](https://www.youtube.com/watch?v=mpsEJnMvxyQ)
+- [義大利 下集](https://www.youtube.com/watch?v=Jl-HdzZ7jvM)
+- [阿曼 EP.1](https://www.youtube.com/watch?v=UkSi4oOs3Q4)
+- [東非歷險記 EP1](https://www.youtube.com/watch?v=YeXV1d5FeOo)
+- [東非歷險記 EP2](https://www.youtube.com/watch?v=j2dUAPGoLF8)
+
+再用這套方法剪出新的一集：[**二訪阿曼**](https://youtu.be/pX8dAfb-teU)（32 分鐘）。239 個原始檔，AI 全部看過、聽過；每段定稿後跑一行指令，VEGAS 自己排好時間軸。手動剪接 0 次。過程記錄在 [docs/case-oman2.md](docs/case-oman2.md)。
+
+## 怎麼運作
+
+```
+第一步 學風格（只做一次）                第二步 剪新的一集（每集一個資料夾）
+style/                                   <這一集>/
+├── videos/     你的舊片                 ├── 00_instructions/  守則、工作紀錄
+├── timelines/  剪輯軟體匯出的時間線     ├── 01_inventory/     素材盤點、聽寫、不能用清單
+├── songs/      舊片用過的歌             ├── 02_sections/      每段的時間軸 JSON（每改一次存一版）
+├── music/      配樂分析                 ├── 03_scripts/       剪輯軟體腳本、紀錄
+├── notes/      每小段畫面筆記           ├── 04_assets/        字卡、梗圖
+├── profiles/   每支舊片的側寫           ├── 05_songs/         候選歌
+└── style_guide.md  ← 成果               └── 06_check/         預覽、檢查輸出
+```
+
+**為什麼要剪輯專案檔？** AI 看成片聽不出用了哪首歌、從第幾秒開始、放多大聲。專案檔裡全都有。這也是一道門檻：只有剪片的人自己才有專案檔。
+
+**為什麼不綁剪輯軟體？** 選歌、排鏡頭、對字幕都和軟體無關。中間用一份中立的時間軸 JSON，最後一步才交給各軟體的轉接層。
+
+| 剪輯軟體 | 狀態 |
+|---|---|
+| VEGAS Pro 21 | 已實測（C# 腳本，一行指令執行；輸出建議用 Intel QSV 範本） |
+| DaVinci Resolve、Premiere Pro、Final Cut Pro | 原理相同，未實測，見 [adapters](skills/ghost-editor-cut/adapters/README.md) |
+| 剪映／CapCut | 沒有公開腳本介面，最後一步要照鏡頭表手動排 |
+
+## 需要什麼
+
+- 能在你電腦上讀寫檔案、執行指令的 AI 助理。這次用 Claude Code 實測；Codex、Gemini CLI、GitHub Copilot、Cursor 應該也能用（未實測）。
+- Python 3.10 以上、ffmpeg，以及 `pip install numpy librosa matplotlib anthropic`（聽寫另需 `faster-whisper`）。
+- 學風格那一步要看大量畫面，用你自己的 Anthropic API key。這次 6 支舊片約 US$21，見 [docs/cost.md](docs/cost.md)。
+
+## 開始用
+
+1. 下載這個 repo，把 `skills/` 裡的兩個資料夾放進你的 AI 讀得到的 skill 資料夾（Claude Code：`~/.claude/skills/`）。
+2. 跟 AI 說：「我想讓你學會我的剪輯風格」。它會先問影片是不是你自己的，再一步一步帶你做。
+3. 風格指南完成後，開新的一集：「用我的風格剪這次的旅行」。
+
+[`examples/`](examples/) 有一份真實的風格指南，是旅遊 vlog 的**範例**。你的指南要從你自己的舊片產生；類型不同（例如 true crime 紀錄片）會差很多。
+
+## 負責任使用
+
+只用在你自己的作品，或已取得授權的作品。不冒充他人，不直接使用他人的影片素材。
+別人的影片，skill 只做手法分析，不產出可以拿來仿製的風格指南。詳見 [RESPONSIBLE_USE.md](RESPONSIBLE_USE.md)。
+
+## 授權
+
+程式碼與文件以 [MIT](LICENSE) 授權，使用時請一併遵守 [負責任使用](RESPONSIBLE_USE.md)。`examples/` 裡的風格指南屬於原作者，僅供參考。
