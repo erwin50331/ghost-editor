@@ -6,14 +6,14 @@
 
 [![Ghost Editor 介紹網站](docs/images/ghost-editor-site.jpg)](https://ghost-editor-site.pages.dev/)
 
-👉 介紹網站：https://ghost-editor-site.pages.dev/
+介紹網站：https://ghost-editor-site.pages.dev/
 
 ## ✨ 它能幫你做什麼
 
-- 📚 **學你的風格**：AI 看你的舊片、讀你的剪輯專案檔，整理出一本你專屬的風格指南。
-- ✂️ **照你的風格剪新片**：選歌、排鏡頭、對字幕、出預覽，一段一段改到你點頭。
-- 🎛️ **時間軸自己排好**：每段定稿後跑一行指令，剪輯軟體裡的時間軸就排好了。
-- 🆓 **免費**，不綁 AI 廠商，也不綁剪輯軟體。
+- **學你的風格**：AI 看你的舊片、讀你的剪輯專案檔，整理出一本你專屬的風格指南。
+- **照你的風格剪新片**：選歌、排鏡頭、對字幕、出預覽，一段一段改到你點頭。
+- **時間軸自己排好**：每段定稿後跑一行指令，剪輯軟體裡的時間軸就排好了。
+- **免費**，不綁 AI 廠商，也不綁剪輯軟體。
 
 你當導演，AI 動手剪。
 
@@ -21,30 +21,30 @@
 
 | skill | 做什麼 | 多久用一次 |
 |---|---|---|
-| 📚 [`ghost-editor-learn`](skills/ghost-editor-learn/SKILL.md) | 從你自己的舊片和剪輯專案檔，整理出一本風格指南 | 只做一次 |
-| ✂️ [`ghost-editor-cut`](skills/ghost-editor-cut/SKILL.md) | 照風格指南一段一段剪，最後產生剪輯軟體的時間軸 | 每一集 |
+| [`ghost-editor-learn`](skills/ghost-editor-learn/SKILL.md) | 從你自己的舊片和剪輯專案檔，整理出一本風格指南 | 只做一次 |
+| [`ghost-editor-cut`](skills/ghost-editor-cut/SKILL.md) | 照風格指南一段一段剪，最後產生剪輯軟體的時間軸 | 每一集 |
 
 ## 🌍 實際案例：《二訪阿曼》
 
 嗨，我是 [erwin50331](https://github.com/erwin50331)，經營 YouTube 頻道[「艾蜜莉的翼想世界」](https://www.youtube.com/channel/UCJhBl1woG8jm8R_uYbdmatA)。這套工具就是我剪自己的旅遊 vlog 時做出來的。
 
-**先讓 AI 看完我的 6 支舊片** 👀
+**先讓 AI 看完我的 6 支舊片**
 
-- 🇯🇴 [約旦](https://www.youtube.com/watch?v=kQ1VIPWFX-M)
-- 🇮🇹 [義大利 上集](https://www.youtube.com/watch?v=mpsEJnMvxyQ)・[下集](https://www.youtube.com/watch?v=Jl-HdzZ7jvM)
-- 🇴🇲 [阿曼 EP.1](https://www.youtube.com/watch?v=UkSi4oOs3Q4)
-- 🦒 [東非歷險記 EP1](https://www.youtube.com/watch?v=YeXV1d5FeOo)・[EP2](https://www.youtube.com/watch?v=j2dUAPGoLF8)
+- [約旦](https://www.youtube.com/watch?v=kQ1VIPWFX-M)
+- [義大利 上集](https://www.youtube.com/watch?v=mpsEJnMvxyQ)・[下集](https://www.youtube.com/watch?v=Jl-HdzZ7jvM)
+- [阿曼 EP.1](https://www.youtube.com/watch?v=UkSi4oOs3Q4)
+- [東非歷險記 EP1](https://www.youtube.com/watch?v=YeXV1d5FeOo)・[EP2](https://www.youtube.com/watch?v=j2dUAPGoLF8)
 
-**再用它剪出新的一集：[▶️ 二訪阿曼](https://youtu.be/pX8dAfb-teU)**
+**再用它剪出新的一集：[二訪阿曼](https://youtu.be/pX8dAfb-teU)**
 
-- 🎞️ 成片 **32 分鐘**
-- 📂 **239 個**原始檔，AI 全部看過、聽過
-- ⌨️ 每段定稿後跑**一行指令**，VEGAS 自己排好時間軸
-- ✋ 手動剪接 **0 次**
+- 成片 **32 分鐘**
+- **239 個**原始檔，AI 全部看過、聽過
+- 每段定稿後跑**一行指令**，VEGAS 自己排好時間軸
+- 手動剪接 **0 次**
 
 ![一行指令，VEGAS 自己排好時間軸](docs/images/one-command.gif)
 
-完整過程記錄在 📝 [docs/case-oman2.md](docs/case-oman2.md)。
+完整過程記錄在 [docs/case-oman2.md](docs/case-oman2.md)。
 
 ## ⚙️ 怎麼運作
 
@@ -66,10 +66,10 @@ style/                                   <這一集>/
 
 <sub>↑ AI 排好的《二訪阿曼》VEGAS 時間軸</sub>
 
-🤔 **為什麼要剪輯專案檔？**
+**為什麼要剪輯專案檔？**
 AI 看成片聽不出用了哪首歌、從第幾秒開始、放多大聲，專案檔裡全都有。這也是一道門檻：只有剪片的人自己才有專案檔。
 
-🤔 **為什麼不綁剪輯軟體？**
+**為什麼不綁剪輯軟體？**
 選歌、排鏡頭、對字幕都和軟體無關。中間用一份中立的時間軸 JSON，最後一步才交給各軟體的轉接層。
 
 | 剪輯軟體 | 狀態 |
@@ -83,29 +83,29 @@ AI 看成片聽不出用了哪首歌、從第幾秒開始、放多大聲，專�
 
 不是每個人都先挑歌。開工時 AI 會先問你：
 
-1. 🎶 **先挑歌**：找到 vibe 對的歌，再照歌的長度剪一段故事。
-2. 🎙️ **先有稿和旁白**：`vo_align.py` 把稿子對上錄音，字幕用稿子原文、時間對齊實際念出來的時候。
-3. 📖 **先剪故事**：故事剪好，再找合適的歌。
-4. 💬 **你自己的方式**：說給 AI 聽，它照著做。
+1. **先挑歌**：找到 vibe 對的歌，再照歌的長度剪一段故事。
+2. **先有稿和旁白**：`vo_align.py` 把稿子對上錄音，字幕用稿子原文、時間對齊實際念出來的時候。
+3. **先剪故事**：故事剪好，再找合適的歌。
+4. **你自己的方式**：說給 AI 聽，它照著做。
 
 ## 📋 需要什麼
 
-- 🤖 **能在你電腦上讀寫檔案、執行指令的 AI 助理。** 這次用 Claude Code 實測；Codex、Gemini CLI、GitHub Copilot、Cursor 應該也能用（未實測）。
-- 💳 **建議用每月 US$100 以上方案的 AI。** 這一集 32 分鐘是用 Claude Max 剪完的。US$20 的方案只適合很短的影片，剪長片很快就會把一週的額度用完。
-- 📁 **每一集開一個專屬專案，並讓它在一個專屬資料夾裡工作。** 用 Claude 就開一個 Project，用其他 AI 也一樣開專案，再把這一集的資料夾連給它（Claude Code、Codex 這類工具就是在那個資料夾裡開啟）。
+- **能在你電腦上讀寫檔案、執行指令的 AI 助理。** 這次用 Claude Code 實測；Codex、Gemini CLI、GitHub Copilot、Cursor 應該也能用（未實測）。
+- **建議用每月 US$100 以上方案的 AI。** 這一集 32 分鐘是用 Claude Max 剪完的。US$20 的方案只適合很短的影片，剪長片很快就會把一週的額度用完。
+- **每一集開一個專屬專案，並讓它在一個專屬資料夾裡工作。** 用 Claude 就開一個 Project，用其他 AI 也一樣開專案，再把這一集的資料夾連給它（Claude Code、Codex 這類工具就是在那個資料夾裡開啟）。
   - AI 要能讀寫這個資料夾，才能整理素材、寫鏡頭表和腳本。
   - 這一集的對話、記憶和檔案都在同一個地方，換新對話好接手，剪完也算得出這一集用了多少 token。
   - 學風格也另外開一個專案和資料夾。開工時 AI 會先確認這兩件事。
-- 🐍 **Python 3.10 以上、ffmpeg**，以及 `pip install numpy librosa matplotlib`（聽寫另需 `faster-whisper`）。
-- 👀 **學風格時 AI 要看大量畫面，不限 AI 廠商。** 可以用 Anthropic、OpenAI、Google Gemini 或任何 OpenAI 相容服務的 API key，也可以不用 API，直接讓你正在用的 AI 助理自己看（用它的月費額度）。這次用 Claude 看 6 支舊片，API 費用約 US$21。該選哪一級方案、看幾支舊片，見 [docs/cost.md](docs/cost.md#該用哪個方案看幾支舊片)。
+- **Python 3.10 以上、ffmpeg**，以及 `pip install numpy librosa matplotlib`（聽寫另需 `faster-whisper`）。
+- **學風格時 AI 要看大量畫面，不限 AI 廠商。** 可以用 Anthropic、OpenAI、Google Gemini 或任何 OpenAI 相容服務的 API key，也可以不用 API，直接讓你正在用的 AI 助理自己看（用它的月費額度）。這次用 Claude 看 6 支舊片，API 費用約 US$21。該選哪一級方案、看幾支舊片，見 [docs/cost.md](docs/cost.md#該用哪個方案看幾支舊片)。
 
 ## 🚀 開始用
 
-1. 📥 下載這個 repo，把 `skills/` 裡的兩個資料夾放進你的 AI 讀得到的 skill 資料夾（Claude Code：`~/.claude/skills/`）。
-2. 💬 跟 AI 說：「我想讓你學會我的剪輯風格」。它會先問影片是不是你自己的，再一步一步帶你做。
-3. 🎬 風格指南完成後，開新的一集：「用我的風格剪這次的旅行」。
+1. 下載這個 repo，把 `skills/` 裡的兩個資料夾放進你的 AI 讀得到的 skill 資料夾（Claude Code：`~/.claude/skills/`）。
+2. 跟 AI 說：「我想讓你學會我的剪輯風格」。它會先問影片是不是你自己的，再一步一步帶你做。
+3. 風格指南完成後，開新的一集：「用我的風格剪這次的旅行」。
 
-💡 [`examples/`](examples/) 有一份真實的風格指南，是旅遊 vlog 的**範例**。你的指南要從你自己的舊片產生；類型不同（例如 true crime 紀錄片）會差很多。
+[`examples/`](examples/) 有一份真實的風格指南，是旅遊 vlog 的**範例**。你的指南要從你自己的舊片產生；類型不同（例如 true crime 紀錄片）會差很多。
 
 ## 🤝 負責任使用
 
@@ -121,4 +121,4 @@ AI 看成片聽不出用了哪首歌、從第幾秒開始、放多大聲，專�
 
 ---
 
-喜歡的話，歡迎到 [YouTube 頻道](https://www.youtube.com/channel/UCJhBl1woG8jm8R_uYbdmatA)看看我的旅遊 vlog 🧳✈️
+喜歡的話，歡迎到 [YouTube 頻道](https://www.youtube.com/channel/UCJhBl1woG8jm8R_uYbdmatA)看看我的旅遊 vlog
