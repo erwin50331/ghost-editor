@@ -73,6 +73,11 @@ Everything goes through a neutral timeline JSON; only the last step is editor-sp
 [`examples/`](examples/) holds one real style guide, for a travel vlog, as an **example only**. Yours must come from your own
 videos; a different genre (say, a true-crime documentary) will look very different.
 
+Not everyone picks the music first. At the start the AI asks how you work: music first, story first, script and
+voice-over first, or cut to the beat. If the script is written and the narration recorded, `vo_align.py` lines the
+script up with the recording: subtitles use the script's exact words, timed to when each line is actually spoken, and
+headings become markers. The AI then covers the narration with pictures, title cards and music.
+
 ## Responsible use
 
 Use it only on your own work or work you have permission to use. Do not impersonate anyone. Do not use other people's footage.

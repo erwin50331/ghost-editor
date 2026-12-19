@@ -23,7 +23,7 @@ Talk to the user in the language they write in. Plain tone, no hype.
    |---|---|
    | **Music first**: find a song, cut a section to it | song → story to the song's length → timeline |
    | **Story first**: cut the story, add music at the end | story → timeline without music → measure each section → songs that fit → place music, small trims |
-   | **Script / voice-over first**: write or record narration, cover it with pictures | script or VO → pictures to the voice → music under it |
+   | **Script / voice-over first**: write or record narration, cover it with pictures | `vo_align.py` → pictures and title cards to the voice → music under it |
    | **Beat-driven montage**: pictures cut on the music's beats | song → beat grid (`librosa` beats) → shots on beats |
    | **Mixed, or something else** | ask the creator to describe one section they edited recently and follow that order |
 
@@ -55,6 +55,18 @@ python scripts/inventory.py <episode> <footage folders...> --thumbs [--transcrib
 Then look at the contact sheets (and, if the user agrees to the cost, send frames to a vision model in batch) to
 describe each clip, score shots 1-5, and flag faces of bystanders and children, documents and screens.
 Write anything that must not be used into `01_inventory/exclude.json`. Mark descriptions from pictures as inferred.
+
+**If the script is written and the voice-over is recorded** (documentary, true crime, explainer, essay), line them up:
+```
+python scripts/vo_align.py <episode> --script script.md --vo narration.wav [--vo chapter2.wav ...] --language zh
+```
+The script is plain text: `# heading` lines become section markers, every other line becomes subtitles (split by
+punctuation to `--max-chars`). The script writes `02_sections/vo_plan.json` (every line's spoken start and end) and
+`02_sections/vo_v1.json` (a timeline with the narration, subtitles in the script's exact words, and the markers).
+Script lines the narrator skipped get no subtitle and are listed; tell the creator. Then step 2 is mostly given:
+confirm the sections with the creator, and in step 3 cover each line of narration with pictures, title cards
+(names, places, dates, quoted documents) and music under the voice. The narration's timing is fixed: change pictures,
+never the voice, unless the creator asks for a pause or a cut.
 
 ### 2. Structure (wait for approval)
 Propose the outline: opening hook, chapters by day and place, estimated length per section, ending.

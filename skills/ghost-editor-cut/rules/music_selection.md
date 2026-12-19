@@ -14,7 +14,8 @@ If no song fits without cutting it, say so and offer either a different song or 
 **Beat-driven montage.** Choose the song first, get its beat times with librosa, and put cuts on beats or half-beats.
 
 **Script or voice-over first.** Music sits under the voice: choose songs that still carry when lowered a lot
-(steady groove, little vocal), and lift them in the gaps between sentences.
+(steady groove, little vocal), and lift them in the gaps between sentences. `02_sections/vo_plan.json` gives every
+gap in the narration. A section change in the script is the natural place for a new song.
 
 ## Each time, offer three candidates
 For each one give:
