@@ -6,36 +6,40 @@ The long video's style guide still holds for fonts, colours, subtitle style and 
 what is different for Shorts.
 
 The file has three parts:
-1. **Ask first**: what the creator cares about. Every genre and every creator answers differently.
+1. **Ask first**: three questions, and the rest as defaults the creator confirms at a glance.
 2. **General rules**: what held in every Short we made and does not depend on genre.
 3. **Example: travel vlog**: the choices one travel creator made. Use them as a worked example, not as defaults.
 
 The creator's answers and their personal preferences (watermark, who must not appear on screen, words they like)
 go in `00_instructions/creator_rules.md` under a "Shorts" heading, not here.
 
-## 1. Ask first
+## 1. Ask first: three questions, the rest at a glance
 
-Before choosing any moment, ask these as one numbered list, in the creator's language. Offer the options shown,
-plus "something else". If the creator has made Shorts before, show what you see in them as a hint; their answer wins.
+Creators find long questionnaires tiresome. Ask only three questions, in one message, in the creator's language:
 
-1. **What is the Short for?** Bring viewers to the long video / stand on its own / both.
-2. **Hook type.** A question the Short answers ("Was he really at home that night?") / the most striking image or
-   moment first / a surprising fact or number / a quote from the video / suspense (show a glimpse of the ending, then go back).
-3. **Pacing.** Fast (a cut every 1–2 s, no pauses) / steady (follows the dialogue or narration) / slow and atmospheric
-   (long takes, silence is allowed).
-4. **Voice.** Live dialogue from the footage / the long video's narration / new narration recorded for the Short /
-   text cards only / music only.
-5. **Tone.** Funny / warm / serious / tense. For real crimes, accidents or frightening experiences: calm and factual,
-   no gags, no comic sound effects.
-6. **Music.** The long video's own song / a different track / no music.
-7. **Cover.** A place / a person / an object or document / text only. Any faces or names that must never be on a cover?
-8. **Sensitive content.** Victims, minors, bystanders, private addresses, graphic images: what is blurred, what is left out,
-   what needs a content note. (True crime and news: also ask what the platform's rules allow.)
-9. **Length and platforms.** 15–30 s or up to 60 s (or longer, where the platform allows); YouTube Shorts, Reels, TikTok.
-10. **End.** Point to the long video / ask a question / a series label ("Part 1 of 3") / just end.
+1. **Purpose and audience**: what is this Short for (bring viewers to the long video, stand on its own, both), and who
+   should stop scrolling for it?
+2. **Tone**: funny, warm, serious or tense? For real crimes, accidents or frightening experiences the default is calm
+   and factual: no gags, no comic sound effects.
+3. **Sensitive content**: anything to blur, leave out or label (victims, minors, bystanders, families, addresses,
+   number plates, screens, graphic images)? For true crime and news, also what the platform's rules allow.
 
-Write the answers in `creator_rules.md`. Ask again only when a Short looks different from the usual
-(for example a funny moment inside a serious documentary).
+In the same message, list the rest as **defaults** taken from the style guide, `creator_rules.md` and any Shorts the
+creator has made before, one line each. Ask the creator to reply "OK" or change only what is wrong. Mark a line
+"guessed" when nothing tells you. The lines:
+
+- **Hook type**: a question the Short answers / the most striking image first / a surprising fact or number /
+  a quote from the video / suspense (a glimpse of the ending, then go back)
+- **Pacing**: fast (a cut every 1–2 s) / steady (follows the dialogue or narration) / slow and atmospheric
+- **Voice**: live dialogue / the long video's narration / new narration / text cards only / music only
+- **Music**: the long video's own song / another track / none
+- **Cover**: a place / a person / an object or document / text only
+- **Length and platforms**: for example 30–60 s, YouTube Shorts
+- **Ending**: point to the long video / a question / a series label ("Part 1 of 3") / just end
+
+Write the answers and the confirmed defaults in `creator_rules.md`, so the next Short starts from them and needs at
+most a quick "OK". Ask again only when a Short looks different from the usual (a funny moment inside a serious
+documentary).
 
 ## 2. General rules
 
@@ -84,7 +88,7 @@ These held in every Short we made, whatever the subject.
 - Space Shorts a day or more apart and post when the creator's audience is online (check the platform's analytics).
 
 **Workflow**
-1. Ask first (section 1), unless the answers are already in `creator_rules.md`.
+1. Ask first (section 1). If the answers are already in `creator_rules.md`, show them as defaults and ask for an "OK".
 2. Candidates → the creator picks one.
 3. Find the source clips and in/out points; look at frame grids (2 per second) for faces, people and crop positions.
 4. Transcribe, then force-align every subtitle.

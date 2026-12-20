@@ -52,7 +52,7 @@ The full story is in [docs/case-oman2.md](docs/case-oman2.md) (in Chinese).
 
 When the long video is done, ask the AI to "cut a Short from this episode". It re-cuts a vertical video from the **original footage**, not a crop of the finished one. It works for travel vlogs, true crime, documentaries, tutorials and more:
 
-1. **It asks what you care about first**: the kind of hook, fast or slow pacing, narration or not, tone (funny or serious), what goes on the cover, which people or details must be blurred.
+1. **Three questions first**: the Short's purpose and audience, its tone, and anything to blur. Hook, pacing, narration and cover come as defaults from your style that you confirm at a glance.
 2. It picks 2 or 3 moments a stranger would want to watch, and you choose.
 3. It gets to the point within 2 seconds and does not save the payoff for the second half.
 4. Subtitles are force-aligned to the moment the voice starts; facts on screen are checked first.
@@ -68,7 +68,7 @@ When the long video is done, ask the AI to "cut a Short from this episode". It r
 
 **Old videos work too.** As long as you kept the editing project, the AI can find each shot's original footage and the songs you used. The Dead Sea Short came from a 2024 video.
 
-The rules are in [`skills/ghost-editor-cut/rules/shorts.md`](skills/ghost-editor-cut/rules/shorts.md): the questions to ask first, the rules that hold for every genre, and a travel-vlog example at the end ("every second has story" and "a place on the cover" are that example's choices, not general rules).
+The rules are in [`skills/ghost-editor-cut/rules/shorts.md`](skills/ghost-editor-cut/rules/shorts.md): the three questions and the list of defaults, the rules that hold for every genre, and a travel-vlog example at the end ("every second has story" and "a place on the cover" are that example's choices, not general rules).
 
 ## ⚙️ How it works
 
@@ -105,14 +105,24 @@ Everything goes through a neutral timeline JSON; only the last step is specific 
 | Premiere Pro | 🧪 can import FCPXML; not tested |
 | CapCut | ✋ no public scripting API; place clips by hand from the shot list |
 
-## 🎵 How do you usually edit?
+## 🎵 Three questions before it starts
 
-Before it starts, the AI asks you: how do you usually edit?
+The AI asks only the three things your style guide cannot tell it:
+
+1. **Purpose and audience**: what is this episode for, and who is it for?
+2. **Tone**: funny, warm, serious, tense, or a mix?
+3. **Sensitive content**: any people or details to blur, leave out or handle carefully?
+
+Everything else comes as defaults taken from your style guide, one line each: length, pacing, opening, music, subtitles, ending. Glance at the list and reply "OK", or change only what is wrong.
+
+One of those lines is the **working order**, with four options:
 
 1. **Music first**: find a song you love, then edit the footage to fit its length.
 2. **Script and voice-over first**: with your script and narration ready, the AI fits the footage to your voice, and the subtitles follow your script word for word.
 3. **Story first**: edit the story first, then find a song that fits.
 4. **None of these**: describe how you work in your own words, and the AI will follow.
+
+Shorts start the same way: the same three questions, and the rest as defaults to confirm.
 
 ## 📋 What you need
 

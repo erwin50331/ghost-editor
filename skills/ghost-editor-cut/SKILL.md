@@ -23,18 +23,30 @@ Talk to the user in the language they write in. Plain tone, no hype.
      tool they use (or to open the tool in that folder), in plain steps.
    If they are not in a dedicated project, suggest it once and carry on if they decline. The folder is required.
 4. Ask for the paths you need: raw footage, music library, sound effects, editing software and version. Do not guess.
-5. **Ask how the creator likes to work, before any editing.** Ask it as one question with four numbered options,
-   in the creator's language, and wait for the answer. Say they can also pick a way they do not use yet but want to try.
+5. **Ask three questions, then confirm the rest at a glance, before any editing.** Creators find long questionnaires
+   tiresome, so ask only what the style guide cannot tell you. Ask in one message, in the creator's language:
 
-   > Which way of working fits you (or which would you like to adopt)?
+   > 1. **Purpose and audience**: what is this episode for, and who is it for?
+   > 2. **Tone**: funny, warm, serious, tense, or a mix (which parts)?
+   > 3. **Sensitive content**: anything to blur, leave out or handle carefully (bystanders, children, victims,
+   >    addresses, number plates, screens, people who asked not to appear)?
+
+   In the same message, list everything else as **defaults taken from the style guide**, one line each, and ask the
+   creator to reply "OK" or change only what is wrong. For example: working order, length, pacing, opening hook,
+   music use, subtitles and title cards, transitions, ending. Mark a default as "guessed" when the guide does not say.
+
+   The **working order** is one of these lines. Show its four options on that line so the creator can switch, and say
+   they can also pick a way they do not use yet but want to try:
+   > Working order: **1 Music first** (guessed from your old videos) · 2 Script and voice-over first · 3 Story first · 4 Your own way
    > 1. **Music first**: find a song with the right vibe, then cut a stretch of story to the song's length. One song is one section.
    > 2. **Script and voice-over first**: the script is written and the sections are set (the narration may already be
    >    recorded). Pictures, subtitles and title cards are cut to the voice.
    > 3. **Story first**: cut the story and dialogue first, then find music that fits each finished section.
    > 4. **Your own way**: describe how you usually edit one section, from start to finish.
 
-   If the style guide's "Workflow" chapter has a guess, mention it as a hint ("your old videos look like 1"); the
-   creator's answer wins. Write the answer at the top of `creator_rules.md`. Step 3 below then runs as:
+   The default comes from the style guide's "Workflow" chapter; if it has no guess, leave the line without a default and
+   wait for the answer. The creator's answer wins. Write the three answers and the confirmed defaults at the top of
+   `creator_rules.md`. Step 3 below then runs as:
 
    | Answer | Step 3 runs as |
    |---|---|
@@ -129,8 +141,8 @@ Steps 1 and 2 swap places or change with the creator's working order (see "Befor
 
 ### 4. Shorts (optional, after the long video is done)
 When the creator wants vertical Shorts from the finished video, follow `rules/shorts.md`. It works for any genre.
-First ask what the creator cares about (purpose, hook type, pacing, voice, tone, music, cover, sensitive content,
-length, ending). Then the general rules apply: a story a stranger would watch, the hook within 2 seconds, the payoff
+It starts the same way as the episode: three questions (purpose and audience, tone, sensitive content) and the rest
+as defaults from the style guide and `creator_rules.md`, confirmed at a glance. Then the general rules apply: a story a stranger would watch, the hook within 2 seconds, the payoff
 early, re-cut from the original footage, force-aligned subtitles, facts checked. Its travel-vlog section is a worked
 example, not a default.
 
