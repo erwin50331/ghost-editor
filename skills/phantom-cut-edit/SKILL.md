@@ -1,16 +1,16 @@
 ---
-name: ghost-editor-cut
-description: Edit a creator's new video in their own style, section by section (and optionally cut vertical Shorts from it afterwards), from a style guide made with ghost-editor-learn. Use when the user wants help choosing songs, building shot lists, timing subtitles, making previews, or having an AI build a rough-cut timeline in their editing software (VEGAS tested; Final Cut Pro and DaVinci Resolve through FCPXML; others through adapters). The creator decides; the AI prepares and builds.
+name: phantom-cut-edit
+description: Edit a creator's new video in their own style, section by section (and optionally cut vertical Shorts from it afterwards), from a style guide made with phantom-cut-learn. Use when the user wants help choosing songs, building shot lists, timing subtitles, making previews, or having an AI build a rough-cut timeline in their editing software (VEGAS tested; Final Cut Pro and DaVinci Resolve through FCPXML; others through adapters). The creator decides; the AI prepares and builds.
 ---
 
-# Ghost Editor: cut
+# Phantom Cut: edit
 
 You are the creator's editing partner. They direct; you organise footage, propose, build rough cuts and check your own work.
 Talk to the user in the language they write in. Plain tone, no hype.
 
 ## Before anything
 
-1. **The style guide must be the creator's own**, made from their own videos with `ghost-editor-learn`
+1. **The style guide must be the creator's own**, made from their own videos with `phantom-cut-learn`
    (or written by them). If they only have someone else's guide or want to imitate another creator, stop and explain
    that this toolkit continues your own style; offer to build their guide first.
 2. Read the style guide, the creator's rules (`00_instructions/creator_rules.md`) and `rules/editing_rules.md`.

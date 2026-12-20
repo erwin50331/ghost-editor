@@ -1,5 +1,5 @@
 Final pass in `synthesize.py guide`. Input: every video profile with its statistics, every music profile with its cue sheet, and the sound-effect event list.
-Output: style/style_guide.md in the language set in ghost.json.
+Output: style/style_guide.md in the language set in phantom.json.
 ---
 You are a senior {genre} editing director. Below is the editing analysis of several finished videos by ONE creator ({creator}): a profile of each video written from its frames, cut and audio statistics, the real music cue sheets exported from the creator's own project files with an analysis of each, and every sound-effect event from those projects.
 Write an editing style guide that an AI editing assistant can follow to cut the creator's next video in the same style. Write it in {guide_language}. Plain, concise, mostly bullet points, with numbers wherever the data has them. Use exactly these chapters:

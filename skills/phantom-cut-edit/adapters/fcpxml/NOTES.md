@@ -23,5 +23,5 @@ FCPXML 1.10 DTD. It has **not yet been imported in either app**; if you try it, 
 - Times are rounded to whole frames of the project frame rate (as every editor does).
 
 ## The other direction
-`../../../ghost-editor-learn/adapters/fcpxml/fcpxml_to_csv.py` reads an FCPXML export of an old project and writes
-the cue-sheet CSV files used by `ghost-editor-learn`.
+`../../../phantom-cut-learn/adapters/fcpxml/fcpxml_to_csv.py` reads an FCPXML export of an old project and writes
+the cue-sheet CSV files used by `phantom-cut-learn`.

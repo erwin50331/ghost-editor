@@ -130,7 +130,7 @@ def main():
     dll, csc = find_dll(a.vegas_dll), find_csc()
     if not dll or not csc:
         print("compile check skipped (need ScriptPortal.Vegas.dll and csc.exe)"); return
-    tmp = os.path.join(os.environ.get("TEMP", "."), "ghost_editor_check.dll")
+    tmp = os.path.join(os.environ.get("TEMP", "."), "phantom_cut_check.dll")
     r = subprocess.run([csc, "/nologo", "/target:library", "/codepage:65001", "/out:" + tmp, "/r:" + dll,
                         "/r:System.Windows.Forms.dll", "/r:System.Drawing.dll", os.path.abspath(out)], capture_output=True)
     print("compile check:", "OK" if r.returncode == 0 else "FAILED")

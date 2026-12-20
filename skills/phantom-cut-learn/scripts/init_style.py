@@ -1,4 +1,4 @@
-"""Create the style/ working folder and a ghost.json settings file.
+"""Create the style/ working folder and a phantom.json settings file.
 
 python init_style.py <path-to-new-style-folder> --creator "My Channel" --genre "travel vlog" --language English \
     --provider gemini --model <a model that reads images>
@@ -22,7 +22,7 @@ sd = os.path.abspath(a.style)
 for sub in ["videos", "timelines", "songs", "music", "notes", "profiles", "work"]:
     os.makedirs(os.path.join(sd, sub), exist_ok=True)
 
-cfg_p = os.path.join(sd, "ghost.json")
+cfg_p = os.path.join(sd, "phantom.json")
 if not os.path.exists(cfg_p):
     cfg = dict(DEFAULTS, creator=a.creator, genre=a.genre, guide_language=a.language, provider=a.provider, model=a.model)
     json.dump(cfg, open(cfg_p, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
@@ -34,6 +34,6 @@ if not os.path.exists(map_p):
 
 print(f"Created {sd}")
 if not a.provider:
-    print('Set "provider" and "model" in ghost.json before steps 3, 5 and 6 (see scripts/providers.py).')
+    print('Set "provider" and "model" in phantom.json before steps 3, 5 and 6 (see scripts/providers.py).')
 print("Next: put your own finished videos in videos/, the songs you used in songs/,")
 print("and your editor's timeline exports in timelines/ (see adapters/README.md).")

@@ -1,4 +1,4 @@
-"""Turn a Ghost Editor neutral timeline (ghost-editor/timeline@1) into an FCPXML 1.10 file
+"""Turn a Phantom Cut neutral timeline (phantom-cut/timeline@1) into an FCPXML 1.10 file
 that Final Cut Pro (File > Import > XML) and DaVinci Resolve (File > Import > Timeline) can open.
 
     python timeline_to_fcpxml.py 02_sections/s03_lost_v4.json
@@ -213,11 +213,11 @@ def build(tl):
     {chr(10).join("    " + r for r in res).strip()}
   </resources>
   <library>
-    <event name={quoteattr("Ghost Editor")}>
+    <event name={quoteattr("Phantom Cut")}>
       <project name={quoteattr(name)}>
         <sequence format="{seq_fmt}" duration="{T(total)}" tcStart="0s" tcFormat="NDF" audioLayout="stereo" audioRate="48k">
           <spine>
-            <gap name="Ghost Editor" offset="0s" start="0s" duration="{T(total)}">
+            <gap name="Phantom Cut" offset="0s" start="0s" duration="{T(total)}">
 {chr(10).join("              " + c for c in clips)}
 {chr(10).join("              " + m for m in markers)}
             </gap>
@@ -336,8 +336,8 @@ def main():
     ap.add_argument("--out", help="output .fcpxml (default: <episode>/03_scripts/<save_as or name>.fcpxml)")
     a = ap.parse_args()
     tl = json.load(open(a.timeline, encoding="utf-8"))
-    if tl.get("schema") != "ghost-editor/timeline@1":
-        sys.exit("not a ghost-editor/timeline@1 file")
+    if tl.get("schema") != "phantom-cut/timeline@1":
+        sys.exit("not a phantom-cut/timeline@1 file")
     out = a.out
     if not out:
         o = tl.get("output", {})

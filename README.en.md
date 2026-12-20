@@ -1,10 +1,10 @@
-# Ghost Editor 👻🎬
+# Phantom Cut 👻🎬
 
 [中文](README.md)
 
 **Let your AI learn how you edited your past videos, then edit your next one in your style, under your direction.**
 
-[![Ghost Editor about page](docs/images/ghost-editor-site.jpg)](https://ghost-editor-site.pages.dev/)
+[![Phantom Cut about page](docs/images/phantom-cut-site.jpg)](https://ghost-editor-site.pages.dev/)
 
 About page: https://ghost-editor-site.pages.dev/
 
@@ -22,8 +22,8 @@ You direct. The AI edits.
 
 | skill | what it does | how often |
 |---|---|---|
-| [`ghost-editor-learn`](skills/ghost-editor-learn/SKILL.md) | Turns your own old videos and editing project files into a written style guide | once |
-| [`ghost-editor-cut`](skills/ghost-editor-cut/SKILL.md) | Edits section by section, following that guide, and ends with a timeline in your editing software; can cut Shorts once the long video is done ([rules](skills/ghost-editor-cut/rules/shorts.md)) | every episode |
+| [`phantom-cut-learn`](skills/phantom-cut-learn/SKILL.md) | Turns your own old videos and editing project files into a written style guide | once |
+| [`phantom-cut-edit`](skills/phantom-cut-edit/SKILL.md) | Edits section by section, following that guide, and ends with a timeline in your editing software; can cut Shorts once the long video is done ([rules](skills/phantom-cut-edit/rules/shorts.md)) | every episode |
 
 ## 🌍 A real example: "Oman Revisited"
 
@@ -68,7 +68,7 @@ When the long video is done, ask the AI to "cut a Short from this episode". It r
 
 **Old videos work too.** As long as you kept the editing project, the AI can find each shot's original footage and the songs you used. The Dead Sea Short came from a 2024 video.
 
-The rules are in [`skills/ghost-editor-cut/rules/shorts.md`](skills/ghost-editor-cut/rules/shorts.md): the three questions and the list of defaults, the rules that hold for every genre, and a travel-vlog example at the end ("every second has story" and "a place on the cover" are that example's choices, not general rules).
+The rules are in [`skills/phantom-cut-edit/rules/shorts.md`](skills/phantom-cut-edit/rules/shorts.md): the three questions and the list of defaults, the rules that hold for every genre, and a travel-vlog example at the end ("every second has story" and "a place on the cover" are that example's choices, not general rules).
 
 ## ⚙️ How it works
 
@@ -101,7 +101,7 @@ Everything goes through a neutral timeline JSON; only the last step is specific 
 | Editing software | Status |
 |---|---|
 | VEGAS Pro 21 | ✅ tested (C# script run with one command; use an Intel QSV render template on recent NVIDIA drivers) |
-| Final Cut Pro, DaVinci Resolve (macOS, Windows) | 🧪 adapter included, importing and exporting FCPXML. Checked against Apple's FCPXML 1.10 DTD, not yet imported in either app; see [notes](skills/ghost-editor-cut/adapters/fcpxml/NOTES.md) |
+| Final Cut Pro, DaVinci Resolve (macOS, Windows) | 🧪 adapter included, importing and exporting FCPXML. Checked against Apple's FCPXML 1.10 DTD, not yet imported in either app; see [notes](skills/phantom-cut-edit/adapters/fcpxml/NOTES.md) |
 | Premiere Pro | 🧪 can import FCPXML; not tested |
 | CapCut | ✋ no public scripting API; place clips by hand from the shot list |
 

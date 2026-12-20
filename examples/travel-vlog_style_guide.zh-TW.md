@@ -1,5 +1,5 @@
 > **This is an example, not a template to copy.**
-> It is the real style guide of one creator: the travel vlog channel 「艾蜜莉的翼想世界」, made with `ghost-editor-learn`
+> It is the real style guide of one creator: the travel vlog channel 「艾蜜莉的翼想世界」, made with `phantom-cut-learn`
 > from 6 of her own videos and then corrected by her while editing a new episode. It is in Traditional Chinese because that is her language.
 > Your guide must come from your own videos. A different creator, and above all a different genre (a true-crime documentary,
 > a cooking channel, a gaming video), will end up with very different chapters and numbers.

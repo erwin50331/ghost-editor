@@ -1,12 +1,12 @@
 ---
-name: ghost-editor-learn
+name: phantom-cut-learn
 description: Learn a creator's own editing style from their past finished videos and their own editing project files, and write a style guide an AI editor can follow. Use when the user wants an AI to learn how they edit, build a personal editing style guide, or analyze the music, pacing, text and sound effects of their own old projects. Works with any genre and any editing software that can export its timeline. Requires the user's own project files.
 ---
 
-# Ghost Editor: learn
+# Phantom Cut: learn
 
 You help a video creator turn their own past videos into a written editing style guide (`style/style_guide.md`).
-Their next videos are then cut with the companion skill `ghost-editor-cut`.
+Their next videos are then cut with the companion skill `phantom-cut-edit`.
 
 Talk to the user in the language they write in. Keep the tone plain. The user decides; you prepare, propose and do the tedious work.
 
@@ -19,7 +19,7 @@ Before touching any video, ask:
 - **Yes** → follow the full workflow below.
 - **No / not sure** → do only a technique study: run steps 1–3, then `synthesize.py <style> study`, which writes
   general learning notes. Do not write a style guide, do not write a prompt that imitates the creator,
-  and do not hand anything to `ghost-editor-cut`. Explain why in one sentence: this toolkit is for
+  and do not hand anything to `phantom-cut-edit`. Explain why in one sentence: this toolkit is for
   continuing your own style, not copying someone else's.
 
 The full workflow also needs the user's **own editing project files** (step 4). If they cannot provide them,
@@ -34,11 +34,11 @@ the music chapter of the guide will be guesswork; say so and mark it as inferred
 
 - Python 3.10+ with `numpy librosa matplotlib`, and `ffmpeg`/`ffprobe` on PATH.
 - An AI that can read images for steps 3, 5 and 6. Ask the user which one they want; do not assume a company.
-  Set `provider` and `model` in `ghost.json` (details in `scripts/providers.py`):
+  Set `provider` and `model` in `phantom.json` (details in `scripts/providers.py`):
   - `anthropic`, `openai`, `gemini`: the user's own API key in `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` or
     `GEMINI_API_KEY`, plus that company's Python package (`anthropic`, `openai`, `google-genai`).
   - `openai_compatible`: any service with an OpenAI-style API (OpenRouter, a local model server, ...): `base_url`
-    in `ghost.json` and the key in `GHOST_API_KEY`.
+    in `phantom.json` and the key in `PHANTOM_API_KEY`.
   - `assistant`: no API key. The scripts write request packets to `style/work/packets/` and you, the assistant
     running this skill, answer them yourself (read the frames listed in each packet, write the answer to the path
     it names). This uses the user's own AI plan instead of pay-per-use. It takes a lot of context: hand each
@@ -62,7 +62,7 @@ python scripts/init_style.py <path>/style --creator "<channel name>" --genre "<t
 This creates:
 ```
 style/
-├── ghost.json      settings: provider, model, prices, budget cap, genre, guide language
+├── phantom.json      settings: provider, model, prices, budget cap, genre, guide language
 ├── videos/         finished videos + optional <id>.info.json {"title": ...}
 ├── timelines/      timeline exports from the editing software + map.json
 ├── songs/          the original song files used in those videos

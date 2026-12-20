@@ -43,14 +43,14 @@
 這次用 Claude Max：學風格的 API 費用從方案附的 API 額度扣，剪片對話走月費額度，沒有另外付錢。
 
 **還想再省**
-- 在 `ghost.json` 把 `frame_every_s` 從 2 改成 4，看畫面的用量大約減半，細節會少一點。
+- 在 `phantom.json` 把 `frame_every_s` 從 2 改成 4，看畫面的用量大約減半，細節會少一點。
 - Google 的 Gemini API 有免費額度（每天的請求數有限），可以拿來試看一兩支。但免費版的資料可能被拿去改進 Google 的產品，介意的話用付費版。
 - 先看 1 支，到自己帳號的用量頁看用了多少，再決定剩下的怎麼分天。
 
 ## 省錢
 
 - 看畫面用 Batch API（半價），每支片先 `estimate` 再送。
-- `ghost.json` 的 `budget_cap_usd` 是硬上限，超過就停。
+- `phantom.json` 的 `budget_cap_usd` 是硬上限，超過就停。
 - 舊片 3–8 支就夠，再多花得多、學到的少。
 
 ## English summary

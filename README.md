@@ -1,10 +1,10 @@
-# Ghost Editor｜影子剪輯師 👻🎬
+# Phantom Cut｜影子剪輯師 👻🎬
 
 [English](README.en.md)
 
 **讓你的 AI 先看懂你過去怎麼剪片，再照你的指示，用你的風格剪新的一集。**
 
-[![Ghost Editor 介紹網站](docs/images/ghost-editor-site.jpg)](https://ghost-editor-site.pages.dev/)
+[![Phantom Cut 介紹網站](docs/images/phantom-cut-site.jpg)](https://ghost-editor-site.pages.dev/)
 
 介紹網站：https://ghost-editor-site.pages.dev/
 
@@ -22,8 +22,8 @@
 
 | skill | 做什麼 | 多久用一次 |
 |---|---|---|
-| [`ghost-editor-learn`](skills/ghost-editor-learn/SKILL.md) | 從你自己的舊片和剪輯專案檔，整理出一本風格指南 | 只做一次 |
-| [`ghost-editor-cut`](skills/ghost-editor-cut/SKILL.md) | 照風格指南一段一段剪，最後產生剪輯軟體的時間軸；長片剪完可以再切 Shorts（[規則](skills/ghost-editor-cut/rules/shorts.md)） | 每一集 |
+| [`phantom-cut-learn`](skills/phantom-cut-learn/SKILL.md) | 從你自己的舊片和剪輯專案檔，整理出一本風格指南 | 只做一次 |
+| [`phantom-cut-edit`](skills/phantom-cut-edit/SKILL.md) | 照風格指南一段一段剪，最後產生剪輯軟體的時間軸；長片剪完可以再切 Shorts（[規則](skills/phantom-cut-edit/rules/shorts.md)） | 每一集 |
 
 ## 🌍 實際案例：《再訪阿曼》
 
@@ -67,7 +67,7 @@
 
 **舊片也可以。** 只要剪輯原檔還在，AI 就找得到每個鏡頭的原始素材和用過的歌。死海那支就是從 2024 年的舊片切出來的。
 
-規則寫在 [`skills/ghost-editor-cut/rules/shorts.md`](skills/ghost-editor-cut/rules/shorts.md)：開工的 3 題和預設值清單、各類型通用的規則，最後一節是旅遊 vlog 的範例（例如「每一秒都要有劇情」「封面用風景」只是這個範例的選擇，不是通用規則）。
+規則寫在 [`skills/phantom-cut-edit/rules/shorts.md`](skills/phantom-cut-edit/rules/shorts.md)：開工的 3 題和預設值清單、各類型通用的規則，最後一節是旅遊 vlog 的範例（例如「每一秒都要有劇情」「封面用風景」只是這個範例的選擇，不是通用規則）。
 
 ## ⚙️ 怎麼運作
 
@@ -98,7 +98,7 @@ AI 看成片聽不出用了哪首歌、從第幾秒開始、放多大聲，專�
 | 剪輯軟體 | 狀態 |
 |---|---|
 | VEGAS Pro 21 | ✅ 已實測（C# 腳本，一行指令執行；輸出建議用 Intel QSV 範本） |
-| Final Cut Pro、DaVinci Resolve（Mac、Windows） | 🧪 有轉接程式，用 FCPXML 匯入匯出。格式照 Apple 官方 DTD 檢查過，還沒在這兩套軟體裡實際匯入過，見 [說明](skills/ghost-editor-cut/adapters/fcpxml/NOTES.md) |
+| Final Cut Pro、DaVinci Resolve（Mac、Windows） | 🧪 有轉接程式，用 FCPXML 匯入匯出。格式照 Apple 官方 DTD 檢查過，還沒在這兩套軟體裡實際匯入過，見 [說明](skills/phantom-cut-edit/adapters/fcpxml/NOTES.md) |
 | Premiere Pro | 🧪 可以匯入 FCPXML，未實測 |
 | 剪映／CapCut | ✋ 沒有公開腳本介面，最後一步要照鏡頭表手動排 |
 

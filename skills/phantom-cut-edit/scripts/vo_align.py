@@ -214,7 +214,7 @@ def main():
         events.append({"type": "text", "track": "Subtitles", "style": "subtitle", "text": l["text"],
                        "start": l["start"], "length": round(max(0.6, l["end"] - l["start"]), 3),
                        "source": {"file": f, "at": at}, "label": "script line" + ("" if l["match"] >= 0.7 else " (partly matched: check)")})
-    tl = {"schema": "ghost-editor/timeline@1", "name": "vo_v1",
+    tl = {"schema": "phantom-cut/timeline@1", "name": "vo_v1",
           "project": {"width": a.width, "height": a.height, "fps": a.fps},
           "output": {"folder": ep, "save_as": "vo_v1"},
           "tracks": [{"name": "Subtitles", "kind": "video"}, {"name": "Titles", "kind": "video"},

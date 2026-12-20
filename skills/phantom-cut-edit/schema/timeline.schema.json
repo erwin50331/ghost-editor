@@ -1,12 +1,12 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "ghost-editor/timeline@1",
-  "title": "Ghost Editor neutral timeline",
+  "$id": "phantom-cut/timeline@1",
+  "title": "Phantom Cut neutral timeline",
   "description": "One rough cut (usually one section of an episode), independent of any editing software. Adapters turn it into a script or import file for a specific editor. All times are seconds. Tracks are listed top to bottom.",
   "type": "object",
   "required": ["schema", "name", "project", "tracks", "events"],
   "properties": {
-    "schema": {"const": "ghost-editor/timeline@1"},
+    "schema": {"const": "phantom-cut/timeline@1"},
     "name": {"type": "string", "description": "Version name, e.g. s03_lost_v4. Used for the saved project and the check render."},
     "project": {
       "type": "object",

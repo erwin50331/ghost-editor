@@ -115,7 +115,7 @@ def main():
         f += f",setpts=PTS+{st:.3f}/TB[v{i}]"
         fc.append(f)
         fc.append(f"{base}[v{i}]overlay=eof_action=pass[b{i}]"); base = f"[b{i}]"; n += 1
-    ass = os.path.join(tempfile.gettempdir(), "ghost_preview.ass")
+    ass = os.path.join(tempfile.gettempdir(), "phantom_preview.ass")
     write_ass(tl, ass, W, H, t0)
     ass_f = ass.replace("\\", "/").replace(":", "\\:")
     fc.append(f"{base}subtitles='{ass_f}'[vout]")
@@ -134,7 +134,7 @@ def main():
             f += f",volume='{envelope_expr(env[e['track']], t0)}':eval=frame"
         fc.append(f + f"[a{i}]"); mix.append(f"[a{i}]"); n += 1
     fc.append("[1:a]" + "".join(mix) + f"amix=inputs={len(mix) + 1}:normalize=0:duration=first[aout]")
-    graph = os.path.join(tempfile.gettempdir(), "ghost_preview_graph.txt")
+    graph = os.path.join(tempfile.gettempdir(), "phantom_preview_graph.txt")
     open(graph, "w", encoding="utf-8").write(";\n".join(fc))
     args += ["-/filter_complex", graph, "-map", "[vout]", "-map", "[aout]", "-t", f"{dur:.3f}",
              "-c:v", "libx264", "-crf", "26", "-preset", "veryfast", "-pix_fmt", "yuv420p",

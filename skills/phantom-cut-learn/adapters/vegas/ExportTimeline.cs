@@ -1,4 +1,4 @@
-// Ghost Editor - VEGAS Pro timeline exporter (tested on VEGAS Pro 21).
+// Phantom Cut - VEGAS Pro timeline exporter (tested on VEGAS Pro 21).
 // Run inside VEGAS: Tools > Scripting > Run Script... > pick this file.
 // 1. Pick one or more of YOUR OWN .veg project files.
 // 2. Pick the output folder (your style\timelines folder).
@@ -78,6 +78,6 @@ public class EntryPoint
             }
         }
         File.WriteAllText(Path.Combine(outDir, "_export_log.txt"), log.ToString(), Encoding.UTF8);
-        MessageBox.Show("Done.\n" + log.ToString(), "Ghost Editor - export timeline");
+        MessageBox.Show("Done.\n" + log.ToString(), "Phantom Cut - export timeline");
     }
 }

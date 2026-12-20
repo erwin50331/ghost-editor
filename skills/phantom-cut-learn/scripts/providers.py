@@ -1,6 +1,6 @@
 """One small interface to several AI providers, so the toolkit is not tied to one company.
 
-Set in style/ghost.json:
+Set in style/phantom.json:
   "provider": "anthropic" | "openai" | "gemini" | "openai_compatible" | "assistant"
   "model":    the provider's model name (must support images for segment notes)
   "base_url": only for openai_compatible (OpenRouter, a local server, ...)
@@ -9,7 +9,7 @@ API keys are read only from environment variables, never from files:
   anthropic          ANTHROPIC_API_KEY           pip install anthropic
   openai             OPENAI_API_KEY              pip install openai
   gemini             GEMINI_API_KEY (or GOOGLE_API_KEY)   pip install google-genai
-  openai_compatible  GHOST_API_KEY               pip install openai
+  openai_compatible  PHANTOM_API_KEY             pip install openai
   assistant          no key: the scripts write request packets to style/work/packets/ and the AI assistant
                      running this skill reads them (with the frames) and writes the answers itself.
 
@@ -19,17 +19,17 @@ Batch (half price, results within 24 h) is used where the provider offers it: an
 import os, json, base64, time
 
 KEY_ENV = {"anthropic": ["ANTHROPIC_API_KEY"], "openai": ["OPENAI_API_KEY"],
-           "gemini": ["GEMINI_API_KEY", "GOOGLE_API_KEY"], "openai_compatible": ["GHOST_API_KEY"]}
+           "gemini": ["GEMINI_API_KEY", "GOOGLE_API_KEY"], "openai_compatible": ["PHANTOM_API_KEY", "GHOST_API_KEY"]}
 BATCH_PROVIDERS = ("anthropic", "openai")
 
 
 def provider(cfg):
     p = (cfg.get("provider") or "").strip()
     if p not in KEY_ENV and p != "assistant":
-        raise SystemExit('Set "provider" in ghost.json to anthropic, openai, gemini, openai_compatible or assistant, '
+        raise SystemExit('Set "provider" in phantom.json to anthropic, openai, gemini, openai_compatible or assistant, '
                          'and "model" to a model of that provider that can read images.')
     if p != "assistant" and not cfg.get("model"):
-        raise SystemExit('Set "model" in ghost.json to a model name of your provider.')
+        raise SystemExit('Set "model" in phantom.json to a model name of your provider.')
     return p
 
 
@@ -83,7 +83,7 @@ def _openai_client(cfg, p):
     from openai import OpenAI
     if p == "openai_compatible":
         if not cfg.get("base_url"):
-            raise SystemExit('Set "base_url" in ghost.json for openai_compatible.')
+            raise SystemExit('Set "base_url" in phantom.json for openai_compatible.')
         return OpenAI(api_key=_key(p), base_url=cfg["base_url"])
     return OpenAI(api_key=_key(p))
 

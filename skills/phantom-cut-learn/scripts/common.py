@@ -1,8 +1,8 @@
-"""Shared helpers for ghost-editor-learn.
+"""Shared helpers for phantom-cut-learn.
 
 Every script takes the path of the user's `style/` folder as its first argument.
-Settings live in `style/ghost.json` (created by `init_style.py`).
-Which AI provider and model to use is set in ghost.json (see providers.py). API keys are read only from
+Settings live in `style/phantom.json` (created by `init_style.py`).
+Which AI provider and model to use is set in phantom.json (see providers.py). API keys are read only from
 environment variables, never from files.
 """
 import os, sys, json, csv, base64
@@ -42,7 +42,9 @@ def style_dir():
 
 def load_config(sd):
     cfg = dict(DEFAULTS)
-    p = os.path.join(sd, "ghost.json")
+    p = os.path.join(sd, "phantom.json")
+    if not os.path.exists(p) and os.path.exists(os.path.join(sd, "ghost.json")):
+        p = os.path.join(sd, "ghost.json")  # older name, still read
     if os.path.exists(p):
         cfg.update(json.load(open(p, encoding="utf-8")))
     return cfg
@@ -81,14 +83,14 @@ def check_budget(sd, cfg, next_estimate=0.0):
     if spent(sd) + next_estimate > cfg["budget_cap_usd"]:
         raise SystemExit(f"Budget cap ${cfg['budget_cap_usd']} would be exceeded "
                          f"(spent ${spent(sd):.2f}, next step ~${next_estimate:.2f}). "
-                         "Raise budget_cap_usd in ghost.json only if the user agrees.")
+                         "Raise budget_cap_usd in phantom.json only if the user agrees.")
 
 
 def prices_set(cfg):
     if cfg.get("provider") == "assistant":
         return True
     if not (cfg.get("price_in_per_mtok") and cfg.get("price_out_per_mtok")):
-        print("Prices are not set in ghost.json (price_in_per_mtok, price_out_per_mtok): look up the current "
+        print("Prices are not set in phantom.json (price_in_per_mtok, price_out_per_mtok): look up the current "
               "price of your model and fill them in, so estimates and the budget cap work.")
         return False
     return True
