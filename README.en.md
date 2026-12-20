@@ -63,7 +63,7 @@ When the long video is done, ask the AI to "cut a Short from this episode". It r
 |---|---|
 | [A cave hidden in a desert canyon](https://youtube.com/shorts/Z-YNIiMlbr0) | Oman Revisited |
 | [Taking our café-loving friend into the wild](https://youtube.com/shorts/pWrM-VBgkpI) | Oman Revisited (out Dec 21) |
-| Can you really float in the Dead Sea? | the 2024 Jordan video (out Dec 23) |
+| [Can you really float in the Dead Sea?](https://youtube.com/shorts/xJH7pQbV3cg) | the 2024 Jordan video (out Dec 23) |
 
 **Old videos work too.** As long as you kept the editing project, the AI can find each shot's original footage and the songs you used. The Dead Sea Short came from a 2024 video.
 
