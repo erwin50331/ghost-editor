@@ -1,6 +1,6 @@
 # 費用參考 ｜ Cost reference
 
-實際案例「二訪阿曼」的花費。 Real numbers from the Oman episode.
+實際案例「二訪阿曼」的花費。 Real numbers from "Oman Revisited".
 
 ## API（這次用 Anthropic 的 API；工具包本身可換成其他廠商或不用 API）
 

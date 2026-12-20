@@ -24,7 +24,7 @@ You direct. The AI does the cutting.
 | [`ghost-editor-learn`](skills/ghost-editor-learn/SKILL.md) | Turns your own old videos and editing project files into a written style guide | once |
 | [`ghost-editor-cut`](skills/ghost-editor-cut/SKILL.md) | Edits section by section from that guide, ending with a timeline in your editing software | every episode |
 
-## 🌍 A real case: *Oman, Again*
+## 🌍 A real case: "Oman Revisited"
 
 Hi, I'm [erwin50331](https://github.com/erwin50331). I run the travel YouTube channel
 [「艾蜜莉的翼想世界」 (Emily's Travel World)](https://www.youtube.com/channel/UCJhBl1woG8jm8R_uYbdmatA), and I built this toolkit while editing my own vlogs.
@@ -36,7 +36,7 @@ Hi, I'm [erwin50331](https://github.com/erwin50331). I run the travel YouTube ch
 - [Oman EP.1](https://www.youtube.com/watch?v=UkSi4oOs3Q4)
 - [East Africa EP1](https://www.youtube.com/watch?v=YeXV1d5FeOo) · [EP2](https://www.youtube.com/watch?v=j2dUAPGoLF8)
 
-**Then it cut the new episode: [Oman, Again](https://youtu.be/pX8dAfb-teU)**
+**Then it cut the new episode: ["Oman Revisited"](https://youtu.be/pX8dAfb-teU)**
 
 - **32 minutes** long
 - **239** raw clips, every one watched and listened to by the AI
@@ -65,7 +65,7 @@ style/                                    <episode>/
 
 ![The VEGAS timeline the AI built](docs/images/vegas-timeline.jpg)
 
-<sub>↑ The VEGAS timeline the AI built for *Oman, Again*</sub>
+<sub>↑ The VEGAS timeline the AI built for "Oman Revisited"</sub>
 
 **Why the project files?**
 An AI watching a finished video cannot tell which song plays, from which second, at what volume. Your project file knows.
