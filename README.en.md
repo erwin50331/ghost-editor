@@ -13,6 +13,7 @@ About page: https://ghost-editor-site.pages.dev/
 - **Learns your style**: the AI watches your old videos, reads your editing project files and writes a style guide that is yours alone.
 - **Edits your next episode in that style**: it picks songs, builds shot lists, times the subtitles and renders previews, section by section, until you approve.
 - **Builds the timeline for you**: once a section is approved, one command lays it out in your editing software.
+- **Cuts Shorts from the finished video**: re-cuts vertical Shorts from the original footage, gets to the point within 2 seconds, times subtitles to the voice, and drafts the cover and title too.
 - **Free**, and not tied to any AI company or editing software.
 
 You direct. The AI edits.
@@ -22,7 +23,7 @@ You direct. The AI edits.
 | skill | what it does | how often |
 |---|---|---|
 | [`ghost-editor-learn`](skills/ghost-editor-learn/SKILL.md) | Turns your own old videos and editing project files into a written style guide | once |
-| [`ghost-editor-cut`](skills/ghost-editor-cut/SKILL.md) | Edits section by section, following that guide, and ends with a timeline in your editing software | every episode |
+| [`ghost-editor-cut`](skills/ghost-editor-cut/SKILL.md) | Edits section by section, following that guide, and ends with a timeline in your editing software; can cut Shorts once the long video is done ([rules](skills/ghost-editor-cut/rules/shorts.md)) | every episode |
 
 ## 🌍 A real example: "Oman Revisited"
 

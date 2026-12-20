@@ -13,6 +13,7 @@
 - **學你的風格**：AI 看你的舊片、讀你的剪輯專案檔，整理出一本你專屬的風格指南。
 - **照你的風格剪新片**：選歌、排鏡頭、對字幕、出預覽，一段一段改到你點頭。
 - **時間軸自己排好**：每段定稿後跑一行指令，剪輯軟體裡的時間軸就排好了。
+- **長片剪完，順便切 Shorts**：從原始素材重剪直式短片，2 秒內進正題，字幕對準人聲，封面和標題也一起做。
 - **免費**，不綁 AI 廠商，也不綁剪輯軟體。
 
 你當導演，AI 動手剪。
@@ -22,7 +23,7 @@
 | skill | 做什麼 | 多久用一次 |
 |---|---|---|
 | [`ghost-editor-learn`](skills/ghost-editor-learn/SKILL.md) | 從你自己的舊片和剪輯專案檔，整理出一本風格指南 | 只做一次 |
-| [`ghost-editor-cut`](skills/ghost-editor-cut/SKILL.md) | 照風格指南一段一段剪，最後產生剪輯軟體的時間軸 | 每一集 |
+| [`ghost-editor-cut`](skills/ghost-editor-cut/SKILL.md) | 照風格指南一段一段剪，最後產生剪輯軟體的時間軸；長片剪完可以再切 Shorts（[規則](skills/ghost-editor-cut/rules/shorts.md)） | 每一集 |
 
 ## 🌍 實際案例：《二訪阿曼》
 

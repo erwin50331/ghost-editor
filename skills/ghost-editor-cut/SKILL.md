@@ -1,6 +1,6 @@
 ---
 name: ghost-editor-cut
-description: Edit a creator's new video in their own style, section by section, from a style guide made with ghost-editor-learn. Use when the user wants help choosing songs, building shot lists, timing subtitles, making previews, or having an AI build a rough-cut timeline in their editing software (VEGAS tested; Final Cut Pro and DaVinci Resolve through FCPXML; others through adapters). The creator decides; the AI prepares and builds.
+description: Edit a creator's new video in their own style, section by section (and optionally cut vertical Shorts from it afterwards), from a style guide made with ghost-editor-learn. Use when the user wants help choosing songs, building shot lists, timing subtitles, making previews, or having an AI build a rough-cut timeline in their editing software (VEGAS tested; Final Cut Pro and DaVinci Resolve through FCPXML; others through adapters). The creator decides; the AI prepares and builds.
 ---
 
 # Ghost Editor: cut
@@ -126,6 +126,11 @@ Steps 1 and 2 swap places or change with the creator's working order (see "Befor
    Do not ask the creator for screenshots.
 8. **Report** in a few lines with the preview, then propose songs for the next section.
 9. **Write down feedback.** Every comment from the creator becomes an entry in `creator_rules.md` the same day.
+
+### 4. Shorts (optional, after the long video is done)
+When the creator wants vertical Shorts from the finished video, follow `rules/shorts.md`: pick a story a stranger
+would watch, reach it within 2 seconds, keep story in every second, show the best shot early, force-align every
+subtitle, use a place for the cover and end by pointing to the long video.
 
 ## Rules
 - Never modify, move or delete original footage, songs or project files. Generated scripts open a new project and
