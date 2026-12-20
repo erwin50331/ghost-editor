@@ -2,7 +2,7 @@
 
 [中文](README.md)
 
-**Let your AI learn how you have edited your past videos, then cut your next one in your style, on your direction.**
+**Let your AI learn how you edited your past videos, then edit your next one in your style, under your direction.**
 
 [![Ghost Editor about page](docs/images/ghost-editor-site.jpg)](https://ghost-editor-site.pages.dev/)
 
@@ -11,23 +11,23 @@ About page: https://ghost-editor-site.pages.dev/
 ## ✨ What it does
 
 - **Learns your style**: the AI watches your old videos, reads your editing project files and writes a style guide that is yours alone.
-- **Cuts the next episode in that style**: songs, shot lists, subtitle timing and previews, section by section, until you approve.
-- **Builds the timeline for you**: after each section is approved, one command lays it out in your editing software.
+- **Edits your next episode in that style**: it picks songs, builds shot lists, times the subtitles and renders previews, section by section, until you approve.
+- **Builds the timeline for you**: once a section is approved, one command lays it out in your editing software.
 - **Free**, and not tied to any AI company or editing software.
 
-You direct. The AI does the cutting.
+You direct. The AI edits.
 
 ## 🧰 Two skills
 
 | skill | what it does | how often |
 |---|---|---|
 | [`ghost-editor-learn`](skills/ghost-editor-learn/SKILL.md) | Turns your own old videos and editing project files into a written style guide | once |
-| [`ghost-editor-cut`](skills/ghost-editor-cut/SKILL.md) | Edits section by section from that guide, ending with a timeline in your editing software | every episode |
+| [`ghost-editor-cut`](skills/ghost-editor-cut/SKILL.md) | Edits section by section, following that guide, and ends with a timeline in your editing software | every episode |
 
-## 🌍 A real case: "Oman Revisited"
+## 🌍 A real example: "Oman Revisited"
 
 Hi, I'm [erwin50331](https://github.com/erwin50331). I run the travel YouTube channel
-[「艾蜜莉的翼想世界」 (Emily's Travel World)](https://www.youtube.com/channel/UCJhBl1woG8jm8R_uYbdmatA), and I built this toolkit while editing my own vlogs.
+[Emily's Travel World (艾蜜莉的翼想世界)](https://www.youtube.com/channel/UCJhBl1woG8jm8R_uYbdmatA), and I built this toolkit while editing my own vlogs.
 
 **First, the AI studied six of my old videos**
 
@@ -36,11 +36,11 @@ Hi, I'm [erwin50331](https://github.com/erwin50331). I run the travel YouTube ch
 - [Oman EP.1](https://www.youtube.com/watch?v=UkSi4oOs3Q4)
 - [East Africa EP1](https://www.youtube.com/watch?v=YeXV1d5FeOo) · [EP2](https://www.youtube.com/watch?v=j2dUAPGoLF8)
 
-**Then it cut the new episode: ["Oman Revisited"](https://youtu.be/pX8dAfb-teU)**
+**Then it edited the new episode: ["Oman Revisited"](https://youtu.be/pX8dAfb-teU)**
 
 - **32 minutes** long
 - **239** raw clips, every one watched and listened to by the AI
-- After each approved section, **one command** and VEGAS built the timeline
+- **One command** per approved section, and VEGAS built the timeline
 - **Zero** manual cuts
 
 ![One command, and VEGAS builds the timeline](docs/images/one-command.gif)
@@ -67,15 +67,15 @@ style/                                    <episode>/
 
 <sub>↑ The VEGAS timeline the AI built for "Oman Revisited"</sub>
 
-**Why the project files?**
-An AI watching a finished video cannot tell which song plays, from which second, at what volume. Your project file knows.
-It is also a gate: only the person who edited the videos has them.
+**Why does it need your project files?**
+An AI watching a finished video cannot tell which song is playing, where in the song it starts, or how loud it is. Your project file records all of that.
+It is also a safeguard: only the person who edited the videos has those files.
 
-**Why not tied to one editor?**
-Choosing songs, ordering shots and timing subtitles do not depend on the editor.
-Everything goes through a neutral timeline JSON; only the last step is editor-specific.
+**Why isn't it tied to one editing app?**
+Choosing songs, ordering shots and timing subtitles don't depend on the editing software.
+Everything goes through a neutral timeline JSON; only the last step is specific to the software.
 
-| Editor | Status |
+| Editing software | Status |
 |---|---|
 | VEGAS Pro 21 | ✅ tested (C# script run with one command; use an Intel QSV render template on recent NVIDIA drivers) |
 | Final Cut Pro, DaVinci Resolve (macOS, Windows) | 🧪 adapter included, importing and exporting FCPXML. Checked against Apple's FCPXML 1.10 DTD, not yet imported in either app; see [notes](skills/ghost-editor-cut/adapters/fcpxml/NOTES.md) |
@@ -86,27 +86,27 @@ Everything goes through a neutral timeline JSON; only the last step is editor-sp
 
 Before it starts, the AI asks you: how do you usually edit?
 
-1. **Music first**: find a song you love, then cut the pictures to its length.
-2. **Script and voice-over first**: with your script and narration ready, the AI fits the pictures to your voice, and the subtitles use your script word for word.
-3. **Story first**: cut the story first, then find a song that fits.
-4. **None of these**: tell the AI in your own words, and it follows.
+1. **Music first**: find a song you love, then edit the footage to fit its length.
+2. **Script and voice-over first**: with your script and narration ready, the AI fits the footage to your voice, and the subtitles follow your script word for word.
+3. **Story first**: edit the story first, then find a song that fits.
+4. **None of these**: describe how you work in your own words, and the AI will follow.
 
 ## 📋 What you need
 
 - **An AI assistant that can read and write files and run commands on your computer.** Tested with Claude Code;
   Codex, Gemini CLI, GitHub Copilot and Cursor should work but are not tested.
-- **An AI plan of US$100 a month or more is recommended.** This 32-minute episode was cut on Claude Max. A US$20 plan only suits very short videos; a long one will use up a week of allowance fast.
-- **Open a dedicated project for each episode, working in a dedicated folder.** On Claude, open a Project; on any other AI, open a project too, then connect the episode's folder to it (tools such as Claude Code or Codex are simply opened in that folder).
-  - The AI must be able to read and write that folder to log footage and write shot lists and scripts.
-  - The episode's conversations, memory and files stay in one place, a new conversation can pick up easily, and when you finish you can add up how many tokens the episode used.
+- **An AI plan of US$100 a month or more is recommended.** This 32-minute episode was edited on Claude Max. A US$20 plan is only enough for very short videos; a long one will burn through a week's usage limit quickly.
+- **Open a dedicated project for each episode, and give it its own folder.** In Claude, create a Project; other AIs have their own version. Then connect the episode's folder to it (with tools such as Claude Code or Codex, just open them in that folder).
+  - The AI must be able to read and write in that folder to log footage and write shot lists and scripts.
+  - The episode's conversations, memory and files stay in one place, a new conversation can pick up where the last one left off, and at the end you can add up how many tokens the episode used.
   - Give the style-learning work its own project and folder as well. The AI checks both before it starts.
 - **Python 3.10+ and ffmpeg**, plus `pip install numpy librosa matplotlib` (`faster-whisper` for transcripts).
-- **An AI that reads images for the learning step, from any company.** An API key for Anthropic, OpenAI, Google Gemini or any OpenAI-compatible service, or no API at all, letting the AI assistant you already use read the frames itself on its own plan. With Claude, six videos cost about US$21 in API fees. Which tier fits and how many old videos to use: see [docs/cost.md](docs/cost.md#english-summary).
+- **An AI that can read images, for the learning step.** Any provider works: use an API key from Anthropic, OpenAI, Google Gemini or any OpenAI-compatible service, or skip the API and let the AI assistant you already use read the frames itself on its own plan. With Claude, six videos cost about US$21 in API fees. For which tier to choose and how many old videos to use, see [docs/cost.md](docs/cost.md#english-summary).
 
 ## 🚀 Getting started
 
 1. Download this repository and put the two folders in `skills/` where your AI loads skills (Claude Code: `~/.claude/skills/`).
-2. Tell your AI: "I want you to learn my editing style." It first asks whether the videos are yours, then walks you through.
+2. Tell your AI: "I want you to learn my editing style." It first asks whether the videos are yours, then walks you through the steps.
 3. When the guide is done, start an episode: "Edit this trip in my style."
 
 [`examples/`](examples/) holds one real style guide, for a travel vlog, as an **example only**. Yours must come from your own
@@ -116,7 +116,7 @@ videos; a different genre (say, a true-crime documentary) will look very differe
 
 - Use it only on your own work or work you have permission to use.
 - Do not impersonate anyone. Do not use other people's footage.
-- On someone else's videos the skill only writes general technique notes, not a style guide for imitation.
+- On someone else's videos, the skill only writes general notes on technique, not a style guide for imitating them.
 
 See [RESPONSIBLE_USE.md](RESPONSIBLE_USE.md).
 
@@ -127,4 +127,4 @@ The style guide in `examples/` belongs to its author and is provided for referen
 
 ---
 
-If you like it, come see my travel vlogs on [YouTube](https://www.youtube.com/channel/UCJhBl1woG8jm8R_uYbdmatA)
+If you like it, come watch my travel vlogs on [YouTube](https://www.youtube.com/channel/UCJhBl1woG8jm8R_uYbdmatA)
