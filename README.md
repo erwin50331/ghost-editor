@@ -62,8 +62,8 @@
 | Short | 來源 | 成效（截至 12/20） |
 |---|---|---|
 | [沙漠國家的峽谷裡，竟然藏著一個洞穴](https://youtube.com/shorts/Z-YNIiMlbr0) | 再訪阿曼 | 發布 3.5 小時 1,083 次觀看，99% 是非訂閱者，56.6% 的人留下來看 |
-| [帶網美咖啡廳派的朋友走進原始部落](https://youtube.com/shorts/pWrM-VBgkpI) | 再訪阿曼（12/22 發布） | |
-| [死海真的漂得起來嗎？](https://youtube.com/shorts/xJH7pQbV3cg) | 2024 年的舊片《約旦》（12/23 發布） | |
+| [帶網美咖啡廳派的朋友走進原始部落](https://youtube.com/shorts/pWrM-VBgkpI) | 再訪阿曼（12/23 發布） | |
+| [死海真的漂得起來嗎？](https://youtube.com/shorts/xJH7pQbV3cg) | 2024 年的舊片《約旦》（12/22 發布） | |
 
 **舊片也可以。** 只要剪輯原檔還在，AI 就找得到每個鏡頭的原始素材和用過的歌。死海那支就是從 2024 年的舊片切出來的。
 
