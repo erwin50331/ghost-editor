@@ -48,6 +48,27 @@ Hi, I'm [erwin50331](https://github.com/erwin50331). I run the travel YouTube ch
 
 The full story is in [docs/case-oman2.md](docs/case-oman2.md) (in Chinese).
 
+## 📱 Shorts from the finished video
+
+When the long video is done, ask the AI to "cut a Short from this episode". It re-cuts a vertical video from the **original footage**, not a crop of the finished one:
+
+1. It picks 2 or 3 moments a stranger would want to watch, and you choose.
+2. It gets to the point within 2 seconds, keeps story in every second and puts the best shot early.
+3. Subtitles are force-aligned to the moment the voice starts.
+4. It makes two covers to choose from, writes the title and description, and suggests a time to post.
+
+**Results**
+
+| Short | From |
+|---|---|
+| [A cave hidden in a desert canyon](https://youtube.com/shorts/Z-YNIiMlbr0) | Oman Revisited |
+| [Taking our café-loving friend into the wild](https://youtube.com/shorts/pWrM-VBgkpI) | Oman Revisited (out Dec 21) |
+| Can you really float in the Dead Sea? | the 2024 Jordan video (out Dec 23) |
+
+**Old videos work too.** As long as you kept the editing project, the AI can find each shot's original footage and the songs you used. The Dead Sea Short came from a 2024 video.
+
+The rules are in [`skills/ghost-editor-cut/rules/shorts.md`](skills/ghost-editor-cut/rules/shorts.md).
+
 ## ⚙️ How it works
 
 Two steps, one folder each:
