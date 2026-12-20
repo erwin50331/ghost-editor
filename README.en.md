@@ -13,7 +13,7 @@ About page: https://ghost-editor-site.pages.dev/
 - **Learns your style**: the AI watches your old videos, reads your editing project files and writes a style guide that is yours alone.
 - **Edits your next episode in that style**: it picks songs, builds shot lists, times the subtitles and renders previews, section by section, until you approve.
 - **Builds the timeline for you**: once a section is approved, one command lays it out in your editing software.
-- **Cuts Shorts from the finished video**: re-cuts vertical Shorts from the original footage, gets to the point within 2 seconds, times subtitles to the voice, and drafts the cover and title too.
+- **Cuts Shorts from the finished video**: asks what style you want, re-cuts vertical Shorts from the original footage, times subtitles to the voice, and drafts the cover and title too. Works for any genre.
 - **Free**, and not tied to any AI company or editing software.
 
 You direct. The AI edits.
@@ -50,12 +50,13 @@ The full story is in [docs/case-oman2.md](docs/case-oman2.md) (in Chinese).
 
 ## 📱 Shorts from the finished video
 
-When the long video is done, ask the AI to "cut a Short from this episode". It re-cuts a vertical video from the **original footage**, not a crop of the finished one:
+When the long video is done, ask the AI to "cut a Short from this episode". It re-cuts a vertical video from the **original footage**, not a crop of the finished one. It works for travel vlogs, true crime, documentaries, tutorials and more:
 
-1. It picks 2 or 3 moments a stranger would want to watch, and you choose.
-2. It gets to the point within 2 seconds, keeps story in every second and puts the best shot early.
-3. Subtitles are force-aligned to the moment the voice starts.
-4. It makes two covers to choose from, writes the title and description, and suggests a time to post.
+1. **It asks what you care about first**: the kind of hook, fast or slow pacing, narration or not, tone (funny or serious), what goes on the cover, which people or details must be blurred.
+2. It picks 2 or 3 moments a stranger would want to watch, and you choose.
+3. It gets to the point within 2 seconds and does not save the payoff for the second half.
+4. Subtitles are force-aligned to the moment the voice starts; facts on screen are checked first.
+5. It makes two covers to choose from, writes the title and description, and suggests a time to post.
 
 **Results**
 
@@ -67,7 +68,7 @@ When the long video is done, ask the AI to "cut a Short from this episode". It r
 
 **Old videos work too.** As long as you kept the editing project, the AI can find each shot's original footage and the songs you used. The Dead Sea Short came from a 2024 video.
 
-The rules are in [`skills/ghost-editor-cut/rules/shorts.md`](skills/ghost-editor-cut/rules/shorts.md).
+The rules are in [`skills/ghost-editor-cut/rules/shorts.md`](skills/ghost-editor-cut/rules/shorts.md): the questions to ask first, the rules that hold for every genre, and a travel-vlog example at the end ("every second has story" and "a place on the cover" are that example's choices, not general rules).
 
 ## ⚙️ How it works
 

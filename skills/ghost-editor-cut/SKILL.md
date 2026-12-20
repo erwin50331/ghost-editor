@@ -128,9 +128,11 @@ Steps 1 and 2 swap places or change with the creator's working order (see "Befor
 9. **Write down feedback.** Every comment from the creator becomes an entry in `creator_rules.md` the same day.
 
 ### 4. Shorts (optional, after the long video is done)
-When the creator wants vertical Shorts from the finished video, follow `rules/shorts.md`: pick a story a stranger
-would watch, reach it within 2 seconds, keep story in every second, show the best shot early, force-align every
-subtitle, use a place for the cover and end by pointing to the long video.
+When the creator wants vertical Shorts from the finished video, follow `rules/shorts.md`. It works for any genre.
+First ask what the creator cares about (purpose, hook type, pacing, voice, tone, music, cover, sensitive content,
+length, ending). Then the general rules apply: a story a stranger would watch, the hook within 2 seconds, the payoff
+early, re-cut from the original footage, force-aligned subtitles, facts checked. Its travel-vlog section is a worked
+example, not a default.
 
 ## Rules
 - Never modify, move or delete original footage, songs or project files. Generated scripts open a new project and
