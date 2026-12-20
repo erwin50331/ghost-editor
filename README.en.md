@@ -82,14 +82,14 @@ Everything goes through a neutral timeline JSON; only the last step is editor-sp
 | Premiere Pro | 🧪 can import FCPXML; not tested |
 | CapCut | ✋ no public scripting API; place clips by hand from the shot list |
 
-## 🎵 What do you do first?
+## 🎵 How do you usually edit?
 
-Not everyone picks the music first. At the start the AI asks how you work:
+Before it starts, the AI asks you: how do you usually edit?
 
-1. **Music first**: find a song with the right vibe, then cut a stretch of story to its length.
-2. **Script and voice-over first**: `vo_align.py` lines the script up with the recording; subtitles use the script's exact words, timed to when each line is spoken.
-3. **Story first**: cut the story, then find music that fits.
-4. **Your own way**: describe it, and the AI follows.
+1. **Music first**: find a song you love, then cut the pictures to its length.
+2. **Script and voice-over first**: with your script and narration ready, the AI fits the pictures to your voice, and the subtitles use your script word for word.
+3. **Story first**: cut the story first, then find a song that fits.
+4. **None of these**: tell the AI in your own words, and it follows.
 
 ## 📋 What you need
 

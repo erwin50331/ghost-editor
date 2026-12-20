@@ -102,6 +102,7 @@ Steps 1 and 2 swap places or change with the creator's working order (see "Befor
    ```
    python scripts/check_timeline.py <section json> --transcripts <episode>/01_inventory/transcripts
    ```
+   Add `--cards-apart` only if the creator's style keeps text cards and subtitles from sharing the screen.
    Fix every BLOCKED line. Early subtitles and clipped sentence endings are the two mistakes creators notice most.
 5. **Preview** and look at it yourself (extract frames, measure loudness):
    ```

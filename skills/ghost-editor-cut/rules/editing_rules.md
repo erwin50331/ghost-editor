@@ -42,8 +42,10 @@ the creator's own taste lives in their style guide and in `00_instructions/creat
 18. Song selection: see `music_selection.md`.
 
 ## Picture and text
-19. **Text cards and white dialogue subtitles do not appear at the same time.** Card first, then subtitles, or after the line.
-    Reaction cards stay 1.5-2 s.
+19. **Whether text cards and subtitles may be on screen together is the creator's choice, not a general rule.**
+    Some creators keep them apart (card first, then subtitles); in explainer or true-crime videos they often overlap
+    by design. Follow the style guide; if it says nothing, ask once and write the answer in `creator_rules.md`.
+    If the creator keeps them apart, run `check_timeline.py` with `--cards-apart`.
 20. **Two texts on the same track must not overlap** (in VEGAS the later one silently hides the earlier). Use a second subtitle track.
 21. **Location cards: less is more.** Only for a new major place. Place them where the frame is empty.
     Short facts about a place go in a separate small caption after the card; check facts online, do not invent them.

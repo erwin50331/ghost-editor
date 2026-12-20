@@ -10,7 +10,8 @@ Blocking (each one was a real mistake that a creator had to point out):
   * SUBTITLE EARLIER THAN THE VOICE: a subtitle with a `source` must not appear before the words start
   * a dialogue event that ends in the middle of a spoken sentence (the last word gets clipped)
 Warnings:
-  * a card (non-subtitle text) and a subtitle on screen at the same time (hard to read)
+  * only with --cards-apart (a personal style choice, not a general rule): a card (non-subtitle text)
+    and a subtitle on screen at the same time
   * the same sound effect used more than twice
   * gaps in the bottom picture track (black frames)
 
@@ -48,6 +49,8 @@ def load_tr(d, clip, cache={}):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("timeline"); ap.add_argument("--transcripts"); ap.add_argument("--verified")
+    ap.add_argument("--cards-apart", action="store_true",
+                    help="warn when a card and a subtitle share the screen (only if the creator's style keeps them apart)")
     ap.add_argument("--dialogue-tracks", default="", help="comma separated; default: audio tracks whose name contains 'dialog'")
     a = ap.parse_args()
     tl = json.load(open(a.timeline, encoding="utf-8"))
@@ -86,7 +89,7 @@ def main():
     is_sub = lambda e: e["type"] == "text" and ("sub" in e.get("style", "") or "source" in e)
     subs = [e for e in ev if is_sub(e)]
     cards = [e for e in ev if e["type"] == "text" and not is_sub(e)]
-    for c in cards:
+    for c in (cards if a.cards_apart else []):
         for s in subs:
             if s["start"] < c["start"] + c["length"] and c["start"] < s["start"] + s["length"]:
                 warns.append(f"card and subtitle on screen together at {max(c['start'], s['start']):.2f}s: '{c['text']}' / '{s['text']}'")
