@@ -25,7 +25,7 @@
 | [`ghost-editor-learn`](skills/ghost-editor-learn/SKILL.md) | 從你自己的舊片和剪輯專案檔，整理出一本風格指南 | 只做一次 |
 | [`ghost-editor-cut`](skills/ghost-editor-cut/SKILL.md) | 照風格指南一段一段剪，最後產生剪輯軟體的時間軸；長片剪完可以再切 Shorts（[規則](skills/ghost-editor-cut/rules/shorts.md)） | 每一集 |
 
-## 🌍 實際案例：《二訪阿曼》
+## 🌍 實際案例：《再訪阿曼》
 
 嗨，我是 [erwin50331](https://github.com/erwin50331)，經營 YouTube 頻道[「艾蜜莉的翼想世界」](https://www.youtube.com/channel/UCJhBl1woG8jm8R_uYbdmatA)。這套工具就是我剪自己的旅遊 vlog 時做出來的。
 
@@ -36,7 +36,7 @@
 - [阿曼 EP.1](https://www.youtube.com/watch?v=UkSi4oOs3Q4)
 - [東非歷險記 EP1](https://www.youtube.com/watch?v=YeXV1d5FeOo)・[EP2](https://www.youtube.com/watch?v=j2dUAPGoLF8)
 
-**再用它剪出新的一集：[二訪阿曼](https://youtu.be/pX8dAfb-teU)**
+**再用它剪出新的一集：[再訪阿曼](https://youtu.be/pX8dAfb-teU)**
 
 - 成片 **32 分鐘**
 - **239 個**原始檔，AI 全部看過、聽過
@@ -61,8 +61,8 @@
 
 | Short | 來源 | 成效（截至 12/20） |
 |---|---|---|
-| [沙漠國家的峽谷裡，竟然藏著一個洞穴](https://youtube.com/shorts/Z-YNIiMlbr0) | 二訪阿曼 | 發布 3.5 小時 1,083 次觀看，99% 是非訂閱者，56.6% 的人留下來看 |
-| [帶網美咖啡廳派的朋友走進原始部落](https://youtube.com/shorts/pWrM-VBgkpI) | 二訪阿曼（12/22 發布） | |
+| [沙漠國家的峽谷裡，竟然藏著一個洞穴](https://youtube.com/shorts/Z-YNIiMlbr0) | 再訪阿曼 | 發布 3.5 小時 1,083 次觀看，99% 是非訂閱者，56.6% 的人留下來看 |
+| [帶網美咖啡廳派的朋友走進原始部落](https://youtube.com/shorts/pWrM-VBgkpI) | 再訪阿曼（12/22 發布） | |
 | [死海真的漂得起來嗎？](https://youtube.com/shorts/xJH7pQbV3cg) | 2024 年的舊片《約旦》（12/23 發布） | |
 
 **舊片也可以。** 只要剪輯原檔還在，AI 就找得到每個鏡頭的原始素材和用過的歌。死海那支就是從 2024 年的舊片切出來的。
@@ -87,7 +87,7 @@ style/                                   <這一集>/
 
 ![AI 排好的 VEGAS 時間軸](docs/images/vegas-timeline.jpg)
 
-<sub>↑ AI 排好的《二訪阿曼》VEGAS 時間軸</sub>
+<sub>↑ AI 排好的《再訪阿曼》VEGAS 時間軸</sub>
 
 **為什麼要剪輯專案檔？**
 AI 看成片聽不出用了哪首歌、從第幾秒開始、放多大聲，專案檔裡全都有。這也是一道門檻：只有剪片的人自己才有專案檔。

@@ -1,6 +1,6 @@
-# 實際案例：二訪阿曼
+# 實際案例：再訪阿曼
 
-頻道：[艾蜜莉的翼想世界](https://www.youtube.com/channel/UCJhBl1woG8jm8R_uYbdmatA)　成片：[二訪阿曼](https://youtu.be/pX8dAfb-teU)（32 分鐘）
+頻道：[艾蜜莉的翼想世界](https://www.youtube.com/channel/UCJhBl1woG8jm8R_uYbdmatA)　成片：[再訪阿曼](https://youtu.be/pX8dAfb-teU)（32 分鐘）
 
 ## 學風格
 
