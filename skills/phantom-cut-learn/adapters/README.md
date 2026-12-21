@@ -39,7 +39,7 @@ If the names are already the same you can skip the map.
 |---|---|---|
 | VEGAS Pro 21 | `vegas/ExportTimeline.cs` (Tools > Scripting > Run Script) | **tested** |
 | DaVinci Resolve | File > Export > Timeline > FCPXML, then `fcpxml/fcpxml_to_csv.py` | written; tested on sample files only |
-| Premiere Pro | ExtendScript/UXP: `sequence.audioTracks[i].clips[j]` gives `start`, `end`, `inPoint`, `projectItem.getMediaPath()` | not tested |
+| Premiere Pro | open the `.prproj`, select the sequence, File > Export > Final Cut Pro XML, then `premiere/premiere_xml_to_csv.py` | written; tested on sample files only |
 | Final Cut Pro | File > Export XML, then `fcpxml/fcpxml_to_csv.py` | written; tested on sample files only |
 | CapCut / 剪映 | no public scripting API; the draft JSON file in the project folder holds the same data, but its format changes between versions | not tested |
 

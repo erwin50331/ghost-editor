@@ -99,7 +99,7 @@ AI 看成片聽不出用了哪首歌、從第幾秒開始、放多大聲，專�
 |---|---|
 | VEGAS Pro 21 | ✅ 已實測（C# 腳本，一行指令執行；輸出建議用 Intel QSV 範本） |
 | Final Cut Pro、DaVinci Resolve（Mac、Windows） | 🧪 有轉接程式，用 FCPXML 匯入匯出。格式照 Apple 官方 DTD 檢查過，還沒在這兩套軟體裡實際匯入過，見 [說明](skills/phantom-cut-edit/adapters/fcpxml/NOTES.md) |
-| Premiere Pro | 🧪 可以匯入 FCPXML，未實測 |
+| Premiere Pro | 🧪 學風格：可以讀它匯出的 XML（File > Export > Final Cut Pro XML），只用範例檔測過，還沒用真的專案測過。自動排時間軸：還沒有轉接程式 |
 | 剪映／CapCut | ✋ 沒有公開腳本介面，最後一步要照鏡頭表手動排 |
 
 ## 🎵 開工只問 3 題

@@ -102,7 +102,7 @@ Everything goes through a neutral timeline JSON; only the last step is specific 
 |---|---|
 | VEGAS Pro 21 | ✅ tested (C# script run with one command; use an Intel QSV render template on recent NVIDIA drivers) |
 | Final Cut Pro, DaVinci Resolve (macOS, Windows) | 🧪 adapter included, importing and exporting FCPXML. Checked against Apple's FCPXML 1.10 DTD, not yet imported in either app; see [notes](skills/phantom-cut-edit/adapters/fcpxml/NOTES.md) |
-| Premiere Pro | 🧪 can import FCPXML; not tested |
+| Premiere Pro | 🧪 learning your style: reads its XML export (File > Export > Final Cut Pro XML), tested on sample files only, not on a real project. Building the timeline: no adapter yet |
 | CapCut | ✋ no public scripting API; place clips by hand from the shot list |
 
 ## 🎵 Three questions before it starts

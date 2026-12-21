@@ -92,7 +92,8 @@ With `assistant`, `submit` writes packets and you answer them.
 ### 4. Real music data from project files (free)
 Have the user export each old project's timeline into `style/timelines/` (see `adapters/README.md`;
 VEGAS users run `adapters/vegas/ExportTimeline.cs`; Final Cut Pro and DaVinci Resolve users export FCPXML and run
-`python adapters/fcpxml/fcpxml_to_csv.py <file.fcpxml> --out <style>/timelines`). Fill `timelines/map.json` if project and video names differ.
+`python adapters/fcpxml/fcpxml_to_csv.py <file.fcpxml> --out <style>/timelines`; Premiere Pro users export the sequence with
+File > Export > Final Cut Pro XML and run `python adapters/premiere/premiere_xml_to_csv.py <file.xml> --out <style>/timelines`). Fill `timelines/map.json` if project and video names differ.
 ```
 python scripts/music_cues.py <style>
 ```
