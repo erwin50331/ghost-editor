@@ -91,7 +91,7 @@ style/                                    <episode>/
 <sub>↑ The VEGAS timeline the AI built for "Oman Revisited"</sub>
 
 **Why does it need your project files?**
-An AI watching a finished video cannot tell which song is playing, where in the song it starts, or how loud it is. Your project file records all of that.
+An AI watching a finished video cannot tell which song is playing, where in the song it starts, or how loud it is. Your project file records all of that. Some programs have to export a file before the AI can read it. You don't need to work out how: the AI sees which program you use and walks you through it.
 It is also a safeguard: only the person who edited the videos has those files.
 
 **Why isn't it tied to one editing app?**

@@ -90,10 +90,13 @@ run `collect` later (up to 24 h, usually much less). Other API providers are cal
 With `assistant`, `submit` writes packets and you answer them.
 
 ### 4. Real music data from project files (free)
-Have the user export each old project's timeline into `style/timelines/` (see `adapters/README.md`;
-VEGAS users run `adapters/vegas/ExportTimeline.cs`; Final Cut Pro and DaVinci Resolve users export FCPXML and run
-`python adapters/fcpxml/fcpxml_to_csv.py <file.fcpxml> --out <style>/timelines`; Premiere Pro users export the sequence with
-File > Export > Final Cut Pro XML and run `python adapters/premiere/premiere_xml_to_csv.py <file.xml> --out <style>/timelines`). Fill `timelines/map.json` if project and video names differ.
+The scripts cannot open project files (`.veg`, `.fcpbundle`, `.drp`, `.prproj`) directly: each program has to export its
+timeline first. **Read `adapters/EXPORT_STEPS.md` before you talk to the user about this**, then:
+- Work out the editing program from the file extension; ask only if you have no file.
+- Walk the user through the export for their program only, one project first, in plain words with exact menu names and
+  the full path to save in. Do not send them to a document and do not just say "export an FCPXML".
+- Run the converter yourself, check the result with the user (first three songs and start times), and fill
+  `timelines/map.json` yourself if project and video names differ.
 ```
 python scripts/music_cues.py <style>
 ```

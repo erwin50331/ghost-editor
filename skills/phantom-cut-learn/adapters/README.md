@@ -1,5 +1,7 @@
 # Timeline export adapters
 
+Guiding a user through the export: see `EXPORT_STEPS.md`. This file is the technical reference.
+
 `music_cues.py` needs, for each of your old projects, two CSV files in `style/timelines/`.
 Any editor works as long as you can produce these columns. Only VEGAS Pro 21 has been tested.
 

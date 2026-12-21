@@ -154,10 +154,18 @@ def main():
     ap.add_argument("--out", default="style/timelines", help="folder for the CSV files")
     ap.add_argument("--project", help="name to use (default: the project name in the file)")
     a = ap.parse_args()
-    src = a.fcpxml
+    src = a.fcpxml.rstrip("/\\")
+    ext = os.path.splitext(src)[1].lower()
+    if ext in (".fcpbundle", ".fcpproject", ".drp", ".dra"):
+        sys.exit(f"{ext} is the project itself and cannot be read directly. Export the timeline first:\n"
+                 "  Final Cut Pro:    click the project, File > Export XML...\n"
+                 "  DaVinci Resolve:  open the timeline, File > Export > Timeline... > FCPXML\n"
+                 "See ../EXPORT_STEPS.md for how to guide the user.")
     if os.path.isdir(src):
         src = os.path.join(src, "Info.fcpxml")
     root = ET.parse(src).getroot()
+    if root.tag == "xmeml":
+        sys.exit("This is the older Final Cut Pro 7 XML (Premiere writes it): use ../premiere/premiere_xml_to_csv.py")
     rd = Reader(root)
     projects = root.findall(".//project")
     if not projects:
