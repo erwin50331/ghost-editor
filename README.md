@@ -4,9 +4,9 @@
 
 **讓你的 AI 先看懂你過去怎麼剪片，再照你的指示，用你的風格剪新的一集。**
 
-[![Phantom Cut 介紹網站](docs/images/phantom-cut-site.jpg)](https://ghost-editor-site.pages.dev/)
+[![Phantom Cut 介紹網站](docs/images/phantom-cut-site.jpg)](https://phantom-cut-skills.pages.dev/)
 
-介紹網站：https://ghost-editor-site.pages.dev/
+介紹網站：https://phantom-cut-skills.pages.dev/
 
 ## ✨ 它能幫你做什麼
 
