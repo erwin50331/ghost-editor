@@ -26,7 +26,7 @@ of {"a": start_s, "b": end_s, "t": text, "w": [{"a","b","w"}, ...]} in clip time
 be in <clip>.words.json; without it a subtitle that starts in the middle of a sentence cannot be checked.
 A subtitle the user has listened to and approved can be recorded in --verified as {"<clip>|<text>": [clip_time, ...]}.
 """
-import os, sys, json, argparse
+import difflib, os, sys, json, argparse
 from collections import defaultdict
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import clips as C
@@ -103,8 +103,17 @@ def voice_start(words, text, at):
     return best if best is not None and abs(best - at) < 5 else None
 
 
+def alike(a, b):
+    """Do two texts look like the same sentence, allowing for a few recognition mistakes?"""
+    a, b = letters(a), letters(b)
+    if not a or not b:
+        return False
+    same = sum(m.size for m in difflib.SequenceMatcher(None, a, b, autojunk=False).get_matching_blocks())
+    return same / min(len(a), len(b)) >= 0.5
+
+
 def sentence_problem(rows, words, out):
-    """Text describing what is lost when a dialogue event stops at `out` (clip time), or None."""
+    """(what is lost when a dialogue event stops at `out` (clip time), was it hard to recognise), or None."""
     for i, r in enumerate(rows):
         if not (r["a"] < out - 0.1 and r["b"] + TAIL_MARGIN > out):
             continue
@@ -112,7 +121,7 @@ def sentence_problem(rows, words, out):
         if out >= r["b"] + min(TAIL_MARGIN, max(0, room) / 2) - 1e-3:
             return None                                   # the next line follows closely: cut in the gap is fine
         rest = "".join(w["w"] for w in words if r["a"] <= w["a"] <= r["b"] and w["b"] > out).strip()
-        return f"'{r['t']}' ends {r['b']:.2f}, event ends {out:.2f}" + (f", loses '{rest}'" if rest else "")
+        return f"'{r['t']}' ends {r['b']:.2f}, event ends {out:.2f}" + (f", loses '{rest}'" if rest else ""), r.get("unsure", False)
     return None
 
 
@@ -221,7 +230,11 @@ def main():
             if inside and at - inside["a"] > SUB_LATE_MAX:
                 warns.append(f"NOT CHECKED: starts inside a longer sentence and its words were not found in the transcript; "
                               f"listen, or for a translated subtitle put the original words in source.spoken {where}"); continue
-            v = inside["a"] if inside else min(rows, key=lambda r: abs(r["a"] - at))["a"]
+            near = inside or min(rows, key=lambda r: abs(r["a"] - at))
+            if not alike(src.get("spoken") or s["text"], near["t"]):
+                warns.append(f"NOT CHECKED: the transcript of {clip} has other words here ('{near['t'][:30]}'). Either the subtitle is a "
+                             f"translation (put the spoken words in source.spoken) or the speech was not recognised; listen {where}"); continue
+            v = near["a"]
         n_checked += 1
         if at - v < -SUB_EARLY_TOL:
             report("subtitle_early", f"SUBTITLE EARLY by {v - at:.2f}s {where} (voice starts at {v:.2f} in {clip})")
@@ -246,6 +259,10 @@ def main():
                 continue                                  # the same take simply goes on in the next event
             p = sentence_problem(rows, words, out)
             if p:
+                if p[1]:
+                    warns.append(f"NOT CHECKED: sentence ending at {end:.2f}s in {C.clip_id(clips, e['file'])}: the speech there was hard to "
+                                 "recognise; listen past the end"); continue
+                p = p[0]
                 report("sentence_cut", f"sentence clipped at {end:.2f}s in {C.clip_id(clips, e['file'])}: {p}. "
                        "Listen past the end and find where the voice really stops.")
         if silent:

@@ -94,7 +94,7 @@ def duration(p):
 
 
 def transcribe(listen, p, language):
-    segs = listen(p, language=language, condition_on_previous_text=False)
+    segs = listen(p, [language] if language else [])
     words, rows = [], []
     for s in segs:
         ws = [{"w": w.word, "a": round(w.start, 3), "b": round(w.end, 3)} for w in (s.words or [])]

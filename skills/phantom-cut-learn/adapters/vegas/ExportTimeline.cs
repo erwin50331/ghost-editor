@@ -126,8 +126,8 @@ public class EntryPoint
         bytes.Clear();
     }
 
-    // Where the text really is in the finished picture: its own position, moved by the event's Pan/Crop and by Track Motion
-    // (first keyframe). screen_scale multiplies size_pt.
+    // Where the text really is in the finished picture: its own position, moved by the event's Pan/Crop and by Track Motion.
+    // screen_x and screen_y are the point the text is aligned to: its left edge when align is left. screen_scale multiplies size_pt.
     static string OnScreen(TrackEvent e, OFXEffect fx)
     {
         try
@@ -141,7 +141,14 @@ public class EntryPoint
             double x = p.Value.X, y = p.Value.Y, scale = 1, turn = 0;
             if (ve.VideoMotion.Keyframes.Count > 0)
             {
+                // an animated title: the keyframe nearest the middle, where it is held, not the first one, where it starts to grow
+                double middle = e.Length.ToMilliseconds() / 2, best = double.MaxValue;
                 VideoMotionKeyframe k = ve.VideoMotion.Keyframes[0];
+                foreach (VideoMotionKeyframe q in ve.VideoMotion.Keyframes)
+                {
+                    double far = Math.Abs(q.Position.ToMilliseconds() - middle);
+                    if (far < best) { best = far; k = q; }
+                }
                 double ax = k.TopRight.X - k.TopLeft.X, ay = k.TopRight.Y - k.TopLeft.Y;      // the crop frame's own axes, y down
                 double bx = k.BottomLeft.X - k.TopLeft.X, by = k.BottomLeft.Y - k.TopLeft.Y;
                 double dx = x * w - k.TopLeft.X, dy = (1 - y) * h - k.TopLeft.Y;
@@ -164,6 +171,16 @@ public class EntryPoint
         catch { return ",,,"; }
     }
 
+    static string Align(OFXEffect fx)
+    {
+        OFXChoiceParameter p = fx.FindParameterByName("Alignment") as OFXChoiceParameter;
+        if (p == null || p.Value == null) return "";
+        for (int i = 0; i < p.Choices.Length; i++)
+            if (p.Choices[i].Name == p.Value.Name) return i % 3 == 0 ? "left" : i % 3 == 1 ? "center" : "right";
+        return "";
+    }
+    static bool Animated(TrackEvent e) { VideoEvent ve = e as VideoEvent; return ve != null && ve.VideoMotion.Keyframes.Count > 1; }
+
     static string TextRow(Track t, TrackEvent e, OFXEffect fx)
     {
         string rtf = ((OFXStringParameter)fx.FindParameterByName("Text")).Value ?? "";
@@ -176,7 +193,7 @@ public class EntryPoint
             t.Index.ToString(), Q(t.Name), S(e.Start), S(e.Length), Q(plain), Q(FontName(rtf, plain)),
             half == "" ? "" : F(double.Parse(half, CultureInfo.InvariantCulture) / 2), Regex.IsMatch(rtf, @"\\b(?![a-z0-9])").ToString(),
             Num(fx, "Scale"), Loc(fx, false), Loc(fx, true), Q(Col(fx, "TextColor")), Num(fx, "OutlineWidth"), Q(Col(fx, "OutlineColor")),
-            Bool(fx, "ShadowEnable"), Q(Col(fx, "Background")), OnScreen(e, fx) });
+            Bool(fx, "ShadowEnable"), Q(Col(fx, "Background")), OnScreen(e, fx), Align(fx), Animated(e).ToString() });
     }
 
     // ---------- export ----------
@@ -195,7 +212,7 @@ public class EntryPoint
                 StringBuilder env = new StringBuilder();
                 env.AppendLine("track_index,track_name,envelope,time_s,value");
                 StringBuilder txt = new StringBuilder();
-                txt.AppendLine("track_index,track_name,start_s,length_s,text,font,size_pt,bold,scale,x,y,color_rgba,outline,outline_rgba,shadow,background_rgba,screen_x,screen_y,screen_scale,rotation_deg");
+                txt.AppendLine("track_index,track_name,start_s,length_s,text,font,size_pt,bold,scale,x,y,color_rgba,outline,outline_rgba,shadow,background_rgba,screen_x,screen_y,screen_scale,rotation_deg,align,animated");
                 foreach (Track t in proj.Tracks)
                 {
                     string kind = t.IsAudio() ? "audio" : "video";

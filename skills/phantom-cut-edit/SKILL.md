@@ -86,6 +86,9 @@ python scripts/init_episode.py <path>/<episode> --style <path>/style/style_guide
 ```
 python scripts/inventory.py <episode> <footage folders...> --thumbs [--transcribe]
 ```
+Always give `--language` with every language spoken in the footage (for example `--language zh,en`); ask if you do not know. Speech recognition is
+weak in wind, crowds and music: read each transcript for nonsense, and listen yourself (or ask the creator) where it says `unsure` or where
+you hear speech it left out. Correct the transcript file by hand; it is only written once.
 `--transcribe` needs `faster-whisper` (`pip install faster-whisper`; the model is about 3 GB). For a large folder make thumbnails and
 transcripts only for the clips you need: `--only C0001,C0007`.
 Then look at the contact sheets (and, if the user has an API and agrees to the cost, send frames to a vision model in batch; if they do not know

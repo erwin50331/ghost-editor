@@ -1,12 +1,14 @@
 """Step 1 - inventory the raw footage, no API cost.
 
-python inventory.py <episode> <footage folder> [<more folders> ...] [--thumbs] [--transcribe] [--only C0001,C0007]
+python inventory.py <episode> <footage folder> [<more folders> ...] [--thumbs] [--transcribe] [--language zh,en] [--only C0001,C0007]
 
 Writes <episode>/01_inventory/inventory.csv, one row per file, sorted by recording time:
   date, time, clip id, file, duration, resolution, fps, the creator's own note in the file name, path
 --thumbs       a contact sheet per video (9 frames) in 01_inventory/thumbs/, for looking before scoring
 --transcribe   speech-to-text per file into 01_inventory/transcripts/<clip>.json as [{"a","b","t","w"}]
                ("w" = word times)
+               --language: every language people speak in the footage. Always give it: guessing goes wrong on noisy clips
+               "unsure": true marks lines from noisy places; listen before using them
                (needs `pip install faster-whisper`; start times are often early, see check_timeline.py)
 --only         limit --thumbs and --transcribe to these clip ids or file names; the CSV still lists every file
 Clip ids are unique even when two cards contain the same file name (see clips.py).
@@ -73,13 +75,14 @@ def contact_sheet(p, dur, out):
                    stdin=subprocess.DEVNULL)
 
 
-def transcribe(listen, p, out):
+def transcribe(listen, p, out, languages):
     if os.path.exists(out):
         return
-    segs = listen(p)
+    segs = listen(p, languages)
     rows = [{"a": round(s.words[0].start if s.words else s.start, 2), "b": round(s.words[-1].end if s.words else s.end, 2),
              "t": s.text.strip(),
-             "w": [{"a": round(w.start, 2), "b": round(w.end, 2), "w": w.word} for w in (s.words or [])]} for s in segs]
+             "w": [{"a": round(w.start, 2), "b": round(w.end, 2), "w": w.word} for w in (s.words or [])],
+             **({"unsure": True} if s.unsure else {})} for s in segs]
     json.dump(rows, open(out, "w", encoding="utf-8"), ensure_ascii=False, indent=0)
 
 
@@ -88,6 +91,7 @@ def main():
     ap.add_argument("episode"); ap.add_argument("folders", nargs="+")
     ap.add_argument("--thumbs", action="store_true"); ap.add_argument("--transcribe", action="store_true")
     ap.add_argument("--whisper-model", default="large-v3")
+    ap.add_argument("--language", default="", help="languages spoken in the footage, e.g. zh or zh,en; without it the first 30 s decide")
     ap.add_argument("--only", default="", help="comma separated clip ids or file names, for --thumbs and --transcribe")
     a = ap.parse_args()
     if a.transcribe and not speech.available():
@@ -143,11 +147,12 @@ def main():
         print("contact sheets in", td)
     if a.transcribe:
         listen = speech.Transcriber(a.whisper_model)
+        languages = [x.strip() for x in a.language.split(",") if x.strip()]
         td = os.path.join(inv, "transcripts"); os.makedirs(td, exist_ok=True)
         for r in chosen:
             if r["kind"] in ("video", "audio"):
                 print("transcribing", r["file"], flush=True)
-                transcribe(listen, r["path"], os.path.join(td, r["clip"] + ".json"))
+                transcribe(listen, r["path"], os.path.join(td, r["clip"] + ".json"), languages)
 
 
 if __name__ == "__main__":
