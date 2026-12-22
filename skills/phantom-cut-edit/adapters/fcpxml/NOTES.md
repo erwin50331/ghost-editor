@@ -1,27 +1,45 @@
 # FCPXML adapter: notes and limits
 
 `timeline_to_fcpxml.py` writes FCPXML 1.10 for **Final Cut Pro** (10.6 or newer) and **DaVinci Resolve** (18 or newer),
-on macOS or Windows (Resolve). The output has been checked against the element and attribute rules of Apple's
-FCPXML 1.10 DTD. It has **not yet been imported in either app**; if you try it, please report what you see.
+on macOS or Windows (Resolve).
 
-## What carries over
+**Status: not yet imported in either app by this project.** The output validates against Apple's FCPXML 1.10 DTD, and the
+way speed changes, frame rates, timecode, fades and photos are written was compared with files Final Cut Pro exported itself.
+A valid file can still import wrongly, so check the first section closely. If you try it, please report what you see.
+
+## What is written
 - Every event as a connected clip on one gap in the primary storyline, so nothing ripples on import.
   Track order becomes lanes (top video track = highest lane; audio tracks = negative lanes).
-- In points, lengths, speed (as a time map), clip volume, track volume and volume envelopes (folded into each clip's
-  volume keyframes, since Final Cut has no track volume), audio fades, video and title fades (opacity keyframes).
+- **A shot and its own sound become one clip** when file, position, length, in point and speed are the same. Final Cut can
+  detach the sound (Clip > Detach Audio), Resolve can unlink it. If only the picture or only the sound is used, the clip is
+  marked with `srcEnable`, and the unused half is also silenced (-96 dB) or made invisible, because
+  [Resolve ignores `srcEnable`](https://github.com/jelloshooter848/ReCut/pull/83). In Resolve a sound taken from a video
+  file may therefore show an extra, invisible picture clip.
+- Lengths, clip volume, track volume and volume envelopes (folded into each clip's volume keyframes, since Final Cut has
+  no track volume), audio fades, video and title fades.
+- Start and end of every event are rounded to whole frames of the project, so clips that touch in the timeline touch here too.
+- In points, including the start timecode the camera wrote into the file (drop-frame and non-drop), read with ffprobe.
+- Speed changes at a constant rate, written the way Final Cut writes them. Check them; retiming import differs between apps.
+- Files with another frame rate than the project play at real speed (rate conforming off).
 - Audio roles: `music` for music events, `effects` for tracks named SFX/effects, `dialogue` for the rest.
-- Markers and regions (regions become markers with a duration).
-- Source timecode: each file's start timecode is read with ffprobe so in points land on the right frame.
+- Markers and regions (regions become markers with a duration). Resolve probably does not show them.
 
 ## What is approximate or missing
 - **Titles** use Final Cut's Basic Title. Font, colour, outline, shadow and alignment are set; **give the size as
   `size_pct`** (percent of the picture height; the point size of a Basic Title / 1080 x 100). `size` is read as VEGAS points and
-  comes out much larger. Position and outline are approximate: check the first section and adjust `text_styles`.
+  comes out much larger. Position and outline width are approximate: check the first section and adjust `text_styles`.
+- **Fonts** must exist on the computer that opens the file. A Mac usually has no Microsoft JhengHei; use for example
+  `PingFang TC`. If the weight has another name than Regular or Bold, set `"font_face": "Semibold"` in the style.
 - **Text background boxes** are not exported (a warning is printed). Add a shape or your own title template.
 - **Pop-in animation** of reaction cards is not exported.
 - There is no check render: after importing, export a short low-quality MP4 of the section into `06_check/`
   so the AI can inspect it, exactly as with VEGAS.
-- Times are rounded to whole frames of the project frame rate (as every editor does).
+
+## If clips are offline (red in Final Cut, "Media Offline" in Resolve)
+- Media paths are absolute. To open the file on another computer, put the media in the folder of the `.fcpxml` (or below it)
+  and export with `--relative`; or relink in the app (Final Cut: File > Relink Files > Original Media).
+- The free version of Resolve on Windows may not decode 10-bit H.265 (many GoPro, phone and mirrorless files). The clip is then
+  offline although the import is right. Try an H.264 file to tell the two apart.
 
 ## The other direction
 `../../../phantom-cut-learn/adapters/fcpxml/fcpxml_to_csv.py` reads an FCPXML export of an old project and writes

@@ -94,6 +94,9 @@ def build(tl):
             raise SystemExit(f"event on unknown track {e['track']!r}: {e.get('label', '')}")
         if e["type"] in ("audio", "music") and e.get("gain", 1) > 1:
             warn.append(f"gain {e['gain']} > 1 on {e.get('label', e['file'])}: VEGAS event gain cannot go up; raise the track gain instead")
+        if e["type"] in ("audio", "music") and e.get("speed", 1) != 1:
+            warn.append(f"speed {e['speed']} on sound {e.get('label', e['file'])}: not applied in VEGAS, it plays at normal speed; "
+                        "set the playback rate by hand (event Properties) or leave the sound out")
         f = text_event(e, styles, tl["project"]["height"]) if e["type"] == "text" else media_event(e)
         events.append("        new Ev { " + ", ".join(f"{k} = {v}" for k, v in f.items()) + " },")
     envs = [f"        new Env({cs(en['track'])}, {arr([p[0] for p in en['points']])}, {arr([p[1] for p in en['points']])}),"

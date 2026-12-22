@@ -3,11 +3,15 @@ that Final Cut Pro (File > Import > XML) and DaVinci Resolve (File > Import > Ti
 
     python timeline_to_fcpxml.py 02_sections/s03_lost_v4.json
     python timeline_to_fcpxml.py 02_sections/s03_lost_v4.json --out 03_scripts/s03_lost_v4.fcpxml
+    python timeline_to_fcpxml.py kit/test.json --out kit/test.fcpxml --relative     (media sits next to the file)
 
 How the timeline is laid out
   * One gap clip in the primary storyline covers the whole section. Every event is a connected clip on it,
     so nothing moves when the editor opens the file (no magnetic ripple).
   * Track order becomes lanes: the top video track gets the highest lane, audio tracks get negative lanes.
+  * A shot and its own sound (same file, same time, same in point) become ONE clip with picture and sound. When only
+    the picture or only the sound is used, the other half is switched off twice: with srcEnable (Final Cut) and by
+    silencing or hiding it (DaVinci Resolve ignores srcEnable and would otherwise play it).
   * Track gain and volume envelopes are folded into each clip's own volume (Final Cut has no track volume).
   * Text becomes Final Cut's Basic Title with the font, size, colour, outline and position of the style.
     Size and position are approximate; check them once and adjust text_styles if needed.
@@ -15,7 +19,7 @@ How the timeline is laid out
 Never overwrites: if the output exists, _2, _3 ... is appended.
 Needs ffprobe on PATH to read each source file's frame rate, length, audio and start timecode.
 """
-import os, sys, json, math, argparse, subprocess, shutil
+import os, re, sys, json, math, argparse, subprocess, shutil
 from fractions import Fraction
 from urllib.parse import quote
 from xml.sax.saxutils import escape, quoteattr
@@ -36,20 +40,52 @@ _ts = [0]
 
 def fps_fraction(fps):
     """29.97 -> 30000/1001, 59.94 -> 60000/1001, 23.976 -> 24000/1001, else exact."""
+    fps = float(fps)
     for nominal in (24, 30, 48, 60, 120):
         if abs(fps - nominal * 1000 / 1001) < 0.01:
             return Fraction(nominal * 1000, 1001)
     return Fraction(fps).limit_denominator(1001)
 
 
+def out(t):
+    """Fraction of a second -> FCPXML rational time."""
+    t = Fraction(t)
+    return f"{t.numerator}s" if t.denominator == 1 else f"{t.numerator}/{t.denominator}s"
+
+
+def snap(seconds, rate):
+    """Seconds -> exact Fraction of a second on the nearest whole frame of `rate` (frames per second)."""
+    return Fraction(round(Fraction(seconds).limit_denominator(1_000_000) * rate)) / rate
+
+
+def tick(t):
+    """For times that need not sit on a frame (keyframes, retiming): 1/720000 s, the scale Final Cut itself writes."""
+    return Fraction(round(Fraction(t) * 720000), 720000)
+
+
 def rt(seconds, rate):
-    """Seconds -> FCPXML rational time, rounded to whole frames of `rate` (frames per second, Fraction)."""
-    frames = round(Fraction(seconds).limit_denominator(1_000_000) * rate)
-    t = Fraction(frames) / rate
-    return "0s" if t == 0 else (f"{t.numerator}s" if t.denominator == 1 else f"{t.numerator}/{t.denominator}s")
+    return out(snap(seconds, rate))
 
 
-def file_url(path):
+def clean(text):
+    """Drop characters XML does not allow (control characters pasted in from other programs)."""
+    return re.sub("[^\t\n\r\x20-\ud7ff\ue000-\ufffd\U00010000-\U0010ffff]", "", str(text or ""))
+
+
+def attr(text):
+    return quoteattr(" ".join(clean(text).split()))
+
+
+def file_url(path, base=None):
+    """Absolute file URL, or ./relative to the .fcpxml when `base` (its folder) is given."""
+    if base:
+        try:
+            r = os.path.relpath(path, base).replace("\\", "/")
+            if not r.startswith("../"):
+                return "./" + quote(r, safe="/")
+        except ValueError:       # another drive on Windows
+            pass
+        warnings.append(f"{path} is not inside the folder of the .fcpxml; its full path was written instead")
     p = os.path.abspath(path).replace("\\", "/")
     if not p.startswith("/"):
         p = "/" + p          # file:///C:/...
@@ -70,8 +106,14 @@ def probe(path):
     for s in j.get("streams", []):
         tags = s.get("tags", {})
         if s.get("codec_type") == "video" and not info["video"] and s.get("disposition", {}).get("attached_pic") != 1:
-            num, den = (s.get("r_frame_rate") or "0/1").split("/")
-            fr = Fraction(int(num), int(den) or 1)
+            def ratio(key):
+                num, den = (s.get(key) or "0/1").split("/")
+                return Fraction(int(num), int(den) or 1)
+            fr, avg = ratio("r_frame_rate"), ratio("avg_frame_rate")
+            if avg and abs(fr - avg) > avg / 100:      # variable frame rate (phones): nearest usual rate
+                usual = [Fraction(n) for n in (24, 25, 30, 50, 60, 120)]
+                usual += [Fraction(n * 1000, 1001) for n in (24, 30, 60, 120)]
+                fr = min(usual, key=lambda u: abs(u - avg))
             info["video"] = {"w": s.get("width"), "h": s.get("height"), "rate": fr if fr > 0 else None}
             info["tc"] = info["tc"] or tags.get("timecode")
         elif s.get("codec_type") == "audio" and not info["audio"]:
@@ -83,15 +125,19 @@ def probe(path):
 
 
 def tc_seconds(tc, rate):
-    """'01:02:03:04' (or ;04 drop-frame) -> seconds, approximately (drop-frame treated as non-drop)."""
-    if not tc or not rate:
-        return 0.0
-    parts = tc.replace(";", ":").split(":")
-    if len(parts) != 4:
-        return 0.0
-    h, m, s, f = (int(x) for x in parts)
-    nominal = round(float(rate))
-    return float((h * 3600 + m * 60 + s) + Fraction(f, nominal))
+    """Start timecode -> exact seconds. Timecode counts frames, so 01:00:00:00 at 29.97 is 108000 frames = 3603.6 s,
+    not 3600. A ; or . before the frames means drop-frame: 2 numbers a minute are skipped (4 at 59.94), except every
+    tenth minute."""
+    m = re.fullmatch(r"(\d+):(\d+):(\d+)([:;.])(\d+)", (tc or "").strip())
+    if not m or not rate:
+        return Fraction(0)
+    h, mi, s, f = (int(m.group(i)) for i in (1, 2, 3, 5))
+    nominal = round(rate)
+    frames = (h * 3600 + mi * 60 + s) * nominal + f
+    if m.group(4) in ";." and nominal % 30 == 0 and Fraction(rate).denominator == 1001:
+        minutes = h * 60 + mi
+        frames -= nominal // 15 * (minutes - minutes // 10)
+    return Fraction(frames) / Fraction(rate)
 
 
 def audio_rate(hz):
@@ -128,7 +174,24 @@ def env_value(points, t):
     return points[-1][1]
 
 
-def build(tl):
+def pair_up(events, tracks, rate):
+    """{id of video event: its sound event} for shots whose own sound plays in full sync under the picture."""
+    kind = {t["name"]: t["kind"] for t in tracks}
+    def key(e):
+        a, b = snap(e["start"], rate), snap(e["start"] + e["length"], rate)
+        return (e.get("file"), a, b, round(float(e.get("in", 0) or 0), 2), round(float(e.get("speed", 1) or 1), 4))
+    sounds = {}
+    for e in events:
+        if e["type"] in ("audio", "music") and e.get("file") and kind.get(e["track"]) == "audio":
+            sounds.setdefault(key(e), []).append(e)
+    pairs = {}
+    for e in events:
+        if e["type"] == "video" and e.get("file") and kind.get(e["track"]) == "video" and sounds.get(key(e)):
+            pairs[id(e)] = sounds[key(e)].pop(0)
+    return pairs
+
+
+def build(tl, base=None):
     P = tl["project"]
     W, H = int(P["width"]), int(P["height"])
     seq_rate = fps_fraction(float(P["fps"]))
@@ -166,42 +229,51 @@ def build(tl):
             v = None if kind in ("audio", "music") else {"w": W, "h": H, "rate": seq_rate}
             a = None if is_img else {"channels": 2, "rate": 48000}
         rate = (v or {}).get("rate") or seq_rate
-        start = 0.0 if is_img else tc_seconds((info or {}).get("tc"), rate)
+        start = Fraction(0) if is_img else tc_seconds((info or {}).get("tc"), rate)
         d = {"id": f"a{len(assets) + 1}", "path": path, "image": is_img, "video": v, "audio": a, "rate": rate,
-             "start": start, "duration": 0.0 if is_img else (info or {}).get("duration", 0.0),
+             "start": start, "known": info is not None,
+             "duration": 0.0 if is_img else (info or {}).get("duration", 0.0),
              "format": fmt_id((v or {}).get("w") or W, (v or {}).get("h") or H, None if is_img else rate) if v else None}
         assets[path] = d
         return d
 
     total = max([e["start"] + e["length"] for e in tl["events"]] + [0.1])
     clips = []
+    pairs = pair_up(tl["events"], tracks, seq_rate)
+    merged = {id(a) for a in pairs.values()}
+    ctx = {"asset": asset, "rate": seq_rate, "W": W, "H": H, "tracks": tinfo, "envs": envs, "pairs": pairs}
     for e in sorted(tl["events"], key=lambda x: x["start"]):
+        if id(e) in merged:
+            continue
         if e["track"] not in lane:
             warnings.append(f"event on unknown track {e['track']!r} skipped")
             continue
-        clips.append(clip_xml(tl, e, lane[e["track"]], tinfo[e["track"]], envs.get(e["track"]), asset, T, W, H))
+        clips.append(clip_xml(tl, e, lane[e["track"]], ctx))
 
     markers = []
     for m in tl.get("markers", []):
-        markers.append(f'<marker start={quoteattr(T(m["t"]))} duration={quoteattr(rt(1 / float(seq_rate), seq_rate))} '
-                       f'value={quoteattr(m.get("name", ""))}/>')
+        markers.append(f'<marker start="{T(m["t"])}" duration="{out(1 / seq_rate)}" value={attr(m.get("name"))}/>')
     for r in tl.get("regions", []):
-        markers.append(f'<marker start={quoteattr(T(r["start"]))} duration={quoteattr(T(r["length"]))} '
-                       f'value={quoteattr(r.get("name", ""))}/>')
+        markers.append(f'<marker start="{T(r["start"])}" duration="{T(r["length"])}" value={attr(r.get("name"))}/>')
 
     res = []
     for (w, h, rate), fid in formats.items():
-        fd = f' frameDuration="{rt(1 / rate, rate)}"' if rate else ""
-        res.append(f'<format id="{fid}" width="{w}" height="{h}"{fd}/>')
+        # photos have no frame rate; this is the name Final Cut gives their format
+        fd = f' frameDuration="{out(1 / rate)}"' if rate else ' name="FFVideoFormatRateUndefined"'
+        color = ' colorSpace="1-1-1 (Rec. 709)"' if fid == seq_fmt else ""
+        res.append(f'<format id="{fid}"{fd} width="{w}" height="{h}"{color}/>')
     for d in assets.values():
-        attrs = [f'id="{d["id"]}"', f'name={quoteattr(os.path.splitext(os.path.basename(d["path"]))[0])}',
-                 f'start="{rt(d["start"], d["rate"])}"', f'duration="{rt(d["duration"], d["rate"])}"']
+        # whole frames for picture; sound-only files are never declared longer than they are
+        d["length"] = (snap(d["duration"], d["rate"]) if d["video"]
+                       else Fraction(math.floor(d["duration"] * 48000), 48000))
+        attrs = [f'id="{d["id"]}"', f'name={attr(os.path.splitext(os.path.basename(d["path"]))[0])}',
+                 f'start="{out(d["start"])}"', f'duration="{out(d["length"])}"']
         if d["video"]:
-            attrs += ['hasVideo="1"', f'format="{d["format"]}"']
+            attrs += ['hasVideo="1"', f'format="{d["format"]}"', 'videoSources="1"']
         if d["audio"]:
             attrs += ['hasAudio="1"', 'audioSources="1"', f'audioChannels="{d["audio"]["channels"]}"',
                       f'audioRate="{audio_rate(d["audio"]["rate"])}"']
-        res.append(f'<asset {" ".join(attrs)}><media-rep kind="original-media" src={quoteattr(file_url(d["path"]))}/></asset>')
+        res.append(f'<asset {" ".join(attrs)}><media-rep kind="original-media" src={quoteattr(file_url(d["path"], base))}/></asset>')
     res.append(f'<effect id="title" name="Basic Title" uid="{BASIC_TITLE}"/>')
 
     name = tl["name"]
@@ -213,7 +285,7 @@ def build(tl):
   </resources>
   <library>
     <event name={quoteattr("Phantom Cut")}>
-      <project name={quoteattr(name)}>
+      <project name={attr(name)}>
         <sequence format="{seq_fmt}" duration="{T(total)}" tcStart="0s" tcFormat="NDF" audioLayout="stereo" audioRate="48k">
           <spine>
             <gap name="Phantom Cut" offset="0s" start="0s" duration="{T(total)}">
@@ -229,10 +301,11 @@ def build(tl):
 '''
 
 
-def volume_xml(tl, e, track, env, src_start, speed, T, src_T):
-    """adjust-volume with base gain, track envelope keyframes and fades (times in the clip's source time)."""
+def volume_xml(e, track, env, at, length):
+    """adjust-volume with base gain, track envelope keyframes and fades; `at` is the clip's own start time, and
+    keyframes run on from it in timeline seconds."""
     base = float(e.get("gain", 1)) * float(track.get("gain", 1))
-    fi, fo = float(e.get("fade_in", 0) or 0), float(e.get("fade_out", 0) or 0)
+    fi, fo = fades(e.get("fade_in"), e.get("fade_out"), length)
     a, b = e["start"], e["start"] + e["length"]
     keys = []
     if env:
@@ -240,61 +313,90 @@ def volume_xml(tl, e, track, env, src_start, speed, T, src_T):
         vals = [env_value(env, t) for t in pts]
         if any(abs(v - vals[0]) > 1e-6 for v in vals) or abs(vals[0] - 1) > 1e-6:
             for t, v in zip(pts, vals):
-                keys.append(f'<keyframe time="{src_T(src_start + (t - a) * speed)}" value="{db(base * v):.2f}dB"/>')
+                keys.append(f'<keyframe time="{out(tick(at + Fraction(t - a)))}" value="{db(base * v):.2f}dB"/>')
     if abs(base - 1) < 1e-6 and not keys and not fi and not fo:
         return ""
     inner = ""
     if fi:
-        inner += f'<fadeIn type="easeIn" duration="{T(fi)}"/>'
+        inner += f'<fadeIn type="easeIn" duration="{out(fi)}"/>'
     if fo:
-        inner += f'<fadeOut type="easeOut" duration="{T(fo)}"/>'
+        inner += f'<fadeOut type="easeOut" duration="{out(fo)}"/>'
     if keys:
         inner += "<keyframeAnimation>" + "".join(keys) + "</keyframeAnimation>"
     param = f'<param name="amount">{inner}</param>' if inner else ""
     return f'<adjust-volume amount="{db(base):.2f}dB">{param}</adjust-volume>'
 
 
-def opacity_xml(fi, fo, length, T, at=0.0):
-    """Video fade in/out as opacity keyframes on adjust-blend; `at` is the clip's local start time."""
+def fades(fi, fo, length):
+    """Fade lengths as Fractions, shortened together when they do not fit in the clip."""
+    fi, fo = Fraction(float(fi or 0)), Fraction(float(fo or 0))
+    k = min(Fraction(1), Fraction(length) / (fi + fo)) if fi + fo else 1
+    return tick(fi * k), tick(fo * k)
+
+
+def opacity_xml(fi, fo, length, at=Fraction(0), retimed=False):
+    """Video fade in/out on adjust-blend; `at` is the clip's own start time."""
+    fi, fo = fades(fi, fo, length)
     if not fi and not fo:
         return ""
+    if retimed:      # fade handles: no keyframe times that a speed change could move
+        k = (f'<fadeIn type="linear" duration="{out(fi)}"/>' if fi else "") + (
+            f'<fadeOut type="linear" duration="{out(fo)}"/>' if fo else "")
+        return f'<adjust-blend amount="1"><param name="amount">{k}</param></adjust-blend>'
     k = []
     if fi:
-        k += [f'<keyframe time="{T(at)}" value="0"/>', f'<keyframe time="{T(at + fi)}" value="1"/>']
+        k += [(at, 0), (at + fi, 1)]
     if fo:
-        k += [f'<keyframe time="{T(at + length - fo)}" value="1"/>', f'<keyframe time="{T(at + length)}" value="0"/>']
-    return f'<adjust-blend amount="1"><param name="amount"><keyframeAnimation>{"".join(k)}</keyframeAnimation></param></adjust-blend>'
+        k += [(at + length - fo, 1), (at + length, 0)]
+    if fi and fo and k[1][0] == k[2][0]:
+        k.pop(2)
+    k = "".join(f'<keyframe time="{out(tick(t))}" value="{v}"/>' for t, v in k)
+    return f'<adjust-blend amount="1"><param name="amount"><keyframeAnimation>{k}</keyframeAnimation></param></adjust-blend>'
 
 
-def clip_xml(tl, e, ln, track, env, asset, T, W, H):
-    kind = e["type"]
-    label = e.get("label") or e.get("text") or ""
-    off, dur = T(e["start"]), T(e["length"])
+def conform_xml(src, seq):
+    """Different frame rates: keep the clip at real speed instead of letting Final Cut stretch it to fit."""
+    names = {"23.98": Fraction(24000, 1001), "24": 24, "25": 25, "29.97": Fraction(30000, 1001), "30": 30,
+             "50": 50, "59.94": Fraction(60000, 1001), "60": 60, "48": 48, "47.95": Fraction(48000, 1001)}
+    for n, r in names.items():
+        if src != seq and abs(src - r) < Fraction(1, 200):
+            return f'<conform-rate scaleEnabled="0" srcFrameRate="{n}"/>'
+    return ""
+
+
+def clip_xml(tl, e, ln, ctx):
+    kind, rate, W, H = e["type"], ctx["rate"], ctx["W"], ctx["H"]
+    label = attr((e.get("label") or e.get("text") or os.path.splitext(os.path.basename(e.get("file", "")))[0])[:60])
+    # Start and END are put on whole frames and the length is their difference, so neighbours always touch.
+    start = snap(e["start"], rate)
+    length = max(snap(e["start"] + e["length"], rate) - start, 1 / rate)
+    place = f'lane="{ln}" offset="{out(start)}" duration="{out(length)}"'
     if kind == "text":
         st = resolve_style(tl, e)
         size = text_height(st, H) * 1080                                                    # Basic Title sizes are 1080p-based
         dx = (float(st["x"]) - 0.5) * 1080 * W / H
         dy = (float(st["y"]) - 0.5) * 1080
-        attrs = [f'font={quoteattr(st["font"])}', f'fontSize="{size:.1f}"',
-                 f'fontFace="{"Bold" if st.get("bold") else "Regular"}"', f'fontColor="{rgba(st["color"])}"',
+        face = st.get("font_face") or ("Bold" if st.get("bold") else "Regular")
+        attrs = [f'font={attr(st["font"])}', f'fontSize="{size:.1f}"',
+                 f'fontFace={attr(face)}', f'fontColor="{rgba(st["color"])}"',
                  f'alignment="{st.get("align", "center")}"']
         if st.get("bold"):
             attrs.append('bold="1"')
         if float(st.get("outline", 0) or 0) > 0:
+            # Negative = fill AND outline. A positive width draws a hollow outline in Final Cut.
             attrs += [f'strokeColor="{rgba(st.get("outline_color", [0, 0, 0, 1]))}"',
-                      f'strokeWidth="{float(st["outline"]) * 0.3 * 1080 / 720:.1f}"']
+                      f'strokeWidth="-{float(st["outline"]) * 0.3 * 1080 / 720:.1f}"']
         if st.get("shadow"):
             attrs += ['shadowColor="0 0 0 0.75"', 'shadowOffset="5 315"']
         if st.get("line_spacing") not in (None, 1):
             attrs.append(f'lineSpacing="{(float(st["line_spacing"]) - 1) * size:.1f}"')
-        text = escape(e["text"].replace("|", "\n"))
+        text = escape(clean(e["text"]).replace("|", "\n"))
         _ts[0] += 1
         tsid = f"ts{_ts[0]}"
-        blend = opacity_xml(float(e.get("fade_in", st.get("fade_in", 0)) or 0),
-                            float(e.get("fade_out", st.get("fade_out", 0)) or 0), e["length"], T)
+        blend = opacity_xml(e.get("fade_in", st.get("fade_in", 0)), e.get("fade_out", st.get("fade_out", 0)), length)
         if st.get("background"):
             warnings.append(f"text {e['text'][:20]!r}: background box not exported (add a shape or Custom title in the editor)")
-        return (f'<title ref="title" lane="{ln}" offset="{off}" duration="{dur}" start="0s" name={quoteattr(label[:60])}>'
+        return (f'<title ref="title" {place} start="0s" name={label}>'
                 f'<param name="Position" key="{POSITION_KEY}" value="{dx:.1f} {dy:.1f}"/>'
                 f'<text><text-style ref="{tsid}">{text}</text-style></text>'
                 f'<text-style-def id="{tsid}"><text-style {" ".join(attrs)}/></text-style-def>{blend}</title>')
@@ -302,58 +404,83 @@ def clip_xml(tl, e, ln, track, env, asset, T, W, H):
     if "file" not in e:
         warnings.append(f"{kind} event at {e['start']}s has no file; skipped")
         return "<!-- skipped event without file -->"
-    d = asset(e["file"], kind)
-    speed = float(e.get("speed", 1) or 1)
-    src_T = (lambda s: rt(s, d["rate"])) if d["video"] else (lambda s: rt(s, Fraction(48000)))
-    src_start = d["start"] + float(e.get("in", 0) or 0)
-    timemap = ""
-    if abs(speed - 1) > 1e-6:
-        timemap = (f'<timeMap><timept time="0s" value="{src_T(src_start)}" interp="linear"/>'
-                   f'<timept time="{T(e["length"])}" value="{src_T(src_start + e["length"] * speed)}" interp="linear"/></timeMap>')
-        warnings.append(f"speed {speed} at {e['start']}s: check it in the editor (retiming import differs between apps)")
-    role = ""
+    d = ctx["asset"](e["file"], kind)
     if kind == "image" or d["image"]:
-        blend = opacity_xml(float(e.get("fade_in", 0) or 0), float(e.get("fade_out", 0) or 0), e["length"], T)
-        return (f'<video ref="{d["id"]}" lane="{ln}" offset="{off}" duration="{dur}" start="0s" '
-                f'name={quoteattr(label[:60])}>{blend}</video>')
-    if kind == "video":
-        role = ' srcEnable="video"' if d["audio"] else ""
-        blend = opacity_xml(float(e.get("fade_in", 0) or 0), float(e.get("fade_out", 0) or 0), e["length"], src_T, src_start)
-        inner = timemap + blend
-    else:
-        sfx = track.get("role") == "sfx" or any(k in e["track"].lower() for k in ("sfx", "effect", "音效"))
-        r = "music" if kind == "music" else ("effects" if sfx else "dialogue")
-        role = (' srcEnable="audio"' if d["video"] else "") + f' audioRole="{r}"'
-        inner = timemap + volume_xml(tl, e, track, env, src_start, speed, T, src_T)
-    return (f'<asset-clip ref="{d["id"]}" lane="{ln}" offset="{off}" duration="{dur}" start="{src_T(src_start)}"'
-            f'{role} name={quoteattr(label[:60])}>{inner}</asset-clip>')
+        blend = opacity_xml(e.get("fade_in"), e.get("fade_out"), length)
+        return f'<video ref="{d["id"]}" {place} start="0s" name={label}>{blend}</video>'
+
+    speed = Fraction(float(e.get("speed", 1) or 1)).limit_denominator(10000)
+    src_in = float(e.get("in", 0) or 0)
+    src_end = src_in + float(length * speed)
+    if not d["known"]:
+        d["duration"] = max(d["duration"], src_end)          # nothing to measure: at least cover what is used
+    elif src_end > d["duration"] + 1.5 / float(d["rate"]):
+        warnings.append(f"{os.path.basename(e['file'])} at {e['start']}s is used up to {src_end:.2f}s "
+                        f"but is only {d['duration']:.2f}s long")
+    grid = d["rate"] if d["video"] else Fraction(48000)
+    at = d["start"] + snap(src_in, grid)
+    timing = conform_xml(d["rate"], rate) if d["video"] else ""
+    retimed = speed != 1
+    if retimed:
+        # As Final Cut writes it: the map covers the whole file, both columns starting at the file's own start time
+        # (left = retimed clock, right = original clock), and the clip starts on the retimed clock.
+        end = d["start"] + snap(max(d["duration"], src_end), grid)
+        timing = "<timeMap>" + "".join(f'<timept time="{out(tick(v / speed))}" value="{out(tick(v))}" interp="linear"/>'
+                                       for v in (d["start"], end)) + "</timeMap>"
+        at = tick(at / speed)
+        warnings.append(f"speed {float(speed):g} at {e['start']}s: check it in the editor (retiming import differs between apps)")
+
+    pic = kind == "video"
+    snd = ctx["pairs"].get(id(e)) if pic else e
+    if not d["video"]:
+        pic = False
+    if pic and not d["audio"]:
+        snd = None
+    if not pic and not d["audio"]:
+        warnings.append(f"{os.path.basename(e['file'])} at {e['start']}s has no sound; skipped")
+        return "<!-- skipped: no sound in file -->"
+    role = blend = volume = ""
+    if pic:
+        blend = opacity_xml(e.get("fade_in"), e.get("fade_out"), length, at, retimed)
+    if snd:
+        track = ctx["tracks"][snd["track"]]
+        sfx = track.get("role") == "sfx" or any(k in snd["track"].lower() for k in ("sfx", "effect", "音效"))
+        role = f' audioRole="{"music" if snd["type"] == "music" else "effects" if sfx else "dialogue"}"'
+        volume = volume_xml(snd, track, ctx["envs"].get(snd["track"]), at, length)
+    if pic and d["audio"] and not snd:                       # picture only
+        role, volume = ' srcEnable="video"', '<adjust-volume amount="-96dB"/>'
+    elif not pic and d["video"]:                             # sound only, from a video file
+        role, blend = ' srcEnable="audio"' + role, '<adjust-blend amount="0"/>'
+    return f'<asset-clip ref="{d["id"]}" {place} start="{out(at)}"{role} name={label}>{timing}{blend}{volume}</asset-clip>'
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("timeline")
     ap.add_argument("--out", help="output .fcpxml (default: <episode>/03_scripts/<save_as or name>.fcpxml)")
+    ap.add_argument("--relative", action="store_true",
+                    help="write media paths relative to the .fcpxml, so the folder can move to another computer")
     a = ap.parse_args()
     tl = json.load(open(a.timeline, encoding="utf-8"))
     if tl.get("schema") != "phantom-cut/timeline@1":
         sys.exit("not a phantom-cut/timeline@1 file")
-    out = a.out
-    if not out:
+    out_path = a.out
+    if not out_path:
         o = tl.get("output", {})
         folder = os.path.join(o["folder"], "03_scripts") if o.get("folder") else os.path.dirname(os.path.abspath(a.timeline))
-        out = os.path.join(folder, (o.get("save_as") or tl["name"]) + ".fcpxml")
-    base, ext = os.path.splitext(out)
+        out_path = os.path.join(folder, (o.get("save_as") or tl["name"]) + ".fcpxml")
+    base, ext = os.path.splitext(out_path)
     n = 2
-    while os.path.exists(out):
-        out = f"{base}_{n}{ext}"; n += 1
-    xml = build(tl)
+    while os.path.exists(out_path):
+        out_path = f"{base}_{n}{ext}"; n += 1
+    xml = build(tl, os.path.dirname(os.path.abspath(out_path)) if a.relative else None)
     import xml.dom.minidom as md
     md.parseString(xml.encode("utf-8"))           # must at least be well-formed
-    os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
-    open(out, "w", encoding="utf-8", newline="\n").write(xml)
+    os.makedirs(os.path.dirname(os.path.abspath(out_path)), exist_ok=True)
+    open(out_path, "w", encoding="utf-8", newline="\n").write(xml)
     for w in warnings:
         print("warning:", w)
-    print(f"wrote {out}")
+    print(f"wrote {out_path}")
     print("Final Cut Pro: File > Import > XML.  DaVinci Resolve: File > Import > Timeline.")
 
 

@@ -162,7 +162,7 @@ Everything goes through a neutral timeline JSON; only the last step is specific 
 | Editing software | Status |
 |---|---|
 | VEGAS Pro 21 | ✅ tested (C# script run with one command; use an Intel QSV render template on recent NVIDIA drivers) |
-| Final Cut Pro, DaVinci Resolve (macOS, Windows) | 🧪 adapter included, importing and exporting FCPXML. Checked against Apple's FCPXML 1.10 DTD, not yet imported in either app; see [notes](skills/phantom-cut-edit/adapters/fcpxml/NOTES.md) |
+| Final Cut Pro, DaVinci Resolve (macOS, Windows) | 🧪 adapter included, importing and exporting FCPXML. **Not yet imported in either app**: only checked against Apple's DTD and against published Final Cut exports. A valid file can still import wrongly, so try one short section first; see [notes](skills/phantom-cut-edit/adapters/fcpxml/NOTES.md) |
 | Premiere Pro | 🧪 learning your style: reads its XML export (File > Export > Final Cut Pro XML), tested on sample files only, not on a real project. Building the timeline: no adapter yet; export a shot list (CSV) and place clips by hand |
 | CapCut | ✋ no public scripting API; export a shot list (CSV) and place clips by hand |
 

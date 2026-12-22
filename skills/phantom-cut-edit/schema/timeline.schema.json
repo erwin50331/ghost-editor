@@ -67,7 +67,7 @@
           "gain": {"type": "number", "description": "Event volume multiplier (audio, music)."},
           "fade_in": {"type": "number"},
           "fade_out": {"type": "number"},
-          "speed": {"type": "number", "description": "Playback rate, 1 = normal. Avoid on people."},
+          "speed": {"type": "number", "description": "Playback rate, 1 = normal. Avoid on people. Give a shot and its own sound the same speed. The VEGAS adapter does not apply it to sound (it warns)."},
           "group_with_previous": {"type": "boolean", "description": "Group this audio event with the video event placed just before it (same clip, same in point)."},
           "text": {"type": "string", "description": "For type text. '|' is a line break. To show a bar on screen use the full-width one: \uff5c."},
           "style": {"type": "string", "description": "For type text: a key of text_styles."},
@@ -102,6 +102,7 @@
       "type": "object",
       "properties": {
         "font": {"type": "string"},
+        "font_face": {"type": "string", "description": "Optional weight name for Final Cut, for example Semibold. Default: Bold or Regular."},
         "fallback_font": {"type": "string", "description": "Used for characters the main font lacks."},
         "bold": {"type": "boolean"},
         "size": {"type": "number", "description": "Point size as VEGAS Titles & Text shows it. For any other editor use size_pct."},

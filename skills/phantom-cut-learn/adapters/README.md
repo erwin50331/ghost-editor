@@ -51,9 +51,9 @@ Songs whose files are gone are still listed (name, position, fades) when their t
 | Editor | How to export | Status |
 |---|---|---|
 | VEGAS Pro 21 | `vegas/ExportTimeline.cs` (Tools > Scripting > Run Script) | **tested** |
-| DaVinci Resolve | File > Export > Timeline > FCPXML, then `fcpxml/fcpxml_to_csv.py` | written; tested on sample files only |
-| Premiere Pro | open the `.prproj`, select the sequence, File > Export > Final Cut Pro XML, then `premiere/premiere_xml_to_csv.py` | written; tested on sample files only |
-| Final Cut Pro | File > Export XML, then `fcpxml/fcpxml_to_csv.py` | written; tested on sample files only |
+| DaVinci Resolve | File > Export > Timeline > FCPXML, then `fcpxml/fcpxml_to_csv.py` | written; tested on a published Resolve export, not on a whole project |
+| Premiere Pro | open the `.prproj`, select the sequence, File > Export > Final Cut Pro XML, then `premiere/premiere_xml_to_csv.py` | written; cut positions checked on a published Premiere export, clip volume not verified |
+| Final Cut Pro | File > Export XML, then `fcpxml/fcpxml_to_csv.py` | written; tested on published Final Cut exports, not on a whole project |
 | CapCut / 剪映 | no public scripting API; the draft JSON file in the project folder holds the same data, but its format changes between versions | not tested |
 
 If you write an adapter for another editor, please send a pull request.

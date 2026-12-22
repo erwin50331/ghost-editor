@@ -118,9 +118,15 @@ def main():
     mix = []
     for i, e in enumerate(aud):
         cut = max(0, t0 - e["start"]); st = max(0, e["start"] - t0); ln = e["length"] - cut
-        args += ["-ss", f"{e.get('in', 0) + cut:.3f}", "-t", f"{ln:.3f}", "-i", os.path.abspath(e["file"])]
+        spd = e.get("speed", 1)
+        args += ["-ss", f"{e.get('in', 0) + cut * spd:.3f}", "-t", f"{ln * spd:.3f}", "-i", os.path.abspath(e["file"])]
         g = e.get("gain", 1) * gains.get(e["track"], 1)
-        f = f"[{n}:a]aresample=48000,aformat=channel_layouts=stereo,volume={g:.4f}"
+        tempo = ""
+        while spd < 0.5:                          # atempo goes down to 0.5 at a time
+            tempo += "atempo=0.5,"; spd /= 0.5
+        if spd != 1:
+            tempo += f"atempo={spd:.5f},"
+        f = f"[{n}:a]{tempo}aresample=48000,aformat=channel_layouts=stereo,volume={g:.4f}"
         if e.get("fade_in") and cut == 0:
             f += f",afade=in:st=0:d={e['fade_in']}"
         if e.get("fade_out"):

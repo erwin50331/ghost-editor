@@ -9,13 +9,15 @@ Export first:
     -> style/timelines/MyTrip2024_events.csv, MyTrip2024_envelopes.csv
 
 What it understands: the primary storyline, connected clips (lanes), secondary storylines, compound clips
-(ref-clip into a media resource), sync clips and Resolve-style clip/video/audio wrappers; clip volume
-(adjust-volume, its keyframes and fades), disabled clips, speed changes (timeMap, read as an average rate).
+(ref-clip into a media resource), multicam clips (the angles in use), auditions (the pick only), sync clips and Resolve-style clip/video/audio wrappers; clip volume
+(adjust-volume, its keyframes and fades), disabled clips, speed changes (timeMap; speed ramps are read as their
+average rate).
 Each lane becomes a track: video lanes first (highest on top), then lane 0 audio, then audio lanes.
-Only VEGAS has been tested with real projects; this reader has been tested on files written by
-timeline_to_fcpxml.py and on hand-written samples. Please report files it reads wrongly.
+Only VEGAS has been tested with real projects of the author. This reader has been run on published FCPXML files that
+Final Cut Pro and DaVinci Resolve exported, on files written by timeline_to_fcpxml.py and on hand-written samples.
+Please report files it reads wrongly.
 """
-import os, sys, csv, math, argparse
+import os, re, sys, csv, argparse
 from fractions import Fraction
 from urllib.parse import unquote, urlparse
 import xml.etree.ElementTree as ET
@@ -52,6 +54,33 @@ def db_to_lin(s):
     return 10 ** (v / 20)
 
 
+class TimeMap:
+    """Retiming of a clip: retimed clock (time) <-> original clock (value). No map = both are the same."""
+    def __init__(self, el):
+        pts = [(t(p.get("time")), t(p.get("value"))) for p in (el.findall("timept") if el is not None else [])]
+        self.pts = pts if len(pts) >= 2 and pts[0][0] != pts[-1][0] else None
+
+    @staticmethod
+    def _interp(pts, x):
+        a, b = pts[0], pts[1]
+        for a, b in zip(pts, pts[1:]):
+            if x <= b[0]:
+                break
+        return a[1] if a[0] == b[0] else a[1] + (x - a[0]) * (b[1] - a[1]) / (b[0] - a[0])
+
+    def original(self, x):
+        return self._interp(self.pts, x) if self.pts else x
+
+    def retimed(self, v):
+        if not self.pts:
+            return v
+        return self._interp(sorted((b, a) for a, b in self.pts), v)
+
+    def speed(self, a, b):
+        """Average speed over the part of the clip that is used."""
+        return (self.original(b) - self.original(a)) / (b - a) if self.pts and b != a else Fraction(1)
+
+
 class Reader:
     def __init__(self, root):
         self.assets, self.media = {}, {}
@@ -67,57 +96,73 @@ class Reader:
         self.events, self.envelopes = [], []
 
     # Timing rule: a child's offset is in its parent's local time; local time T of an item sits on the
-    # timeline at  at + (T - start). A storyline (spine) places its children one after another, in the spine's
-    # own time that begins at its first child's offset.
-    def walk(self, spine, spine_at, window, lane, enabled, rate, role):
+    # timeline at  at + (T - start) / rate, where rate is the speed of whatever it is nested in. A storyline
+    # (spine) places its children one after another, in the spine's own time that begins at its first child's offset.
+    # `only` is "video" or "audio" inside a clip of which just the picture or just the sound is used.
+    def walk(self, spine, spine_at, window, lane, enabled, rate, role, only=None):
         kids = [k for k in spine if k.tag in MEDIA or k.tag in CONTAINERS]
         first = min((t(k.get("offset")) for k in kids if k.get("offset") is not None), default=Fraction(0))
         for k in kids:
-            self.item(k, lambda T, f=first: spine_at + (T - f), window, lane, enabled, rate, role, in_spine=True)
+            self.item(k, lambda T, f=first: spine_at + (T - f) / rate, window, lane, enabled, rate, role, True, only)
 
-    def item(self, el, parent_map, window, lane_base, enabled, rate, role, in_spine):
+    def item(self, el, parent_map, window, lane_base, enabled, rate, role, in_spine, only=None):
         tag = el.tag
+        if tag == "audition":                       # the first clip is the pick, the others are not in the edit
+            pick = next((k for k in el if k.tag in MEDIA or k.tag in CONTAINERS), None)
+            if pick is not None:
+                pick.set("offset", el.get("offset") or pick.get("offset") or "0s")
+                if el.get("lane"):
+                    pick.set("lane", el.get("lane"))
+                self.item(pick, parent_map, window, lane_base, enabled, rate, role, in_spine, only)
+            return
         lane = lane_base if in_spine else lane_base + int(el.get("lane", 0))
         at = parent_map(t(el.get("offset")))
         start = t(el.get("start"))
         dur = t(el.get("duration"), None)
         en = enabled and el.get("enabled", "1") != "0"
         r = role or el.get("audioRole") or el.get("role")
-        speed = rate
-        tm = el.find("timeMap")
-        if tm is not None:
-            pts = tm.findall("timept")
-            if len(pts) >= 2:
-                dt = t(pts[-1].get("time")) - t(pts[0].get("time"))
-                dv = t(pts[-1].get("value")) - t(pts[0].get("value"))
-                if dt:
-                    speed = rate * dv / dt
         lo, hi = window
         if dur is not None:
-            lo, hi = max(lo, at), min(hi, at + dur)
+            lo, hi = max(lo, at), min(hi, at + dur / rate)
             if hi <= lo:
                 return
         if tag == "spine":
-            self.walk(el, at, window, lane, en, speed, r)
+            self.walk(el, at, window, lane, en, rate, r, only)
             return
-        local = lambda T, at=at, start=start: at + (T - start)
+        tm = TimeMap(el.find("timeMap"))
+        speed = rate * tm.speed(start, start + (dur or 1))
+        outside = lambda T: at + (T - start) / rate                    # connected clips: the clip's own (retimed) clock
+        inside = lambda T: at + (tm.retimed(T) - start) / rate         # contents: the original clock
+        if tag in ("ref-clip", "mc-clip") and el.get("srcEnable", "all") != "all":
+            only = only or el.get("srcEnable")
         if tag in MEDIA and el.get("ref") in self.assets:
-            self.add_media(el, at, lo, hi, start, lane, en, speed, r)
-        if tag == "ref-clip" and el.get("ref") in self.media:
-            seq = self.media[el.get("ref")].find("sequence")
-            if seq is not None and seq.find("spine") is not None:
-                self.walk(seq.find("spine"), local(t(seq.get("tcStart"))), (lo, hi), lane, en, speed, r)
+            self.add_media(el, at, lo, hi, start, lane, en, rate, tm, speed, r, only)
+        media = self.media.get(el.get("ref"))
+        if tag == "ref-clip" and media is not None:
+            seq = media.find("sequence")
+            if seq is not None and seq.find("spine") is not None and speed:
+                self.walk(seq.find("spine"), inside(t(seq.get("tcStart"))), (lo, hi), lane, en, speed, r, only)
+        if tag == "mc-clip" and media is not None and media.find("multicam") is not None and speed:
+            cam = media.find("multicam")
+            angles = {g.get("angleID"): g for g in cam.findall("mc-angle")}
+            for src in el.findall("mc-source"):
+                use, g = src.get("srcEnable", "all"), angles.get(src.get("angleID"))
+                if g is None or use == "none" or (only and use not in ("all", only)):
+                    continue
+                self.walk(g, inside(t(cam.get("tcStart"))), (lo, hi), lane, en, speed, r,
+                          only or (None if use == "all" else use))
         for k in el:
             if k.tag in MEDIA or k.tag in CONTAINERS:
                 # Inside a clip/sync-clip everything is the clip's own content (Resolve puts the clip's audio on
                 # lane -1 there), so it is only heard/seen while the clip plays. On other items a child with a
-                # lane is a connected clip and is not cut by its parent's length.
-                wrapper = tag in ("clip", "sync-clip", "mc-clip", "audition")
-                connected = k.get("lane") is not None and not wrapper
-                self.item(k, local, window if connected or tag == "gap" else (lo, hi), lane, en,
-                          speed, r if not connected else None, in_spine=False)
+                # lane is a connected clip: it is not cut by its parent's length nor retimed with it.
+                wrapper = tag in ("clip", "sync-clip")
+                if k.get("lane") is not None and not wrapper:
+                    self.item(k, outside, window, lane, en, rate, None, False)
+                elif speed:
+                    self.item(k, inside, window if tag == "gap" else (lo, hi), lane, en, speed, r, False, only)
 
-    def add_media(self, el, at, lo, hi, start, lane, enabled, speed, role):
+    def add_media(self, el, at, lo, hi, start, lane, enabled, rate, tm, speed, role, only=None):
         a = self.assets[el.get("ref")]
         src_en = el.get("srcEnable", "all")
         kinds = []
@@ -125,6 +170,8 @@ class Reader:
             kinds.append("video")
         if el.tag == "audio" or (el.tag == "asset-clip" and a["audio"] and src_en in ("all", "audio")):
             kinds.append("audio")
+        if only:
+            kinds = [k for k in kinds if k == only]
         gain, fi, fo, keys = 1.0, 0.0, 0.0, []
         vol = el.find("adjust-volume")
         if vol is not None:
@@ -137,9 +184,14 @@ class Reader:
                     fo = float(t(p.find("fadeOut").get("duration")))
                 ka = p.find("keyframeAnimation")
                 for k in (ka if ka is not None else []):
-                    tl_t = at + (t(k.get("time")) - start) / speed
+                    tl_t = at + (t(k.get("time")) - start) / rate
                     keys.append((float(tl_t), db_to_lin(k.get("value")) / (gain or 1)))
-        in_point = (start - a["start"]) + (lo - at) * speed
+        # volume set on the clip's audio channels instead of on the clip: read it when they all agree
+        ch = [c for c in el.findall("audio-channel-source") if c.get("enabled", "1") != "0" and c.get("active", "1") != "0"]
+        amounts = {c.find("adjust-volume").get("amount") if c.find("adjust-volume") is not None else None for c in ch}
+        if len(amounts) == 1 and None not in amounts:
+            gain *= db_to_lin(amounts.pop())
+        in_point = tm.original(start + (lo - at) * rate) - a["start"]
         for kind in kinds:
             self.events.append({"lane": lane, "kind": kind, "role": role or "", "start": float(lo), "end": float(hi),
                                 "media": a["path"], "in": float(in_point), "fi": fi, "fo": fo, "gain": gain,
@@ -185,6 +237,7 @@ def main():
 
 def write(rd, name, out):
     os.makedirs(out, exist_ok=True)
+    name = re.sub(r'[<>:"/\\|?*\x00-\x1f]', "_", name).strip(" .") or "timeline"      # "Trip 1/2" is a fine project name
     vl = sorted({e["lane"] for e in rd.events if e["kind"] == "video"}, reverse=True)
     al = sorted({e["lane"] for e in rd.events if e["kind"] == "audio"}, key=lambda l: (l != 0, -l if l > 0 else abs(l)))
     tracks = [("video", l) for l in vl] + [("audio", l) for l in al]

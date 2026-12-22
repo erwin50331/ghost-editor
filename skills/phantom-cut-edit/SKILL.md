@@ -153,7 +153,8 @@ Steps 1 and 2 swap places or change with the creator's working order (see "Befor
    ```
    It writes a new `.fcpxml` in `03_scripts/`. The creator imports it (Final Cut: File > Import > XML; Resolve:
    File > Import > Timeline) and exports a short low-quality check render into `06_check/` with the section's name.
-   Read `adapters/fcpxml/NOTES.md` for what is approximate (title size and position, text background boxes).
+   This import has not been tried in the real apps yet: say so, start with one short section, and read `adapters/fcpxml/NOTES.md`
+   for what is approximate (title size and position, text background boxes) and what to do when clips are offline.
    Premiere Pro, CapCut and other editors have no adapter yet. Say so at the start, and give the creator a shot list plus the
    preview to place clips by hand: `python scripts/shot_list.py <section json>`. See `adapters/README.md`.
 7. **Check the result yourself.** Read the log in `03_scripts/`, extract frames from the check render in `06_check/`
