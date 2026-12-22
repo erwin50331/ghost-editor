@@ -88,7 +88,8 @@ python scripts/inventory.py <episode> <footage folders...> --thumbs [--transcrib
 ```
 `--transcribe` needs `faster-whisper` (`pip install faster-whisper`; the model is about 3 GB). For a large folder make thumbnails and
 transcripts only for the clips you need: `--only C0001,C0007`.
-Then look at the contact sheets (and, if the user agrees to the cost, send frames to a vision model in batch) to
+Then look at the contact sheets (and, if the user has an API and agrees to the cost, send frames to a vision model in batch; if they do not know
+what an API is or whether their plan includes credit, see `../phantom-cut-learn/API_CHOICE.md`) to
 describe each clip, score shots 1-5, and flag faces of bystanders and children, documents and screens.
 Write anything that must not be used into `01_inventory/exclude.json` (`clip` = the clip id in inventory.csv, `in`, `out`, `why`,
 and `"only": "picture"` if the sound may still be used); the checker blocks it. Mark descriptions from pictures as inferred.

@@ -61,7 +61,7 @@
   - 這一集的對話、記憶和檔案都在同一個地方，換新對話好接手，剪完也算得出這一集用了多少 token。
   - 學風格也另外開一個專案和資料夾。開工時 AI 會先確認這兩件事。
 - **Python 3.10 以上、ffmpeg**（新舊版都可以，已用 6.1 和 9.0 測過），以及 `requirements.txt` 裡的套件。其中 `faster-whisper` 是聽寫用的，不需要聽寫可以不裝。
-- **學風格時 AI 要看大量畫面，不限 AI 廠商。** 可以用 Anthropic、OpenAI、Google Gemini 或任何 OpenAI 相容服務的 API key，也可以不用 API，直接讓你正在用的 AI 助理自己看（用它的月費額度）。這次用 Claude 看 6 支舊片，API 費用約 US$21。該選哪一級方案、看幾支舊片，見 [docs/cost.md](docs/cost.md#該用哪個方案看幾支舊片)。
+- **學風格時 AI 要看大量畫面，不限 AI 廠商。** 可以用 Anthropic、OpenAI、Google Gemini 或任何 OpenAI 相容服務的 API key，也可以不用 API，直接讓你正在用的 AI 助理自己看（用它的月費額度）。不知道 API 是什麼也沒關係，AI 會先解釋、比較優缺點，再讓你選。有些月費方案每個月附 API 額度，它也會提醒你查。這次用 Claude 看 6 支舊片，API 費用約 US$21。該選哪一級方案、看幾支舊片，見 [docs/cost.md](docs/cost.md#該用哪個方案看幾支舊片)。
 
 ## 🎵 開工只問 3 題
 

@@ -46,7 +46,9 @@ timeline, carry on and mark the music chapter [inferred].
 
 - Python 3.10+ with `numpy librosa matplotlib pillow`, and `ffmpeg`/`ffprobe` on PATH. Run `python scripts/check_setup.py` first:
   it lists what is missing and how to install it. Offer to install it for the user.
-- An AI that can read images for steps 3, 5 and 6. Ask the user which one they want; do not assume a company.
+- An AI that can read images for steps 3, 5 and 6. **Read `API_CHOICE.md` and ask the user** whether to use an API
+  or let you look at the frames yourself: explain what an API is if they do not know, the pros and cons, and whether their
+  plan includes API credit. Do not choose for them, and do not assume a company.
   Set `provider` and `model` in `phantom.json` (details in `scripts/providers.py`):
   - `anthropic`, `openai`, `gemini`: the user's own API key in `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` or
     `GEMINI_API_KEY`, plus that company's Python package (`anthropic`, `openai`, `google-genai`).
@@ -70,9 +72,9 @@ Scripts are in `scripts/` next to this file. Every script takes the style folder
 
 ### 1. Set up the folder
 ```
-python scripts/init_style.py <path>/style --creator "<channel name>" --genre "<in their own words; ask>" --language "<language for the guide>" --provider assistant --video "<full path of a finished video>" [--video ...]
+python scripts/init_style.py <path>/style --creator "<channel name>" --genre "<in their own words; ask>" --language "<language for the guide>" --provider <their choice> --video "<full path of a finished video>" [--video ...]
 ```
-`assistant` needs no API key; for an API use its provider name plus `--model`. `--video` only writes the path into `videos.json`:
+`--provider` is what the user chose with `API_CHOICE.md`: `assistant`, or an API provider plus `--model`. `--video` only writes the path into `videos.json`:
 the files stay where they are, so do not copy gigabytes of video. Paths may be on any drive.
 This creates:
 ```

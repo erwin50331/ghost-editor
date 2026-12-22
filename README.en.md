@@ -63,7 +63,7 @@ videos; a different genre (say, a true-crime documentary) will look very differe
   - The episode's conversations, memory and files stay in one place, a new conversation can pick up where the last one left off, and at the end you can add up how many tokens the episode used.
   - Give the style-learning work its own project and folder as well. The AI checks both before it starts.
 - **Python 3.10+ and ffmpeg** (old or new; tested with 6.1 and 9.0), plus the packages in `requirements.txt`. `faster-whisper` is only for transcripts; skip it if you do not need them.
-- **An AI that can read images, for the learning step.** Any provider works: use an API key from Anthropic, OpenAI, Google Gemini or any OpenAI-compatible service, or skip the API and let the AI assistant you already use read the frames itself on its own plan. With Claude, six videos cost about US$21 in API fees. For which tier to choose and how many old videos to use, see [docs/cost.md](docs/cost.md#english-summary).
+- **An AI that can read images, for the learning step.** Any provider works: use an API key from Anthropic, OpenAI, Google Gemini or any OpenAI-compatible service, or skip the API and let the AI assistant you already use read the frames itself on its own plan. Never heard of an API? The AI explains it, compares both ways and lets you choose. Some monthly plans include API credit, and it reminds you to check. With Claude, six videos cost about US$21 in API fees. For which tier to choose and how many old videos to use, see [docs/cost.md](docs/cost.md#english-summary).
 
 ## 🎵 Three questions before it starts
 

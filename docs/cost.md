@@ -42,6 +42,13 @@
 
 這次用 Claude Max：學風格的 API 費用從方案附的 API 額度扣，剪片對話走月費額度，沒有另外付錢。
 
+**要不要用 API？** 開始前 AI 會先問你，也會解釋 API 是什麼。
+
+- 月費方案是給你聊天用的；API 是給程式用的，用多少算多少，帳單跟月費分開。
+- 用 API：每一格畫面都看原尺寸，字卡和調色的細節最完整。要另外付費，也要自己申請一組金鑰。
+- 讓 AI 助理自己看：不用另外付費，但會用掉方案的額度，大部分畫面看的是縮小的拼圖，只有字卡和調色另外開大圖。
+- 有些方案每個月附 API 額度，要自己去領（2026 年 12 月查的官方說明）：Claude Max US$100、Ultra US$200；ChatGPT Pro 依級別 US$100–500；Google AI Pro／Ultra 附 Google Cloud 額度。Claude Pro 和 ChatGPT Plus 沒有。
+
 **還想再省**
 - 在 `phantom.json` 把 `frame_every_s` 從 2 改成 4，看畫面的用量大約減半，細節會少一點。
 - Google 的 Gemini API 有免費額度（每天的請求數有限），可以拿來試看一兩支。但免費版的資料可能被拿去改進 Google 的產品，介意的話用付費版。
@@ -55,6 +62,11 @@
 - 舊片 3–8 支就夠，再多花得多、學到的少。
 
 ## English summary
+
+**API or not?** The AI asks before it starts and explains what an API is. An API looks at every frame at full size, best for titles and
+color, and is billed separately from your plan. Letting the assistant look costs nothing extra but uses your plan's limit and mostly
+contact sheets. Some plans include monthly API credit that you have to claim (official pages, December 2026): Claude Max US$100, Ultra
+US$200; ChatGPT Pro US$100-500 by tier; Google AI Pro/Ultra Google Cloud credit. Claude Pro and ChatGPT Plus have none.
 
 **Which plan?** Learning reads about 50–60k tokens per minute of finished video (six videos, about 150 minutes: roughly 8M).
 Editing a 30-minute episode is mostly conversation (about 880M tokens, 97% cheap cached re-reads). Rough guidance, since
