@@ -123,8 +123,8 @@ Steps 1 and 2 swap places or change with the creator's working order (see "Befor
    spoken (a translation, a shortened or corrected line), add `source.spoken` with the words as they are in the transcript;
    otherwise the timing check cannot find them. In `text`, `|` is a line break; to show a bar on screen use `｜`.
 
-   **Text styles, the first time.** Exported timelines do not contain fonts, sizes or colours. Get them in this order:
-   ask the creator to read them from the old project; or measure a frame of the finished video: `size_pct` = height of a full
+   **Text styles, the first time.** Get them in this order: `style/timelines/<project>_text.csv` if it is there (VEGAS exports
+   write the exact font, size, colour and position); ask the creator to read them from the old project; or measure a frame of the finished video: `size_pct` = height of a full
    CJK character (for Latin text: a capital letter divided by 0.7) / picture height x 100, `x` and `y` from the centre of the text
    (`y` counts from the bottom), colour from the middle of a stroke. Then put the preview next to the old frame, adjust until
    they match, and get the creator's yes. Mark measured values "measured", and keep them for the next section.

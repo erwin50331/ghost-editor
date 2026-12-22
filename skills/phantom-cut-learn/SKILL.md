@@ -132,6 +132,8 @@ python scripts/synthesize.py <style> music
 ```
 python scripts/synthesize.py <style> guide
 ```
+If `timelines/<project>_text.csv` exists (VEGAS), group its rows by font, size, colour and position, and correct the text chapter with
+those exact values and how often each style is used.
 Then read `style/style_guide.md` with the user. Ask what feels wrong, and which habits they want to keep, drop or
 change from now on; they know their own work better than any analysis.
 Edit the guide by hand together until they agree. Facts they correct override the analysis.

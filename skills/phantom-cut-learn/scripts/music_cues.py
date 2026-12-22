@@ -126,7 +126,7 @@ def main():
                 "song_section_in": section_at(info, s_in) if info else None,
                 "song_section_out": section_at(info, min(s_out, info["duration_s"] - .1)) if info else None,
                 "fade_in": float(r["fade_in_s"]), "fade_out": float(r["fade_out_s"]),
-                "gain": float(r.get("event_gain") or 1), "volume_envelope_points": vols[:40],
+                "gain": float(r.get("event_gain") or 1), "volume_envelope_points": vols[:200],
             })
         cues.sort(key=lambda c: c["video_start"])
         for i, c in enumerate(cues):

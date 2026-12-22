@@ -8,11 +8,13 @@
 //   <project>_text.csv       every Titles & Text event: words, font, size, colours, position
 // Without windows (an AI assistant runs it): set the environment variables PHANTOM_PROJECTS (full paths, separated by |)
 // and PHANTOM_OUT (an existing folder), then start  vegas210.exe -SCRIPT:"<this file>". It is finished when
-// _export_log.txt appears in that folder.
+// _export_log.txt appears in that folder. If media files are missing, VEGAS still asks what to do and waits:
+// choose "Ignore all missing files and leave them offline". The export is complete without them.
 // Close or save your current project first: opening another project replaces it in the window.
 using System;
 using System.IO;
 using System.Text;
+using System.Collections.Generic;
 using System.Globalization;
 using System.Text.RegularExpressions;
 using System.Windows.Forms;
@@ -66,16 +68,65 @@ public class EntryPoint
     static string Bool(OFXEffect fx, string n) { OFXBooleanParameter p = fx.FindParameterByName(n) as OFXBooleanParameter; return p == null ? "" : p.Value.ToString(); }
     static string Loc(OFXEffect fx, bool y) { OFXDouble2DParameter p = fx.FindParameterByName("Location") as OFXDouble2DParameter; return p == null ? "" : F(y ? p.Value.Y : p.Value.X); }
 
+    // Name of the font the text uses. Chinese, Japanese and Korean names are written as \'xx bytes or \uN characters.
+    static string FontName(string rtf)
+    {
+        Match body = Regex.Match(rtf, @"\\f(\d+)(?:\\[a-z]+-?\d*)*?\\fs\d+");
+        int at = rtf.IndexOf(@"{\f" + (body.Success ? body.Groups[1].Value : "0") + @"\", StringComparison.Ordinal);
+        if (at < 0) at = rtf.IndexOf(@"{\f0", StringComparison.Ordinal);
+        if (at < 0) return "";
+        int codepage = 1252, skip = 0, depth = 0;
+        StringBuilder name = new StringBuilder();
+        List<byte> bytes = new List<byte>();
+        foreach (Match m in Regex.Matches(rtf.Substring(at + 1), @"\\'([0-9a-fA-F]{2})|\\u(-?\d+) ?|\\([a-z]+)(-?\d*) ?|\\\*|[{};]|[^\\{};\r\n]"))
+        {
+            string t = m.Value;
+            if (t == "{") { depth++; continue; }
+            if (t == "}") { if (depth-- == 0) break; continue; }
+            if (depth > 0 || t == @"\*") continue;            // {\*\falt ...}: another name for the same font
+            if (t == ";") break;
+            if (m.Groups[3].Success)
+            {
+                if (m.Groups[3].Value == "fcharset")
+                    switch (m.Groups[4].Value) { case "128": codepage = 932; break; case "129": codepage = 949; break; case "134": codepage = 936; break; case "136": codepage = 950; break; }
+                continue;
+            }
+            if (m.Groups[2].Success)
+            {
+                Flush(bytes, name, codepage);
+                name.Append((char)(int.Parse(m.Groups[2].Value, CultureInfo.InvariantCulture) & 0xFFFF)); skip = 1;
+                continue;
+            }
+            if (skip > 0) { skip--; continue; }               // the stand-in character after \uN
+            if (m.Groups[1].Success) { bytes.Add(Convert.ToByte(m.Groups[1].Value, 16)); continue; }
+            if (codepage != 1252 && HalfCharacter(bytes)) { bytes.Add((byte)t[0]); continue; }   // second byte can be a plain letter
+            Flush(bytes, name, codepage); name.Append(t);
+        }
+        Flush(bytes, name, codepage);
+        return name.ToString().Trim();
+    }
+    static bool HalfCharacter(List<byte> bytes)
+    {
+        bool open = false;
+        foreach (byte b in bytes) open = !open && b >= 0x81;
+        return open;
+    }
+    static void Flush(List<byte> bytes, StringBuilder name, int codepage)
+    {
+        if (bytes.Count > 0) name.Append(Encoding.GetEncoding(codepage).GetString(bytes.ToArray()));
+        bytes.Clear();
+    }
+
     static string TextRow(Track t, TrackEvent e, OFXEffect fx)
     {
         string rtf = ((OFXStringParameter)fx.FindParameterByName("Text")).Value ?? "";
-        Match font = Regex.Match(rtf, @"\\f0[^ ;{}]*(?:\\[a-z]+-?\d* ?)* ?([^;{}\\]+);"), size = Regex.Match(rtf, @"\\fs(\d+)");
+        Match size = Regex.Match(rtf, @"\\fs(\d+)");
         string half = size.Success ? size.Groups[1].Value : "";
         string plain = "";
         try { using (RichTextBox box = new RichTextBox()) { box.Rtf = rtf; plain = box.Text.Replace("\r", "").Replace("\n", "|"); } }
         catch { plain = rtf; }
         return string.Join(",", new string[] {
-            t.Index.ToString(), Q(t.Name), S(e.Start), S(e.Length), Q(plain), Q(font.Success ? font.Groups[1].Value.Trim() : ""),
+            t.Index.ToString(), Q(t.Name), S(e.Start), S(e.Length), Q(plain), Q(FontName(rtf)),
             half == "" ? "" : F(double.Parse(half, CultureInfo.InvariantCulture) / 2), Regex.IsMatch(rtf, @"\\b(?![a-z0-9])").ToString(),
             Num(fx, "Scale"), Loc(fx, false), Loc(fx, true), Q(Col(fx, "TextColor")), Num(fx, "OutlineWidth"), Q(Col(fx, "OutlineColor")),
             Bool(fx, "ShadowEnable"), Q(Col(fx, "Background")) });

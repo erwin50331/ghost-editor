@@ -43,6 +43,14 @@ You cannot read `.fcpbundle`, `.drp` or `.prproj` directly. Do not try to unpack
 3. Pick `ExportTimeline.cs` (give the full path of `adapters/vegas/ExportTimeline.cs`).
 4. In the first window pick the old project(s); in the second pick the `style/timelines` folder.
 5. Wait for "Done". The projects are only read, not changed.
+If a window says a file could not be found (normal for old projects), choose the last option, **Ignore all missing files and
+leave them offline**, then OK. Tell the user this before they start. Never save the project.
+
+If you can run commands on their computer, do it for them: set `PHANTOM_PROJECTS` and `PHANTOM_OUT` (see the top of
+`ExportTimeline.cs`), start VEGAS with `-SCRIPT:"<path>"`, watch for the missing-file window, and close only the VEGAS you started.
+
+The export also writes `<project>_text.csv`: font, size, colour, outline and position of every title. Use these for the text
+chapter of the guide and for `text_styles` when editing; they are exact, unlike values measured from a picture.
 
 **Final Cut Pro**
 1. Open the library and click the project (the timeline, not the event) in the browser.
