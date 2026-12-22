@@ -6,7 +6,8 @@ analyzes each song with librosa (BPM, sections, loudest part) and writes:
   style/music/cues.json    per video: every music cue, sound-effect candidates, voice-over starts
   style/music/songs.json   per song: duration, BPM, sections, loudness curve
 
-Songs whose file is no longer in style/songs/ are kept with name, position and fades (no BPM or sections). They are
+Songs do not have to be copied: a music file that is still where the project says is read there. Songs whose file is
+gone are kept with name, position and fades (no BPM or sections). They are
 recognised by their track: its name says music, or another cue on it is a known song. Other long audio files are listed
 as "unidentified_long_audio" (narration? a song?): ask the creator, then pass --music-tracks.
 
@@ -24,10 +25,11 @@ SFX_MAX_S = 4.0       # short non-song audio events are treated as sound-effect 
 cache = {}
 
 
-def analyze_song(song_dir, fname):
+def analyze_song(fp):
+    fname = os.path.basename(fp.replace("\\", "/"))
     if fname in cache:
         return cache[fname]
-    y, sr = librosa.load(os.path.join(song_dir, fname), sr=22050, mono=True)
+    y, sr = librosa.load(fp, sr=22050, mono=True)
     dur = len(y) / sr
     tempo, _ = librosa.beat.beat_track(y=y, sr=sr)
     hop = 512; fps = sr / hop
@@ -105,7 +107,9 @@ def main():
                                 "name": os.path.splitext(base)[0], "gain": float(r.get("event_gain") or 1)})
                 continue
             fname = songs[base] if have else base_of(r)
-            info = analyze_song(song_dir, fname) if have else None
+            fp = os.path.join(song_dir, fname) if have else r["media"]
+            have = have or os.path.isfile(fp)
+            info = analyze_song(fp) if have else None
             if not have:
                 no_file.add(fname)
             off = float(r["take_offset_s"]); rate = float(r.get("playback_rate") or 1)
@@ -137,7 +141,7 @@ def main():
     json.dump(result, open(os.path.join(out, "cues.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     json.dump(cache, open(os.path.join(out, "songs.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     if no_file:
-        print(f"{len(no_file)} song(s) not in songs/: name, position and fades kept; no BPM or sections:")
+        print(f"{len(no_file)} song file(s) not found: name, position and fades kept; no BPM or sections:")
         for x in sorted(no_file):
             print("   ", x)
     missing = [v for v in result if not os.path.isdir(path(sd, "work", v))]
