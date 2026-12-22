@@ -135,8 +135,9 @@ Steps 1 and 2 swap places or change with the creator's working order (see "Befor
    ```
    python scripts/check_timeline.py <section json> --episode <episode>
    ```
-   Fix every BLOCKED line. "NOT CHECKED" means exactly that: supply what is missing or check by ear, and never report it as
-   passed. If the creator did something on purpose, change that check in `checks.json` (`block`, `warn` or `off`) instead of changing their edit.
+   Fix every BLOCKED line. The last line is `OK` (exit code 0), blocked (1) or `NOT DONE` (2). "NOT CHECKED" means exactly that: supply what is missing or check by ear, and never report it as
+   passed. Recognised start times can be up to a second early in noisy footage, so listen to the start of every subtitle once. Record a start
+   that was really heard in `01_inventory/verified.json` as `{"<clip id>|<subtitle text>": [<time in the clip>]}`; it then counts as checked. If the creator did something on purpose, change that check in `checks.json` (`block`, `warn` or `off`) instead of changing their edit.
 5. **Preview** and look at it yourself (extract frames, measure loudness):
    ```
    python scripts/preview.py <section json> --start <a few seconds before the section>

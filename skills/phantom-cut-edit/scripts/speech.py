@@ -12,6 +12,7 @@ SR = 16000
 PIECE_MAX = 28.0      # seconds; the model reads at most 30 s at a time
 PAUSE = 0.8           # a longer pause starts a new piece
 SKIPPED_MIN = 2.0     # parts without detected voice shorter than this are not read again
+VOICE = 0.2           # how sure the voice detector must be; low, because outdoor footage is noisy
 # lines the model invents over noise, learned from subtitled videos
 INVENTED = re.compile(r"amara|字幕由|字幕提供|字幕製作|字幕制作|點贊|点赞|訂閱|订阅|謝謝觀看|谢谢观看|謝謝收看|thanks? (you )?for watching|subscribe|subtitles? by", re.I)
 
@@ -61,7 +62,7 @@ class Transcriber:
         for s in segs:                                   # the work happens here, while reading the segments
             if INVENTED.search(s.text) or not s.text.strip():
                 continue
-            if unsure and (s.no_speech_prob > 0.6 or s.avg_logprob < -1.0):
+            if s.no_speech_prob > (0.6 if unsure else 0.75) or unsure and s.avg_logprob < -1.0:
                 continue
             out.append(NS(start=s.start + shift, end=s.end + shift, text=s.text, unsure=unsure,
                           words=[NS(start=w.start + shift, end=w.end + shift, word=w.word) for w in (s.words or [])]))
@@ -74,7 +75,7 @@ class Transcriber:
             print(f"  language: {info.language} ({sure:.0%})" + ("" if sure >= 0.8 else "  NOT SURE: give --language, e.g. --language zh,en"), flush=True)
             return out
         from faster_whisper.vad import VadOptions, get_speech_timestamps
-        voice = get_speech_timestamps(x, VadOptions(threshold=0.35, min_silence_duration_ms=500))
+        voice = get_speech_timestamps(x, VadOptions(threshold=VOICE, min_silence_duration_ms=500))
         read, skipped = pieces([(v["start"] / SR, v["end"] / SR) for v in voice], len(x) / SR)
         out = []
         for (a, b), unsure in [(r, False) for r in read] + [(r, True) for r in skipped]:

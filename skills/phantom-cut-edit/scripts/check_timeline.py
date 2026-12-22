@@ -1,4 +1,5 @@
-"""Checks every version of a timeline before a script is generated. Exit code 1 = do not hand it over yet.
+"""Checks every version of a timeline before a script is generated. Exit code 0 = passed, 1 = blocked, 2 = nothing blocked
+but some things could not be checked and must be listened to. Only 0 is a pass.
 
 python check_timeline.py <timeline.json> [--episode <episode>] [--transcripts <folder>] [--verified verified.json]
 
@@ -24,7 +25,7 @@ track names can be in any language. Without a role it is guessed from the name.
 Transcripts: one JSON per source clip, named by clip id (clips.json; normally the file name without extension), a list
 of {"a": start_s, "b": end_s, "t": text, "w": [{"a","b","w"}, ...]} in clip time. "w" (word times) is optional, or can
 be in <clip>.words.json; without it a subtitle that starts in the middle of a sentence cannot be checked.
-A subtitle the user has listened to and approved can be recorded in --verified as {"<clip>|<text>": [clip_time, ...]}.
+A subtitle the user has listened to and approved can be recorded in 01_inventory/verified.json (or --verified) as {"<clip>|<text>": [clip_time, ...]}.
 """
 import difflib, os, sys, json, argparse
 from collections import defaultdict
@@ -138,7 +139,7 @@ def main():
     inv = os.path.join(ep, "01_inventory") if ep else None
     clips = C.load(inv) if inv else {}
     tr = Transcripts(a.transcripts or (os.path.join(inv, "transcripts") if inv else None), clips)
-    ver = read_json(a.verified, {})
+    ver = read_json(a.verified or (os.path.join(inv, "verified.json") if inv else None), {})
     checks = dict(DEFAULT_CHECKS)
     mine = {k: v for k, v in read_json(a.checks or (os.path.join(ep, "00_instructions", "checks.json") if ep else None), {}).items()
             if not k.startswith("_")}
@@ -220,10 +221,10 @@ def main():
         if not src:
             warns.append(f"NOT CHECKED: subtitle without source {where}"); continue
         clip = C.clip_id(clips, src["file"]); rows, words = tr.get(src["file"]); at = src["at"]
-        if not rows:
-            warns.append(f"NOT CHECKED: no transcript for {clip}, subtitle {where}"); continue
         if any(abs(at - x) < 0.06 for x in ver.get(f"{clip}|{s['text']}", [])):
             n_checked += 1; continue
+        if not rows:
+            warns.append(f"NOT CHECKED: no transcript for {clip}, subtitle {where}"); continue
         v = voice_start(words, src.get("spoken") or s["text"], at)
         if v is None:
             inside = next((r for r in rows if r["a"] - SUB_EARLY_TOL <= at <= r["b"]), None)
@@ -292,8 +293,14 @@ def main():
     for x in errs:
         print("  BLOCKED:", x)
     skipped = sum(w.startswith("NOT CHECKED") for w in warns)
-    print((f"{len(errs)} blocking problem(s)" if errs else "OK") + (f", {skipped} thing(s) NOT CHECKED, see above" if skipped else ""))
-    sys.exit(1 if errs else 0)
+    if n_checked:
+        print("  note: subtitle times are compared with speech recognition, which can hear a line up to a second too early in noisy footage. "
+              "A subtitle that is slightly early can slip through: listen to each start once.")
+    if errs:
+        print(f"{len(errs)} blocking problem(s)" + (f", {skipped} thing(s) NOT CHECKED, see above" if skipped else ""))
+    else:
+        print(f"NOT DONE: nothing blocked, but {skipped} thing(s) could not be checked and must be listened to, see above" if skipped else "OK")
+    sys.exit(1 if errs else 2 if skipped else 0)          # 0 passed, 1 blocked, 2 some things not checked
 
 
 if __name__ == "__main__":
