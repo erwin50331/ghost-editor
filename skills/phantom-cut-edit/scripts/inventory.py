@@ -1,6 +1,6 @@
 """Step 1 - inventory the raw footage, no API cost.
 
-python inventory.py <episode> <footage folder> [<more folders> ...] [--thumbs] [--transcribe]
+python inventory.py <episode> <footage folder> [<more folders> ...] [--thumbs] [--transcribe] [--only C0001,C0007]
 
 Writes <episode>/01_inventory/inventory.csv, one row per file, sorted by recording time:
   date, time, clip id, file, duration, resolution, fps, the creator's own note in the file name, path
@@ -8,10 +8,12 @@ Writes <episode>/01_inventory/inventory.csv, one row per file, sorted by recordi
 --transcribe   speech-to-text per file into 01_inventory/transcripts/<clip>.json as [{"a","b","t","w"}]
                ("w" = word times)
                (needs `pip install faster-whisper`; start times are often early, see check_timeline.py)
+--only         limit --thumbs and --transcribe to these clip ids or file names; the CSV still lists every file
 Clip ids are unique even when two cards contain the same file name (see clips.py).
 Original files are only read. Nothing is moved, renamed or deleted.
 """
-import os, re, sys, csv, json, argparse, subprocess
+import os, re, sys, csv, json, argparse, subprocess, importlib.util
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import clips as C
@@ -55,7 +57,17 @@ def note_from_name(name):
 def contact_sheet(p, dur, out):
     if os.path.exists(out) or dur <= 0:
         return
-    fps = 9 / max(dur, 1)
+    # jump to nine moments instead of decoding the whole file: minutes become seconds for long 4K clips
+    args, fc = [], ""
+    for i in range(9):
+        args += ["-threads", "1", "-ss", f"{dur * (i + 0.5) / 9:.3f}", "-i", p]
+        fc += f"[{i}:v:0]trim=end_frame=1,setpts=PTS-STARTPTS,scale=320:-2,setsar=1,format=yuvj420p[f{i}];"
+    fc += "".join(f"[f{i}]" for i in range(9)) + "concat=n=9:v=1,tile=3x3"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", *args, "-filter_complex", fc, "-frames:v", "1", out],
+                   stdin=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    if os.path.exists(out) and os.path.getsize(out):
+        return
+    fps = 9 / max(dur, 1)                                  # unusual files: read from start to end
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", p, "-vf", f"fps={fps:.5f},scale=320:-2,tile=3x3", "-frames:v", "1", out],
                    stdin=subprocess.DEVNULL)
 
@@ -75,9 +87,13 @@ def main():
     ap.add_argument("episode"); ap.add_argument("folders", nargs="+")
     ap.add_argument("--thumbs", action="store_true"); ap.add_argument("--transcribe", action="store_true")
     ap.add_argument("--whisper-model", default="large-v3")
+    ap.add_argument("--only", default="", help="comma separated clip ids or file names, for --thumbs and --transcribe")
     a = ap.parse_args()
+    if a.transcribe and importlib.util.find_spec("faster_whisper") is None:
+        sys.exit("--transcribe needs a package that is not installed yet: pip install faster-whisper\n"
+                 "Nothing was done. Install it and run the same command again, or leave out --transcribe.")
     inv = os.path.join(a.episode, "01_inventory"); os.makedirs(inv, exist_ok=True)
-    rows = []
+    found = []
     for d in a.folders:
         if not os.path.isdir(d):
             sys.exit(f"folder not found: {d}")
@@ -87,15 +103,19 @@ def main():
                 kind = "video" if VIDEO.search(f) else "photo" if PHOTO.search(f) else "audio" if AUDIO.search(f) else None
                 if not kind:
                     continue
-                info = probe(p) if kind != "photo" else {}
-                v = next((s for s in info.get("streams", []) if s.get("codec_type") == "video"), {})
-                dur = float(info.get("format", {}).get("duration", 0) or 0)
-                t = rec_time(p, info).astimezone()
-                fr = v.get("avg_frame_rate", "0/1"); n, dd = (fr.split("/") + ["1"])[:2]
-                rows.append({"date": t.strftime("%Y-%m-%d"), "time": t.strftime("%H:%M:%S"), "kind": kind, "file": f,
-                             "duration_s": round(dur, 2), "resolution": f"{v.get('width', '')}x{v.get('height', '')}" if v else "",
-                             "fps": round(int(n) / int(dd), 3) if dd != "0" and n.isdigit() else "",
-                             "note_in_name": note_from_name(f), "path": os.path.abspath(p)})
+                found.append((p, f, kind))
+    with ThreadPoolExecutor(4) as pool:
+        infos = list(pool.map(lambda x: probe(x[0]) if x[2] != "photo" else {}, found))
+    rows = []
+    for (p, f, kind), info in zip(found, infos):
+        v = next((s for s in info.get("streams", []) if s.get("codec_type") == "video"), {})
+        dur = float(info.get("format", {}).get("duration", 0) or 0)
+        t = rec_time(p, info).astimezone()
+        fr = v.get("avg_frame_rate", "0/1"); n, dd = (fr.split("/") + ["1"])[:2]
+        rows.append({"date": t.strftime("%Y-%m-%d"), "time": t.strftime("%H:%M:%S"), "kind": kind, "file": f,
+                     "duration_s": round(dur, 2), "resolution": f"{v.get('width', '')}x{v.get('height', '')}" if v else "",
+                     "fps": round(int(n) / int(dd), 3) if dd != "0" and n.isdigit() else "",
+                     "note_in_name": note_from_name(f), "path": os.path.abspath(p)})
     if not rows:
         sys.exit("no video, photo or audio files found in: " + ", ".join(a.folders) + ". Check the path, or whether the drive is connected.")
     ids = C.assign(inv, [r["path"] for r in rows])
@@ -109,17 +129,22 @@ def main():
     ex = os.path.join(inv, "exclude.json")
     if not os.path.exists(ex):
         json.dump([{"clip": "EXAMPLE", "in": 0, "out": 9999, "only": "", "why": "someone asked not to be filmed"}], open(ex, "w", encoding="utf-8"), indent=1)
+    want = {x.strip().lower() for x in a.only.split(",") if x.strip()}
+    chosen = [r for r in rows if not want or r["clip"].lower() in want or r["file"].lower() in want]
+    lost = want - {r["clip"].lower() for r in rows} - {r["file"].lower() for r in rows}
+    if lost:
+        sys.exit("--only: not in the inventory: " + ", ".join(sorted(lost)))
     if a.thumbs:
         td = os.path.join(inv, "thumbs"); os.makedirs(td, exist_ok=True)
-        for r in rows:
-            if r["kind"] == "video":
-                contact_sheet(r["path"], r["duration_s"], os.path.join(td, r["clip"] + ".jpg"))
+        with ThreadPoolExecutor(3) as pool:
+            list(pool.map(lambda r: contact_sheet(r["path"], r["duration_s"], os.path.join(td, r["clip"] + ".jpg")),
+                          [r for r in chosen if r["kind"] == "video"]))
         print("contact sheets in", td)
     if a.transcribe:
         from faster_whisper import WhisperModel
         model = WhisperModel(a.whisper_model, device="auto", compute_type="auto")
         td = os.path.join(inv, "transcripts"); os.makedirs(td, exist_ok=True)
-        for r in rows:
+        for r in chosen:
             if r["kind"] in ("video", "audio"):
                 print("transcribing", r["file"], flush=True)
                 transcribe(model, r["path"], os.path.join(td, r["clip"] + ".json"))

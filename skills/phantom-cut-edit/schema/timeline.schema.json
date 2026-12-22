@@ -69,13 +69,14 @@
           "fade_out": {"type": "number"},
           "speed": {"type": "number", "description": "Playback rate, 1 = normal. Avoid on people."},
           "group_with_previous": {"type": "boolean", "description": "Group this audio event with the video event placed just before it (same clip, same in point)."},
-          "text": {"type": "string", "description": "For type text. Use '|' for a line break."},
+          "text": {"type": "string", "description": "For type text. '|' is a line break. To show a bar on screen use the full-width one: \uff5c."},
           "style": {"type": "string", "description": "For type text: a key of text_styles."},
           "overrides": {"$ref": "#/$defs/textStyle"},
           "source": {
             "type": "object",
             "description": "For subtitles: the clip and in-clip time where the words are spoken. Used by check_timeline.py to make sure no subtitle appears before the voice.",
-            "properties": {"file": {"type": "string"}, "at": {"type": "number"}}
+            "properties": {"file": {"type": "string"}, "at": {"type": "number"},
+                           "spoken": {"type": "string", "description": "The words exactly as they are in the transcript, when the subtitle says it differently (translated, shortened, corrected). The check looks for these instead of the subtitle text."}}
           }
         }
       }

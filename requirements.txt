@@ -1,0 +1,7 @@
+# pip install -r requirements.txt
+numpy
+librosa
+matplotlib
+pillow>=10.1
+# speech to text on your own computer; the model (about 3 GB) downloads on first use
+faster-whisper

@@ -17,7 +17,10 @@ mean. Your job is to turn this into one easy task at a time, in their language.
    open a terminal or edit a file, except VEGAS's own Run Script menu.
 6. **Menus move between versions and languages.** If they cannot find an item, ask for a screenshot of the open File
    menu and point to it. Do not repeat the same steps.
-7. If you can operate their computer and they want you to, offer to do the export for them. Never save or change
+7. **Several project files for one video** (copies, backups such as `.veg.bak`, "final2", a file changed after the finished
+   video was exported): do not pick one silently. List them with their dates, say which one looks closest to the finished
+   video, and ask the creator which one it was exported from.
+8. If you can operate their computer and they want you to, offer to do the export for them. Never save or change
    their project.
 
 ## Which program is it?

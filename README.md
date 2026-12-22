@@ -27,22 +27,40 @@
 
 ## 🚀 開始用
 
-1. 下載這個 repo，把 `skills/` 裡的兩個資料夾放進你的 AI 讀得到的 skill 資料夾（Claude Code：`~/.claude/skills/`）。
-2. 跟 AI 說：「我想讓你學會我的剪輯風格」。它會先問影片是不是你自己的，再一步一步帶你做。
-3. 風格指南完成後，開新的一集：「用我的風格剪這一集」。
+**最簡單的裝法**：把這段貼給你的 AI 助理，讓它幫你裝。
+
+> 請幫我安裝 https://github.com/erwin50331/phantom-cut ：下載後照 README 的「自己裝」做，最後執行 check_setup.py，告訴我缺什麼。
+
+**自己裝**
+
+1. **下載**：按這一頁上方綠色的 Code → Download ZIP 再解壓縮，或執行 `git clone https://github.com/erwin50331/phantom-cut`。
+2. **裝套件**：先裝好 Python 3.10 以上和 ffmpeg（Windows：`winget install Gyan.FFmpeg`；Mac：`brew install ffmpeg`），再到下載的資料夾裡執行 `pip install -r requirements.txt`。
+3. **放進 skill 資料夾**：把 `skills/` 裡的兩個資料夾一起複製過去。資料夾不存在就自己建一個。
+
+   | 你用的 AI | Mac／Linux | Windows |
+   |---|---|---|
+   | Claude Code | `~/.claude/skills/` | `%USERPROFILE%\.claude\skills\` |
+   | Codex、Gemini CLI、GitHub Copilot、Cursor、Antigravity | `~/.agents/skills/` | `%USERPROFILE%\.agents\skills\` |
+
+4. **確認裝好了**：執行 `python ~/.claude/skills/phantom-cut-learn/scripts/check_setup.py`（路徑換成你放的位置），會列出缺什麼、怎麼補。然後重開 AI，問它：「你有 phantom-cut-learn 這個 skill 嗎？」如果沒有，直接請它讀那個資料夾裡的 `SKILL.md`，照著做。
+
+**開始**
+
+1. 跟 AI 說：「我想讓你學會我的剪輯風格」。它會先問影片是不是你自己的，再一步一步帶你做。
+2. 風格指南完成後，開新的一集：「用我的風格剪這一集」。
 
 [`examples/`](examples/) 有一份真實的風格指南，是旅遊 vlog 的**範例**。你的指南要從你自己的舊片產生；類型不同（例如 true crime 紀錄片）會差很多。
 
 ## 📋 需要什麼
 
 - **自己剪過的成片，和它的剪輯專案檔。** 兩樣都要有。這套工具是給已經有自己作品的創作者，不適合還沒剪過片的新手。
-- **能在你電腦上讀寫檔案、執行指令的 AI 助理。** 這次用 Claude Code 實測；Codex、Gemini CLI、GitHub Copilot、Cursor 應該也能用（未實測）。
+- **能在你電腦上讀寫檔案、執行指令的 AI 助理。** 這次用 Claude Code 實測；Antigravity 試跑過一輪（學風格的前半段和一段 30 秒的剪輯）；Codex、Gemini CLI、GitHub Copilot、Cursor 應該也能用（未實測）。
 - **建議用每月 US$100 以上方案的 AI。** 這一集 32 分鐘是用 Claude Max 剪完的。US$20 的方案只適合很短的影片，剪長片很快就會把一週的額度用完。
 - **每一集開一個專屬專案，並讓它在一個專屬資料夾裡工作。** 用 Claude 就開一個 Project，用其他 AI 也一樣開專案，再把這一集的資料夾連給它（Claude Code、Codex 這類工具就是在那個資料夾裡開啟）。
   - AI 要能讀寫這個資料夾，才能整理素材、寫鏡頭表和腳本。
   - 這一集的對話、記憶和檔案都在同一個地方，換新對話好接手，剪完也算得出這一集用了多少 token。
   - 學風格也另外開一個專案和資料夾。開工時 AI 會先確認這兩件事。
-- **Python 3.10 以上、ffmpeg**（新舊版都可以，已用 6.1 測過），以及 `pip install numpy librosa matplotlib`（聽寫另需 `faster-whisper`）。
+- **Python 3.10 以上、ffmpeg**（新舊版都可以，已用 6.1 和 9.0 測過），以及 `requirements.txt` 裡的套件。其中 `faster-whisper` 是聽寫用的，不需要聽寫可以不裝。
 - **學風格時 AI 要看大量畫面，不限 AI 廠商。** 可以用 Anthropic、OpenAI、Google Gemini 或任何 OpenAI 相容服務的 API key，也可以不用 API，直接讓你正在用的 AI 助理自己看（用它的月費額度）。這次用 Claude 看 6 支舊片，API 費用約 US$21。該選哪一級方案、看幾支舊片，見 [docs/cost.md](docs/cost.md#該用哪個方案看幾支舊片)。
 
 ## 🎵 開工只問 3 題

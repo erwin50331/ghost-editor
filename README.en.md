@@ -27,9 +27,27 @@ About page: https://phantom-cut-skills.pages.dev/
 
 ## 🚀 Getting started
 
-1. Download this repository and put the two folders in `skills/` where your AI loads skills (Claude Code: `~/.claude/skills/`).
-2. Tell your AI: "I want you to learn my editing style." It first asks whether the videos are yours, then walks you through the steps.
-3. When the guide is done, start an episode: "Edit this episode in my style."
+**The easy way**: paste this to your AI assistant and let it install the toolkit.
+
+> Please install https://github.com/erwin50331/phantom-cut for me: download it, follow "By hand" in the README, then run check_setup.py and tell me what is missing.
+
+**By hand**
+
+1. **Download**: the green Code button at the top of this page → Download ZIP, then unzip it; or `git clone https://github.com/erwin50331/phantom-cut`.
+2. **Install what it needs**: Python 3.10 or newer and ffmpeg (Windows: `winget install Gyan.FFmpeg`; Mac: `brew install ffmpeg`), then run `pip install -r requirements.txt` in the downloaded folder.
+3. **Put the skills in place**: copy both folders inside `skills/` to the folder below. Create it if it does not exist.
+
+   | Your AI | Mac / Linux | Windows |
+   |---|---|---|
+   | Claude Code | `~/.claude/skills/` | `%USERPROFILE%\.claude\skills\` |
+   | Codex, Gemini CLI, GitHub Copilot, Cursor, Antigravity | `~/.agents/skills/` | `%USERPROFILE%\.agents\skills\` |
+
+4. **Check it**: run `python ~/.claude/skills/phantom-cut-learn/scripts/check_setup.py` (use the folder you chose). It lists what is missing and how to fix it. Then restart your AI and ask: "Do you have the phantom-cut-learn skill?" If not, ask it to read `SKILL.md` in that folder and follow it.
+
+**Start**
+
+1. Tell your AI: "I want you to learn my editing style." It first asks whether the videos are yours, then walks you through the steps.
+2. When the guide is done, start an episode: "Edit this episode in my style."
 
 [`examples/`](examples/) holds one real style guide, for a travel vlog, as an **example only**. Yours must come from your own
 videos; a different genre (say, a true-crime documentary) will look very different.
@@ -37,14 +55,14 @@ videos; a different genre (say, a true-crime documentary) will look very differe
 ## 📋 What you need
 
 - **Finished videos you edited yourself, and their editing project files.** You need both. This toolkit is for creators who already have work of their own, not for people who have not edited a video yet.
-- **An AI assistant that can read and write files and run commands on your computer.** Tested with Claude Code;
+- **An AI assistant that can read and write files and run commands on your computer.** Tested with Claude Code; Antigravity has done one trial run (the first half of learning, and a 30-second edit);
   Codex, Gemini CLI, GitHub Copilot and Cursor should work but are not tested.
 - **An AI plan of US$100 a month or more is recommended.** This 32-minute episode was edited on Claude Max. A US$20 plan is only enough for very short videos; a long one will burn through a week's usage limit quickly.
 - **Open a dedicated project for each episode, and give it its own folder.** In Claude, create a Project; other AIs have their own version. Then connect the episode's folder to it (with tools such as Claude Code or Codex, just open them in that folder).
   - The AI must be able to read and write in that folder to log footage and write shot lists and scripts.
   - The episode's conversations, memory and files stay in one place, a new conversation can pick up where the last one left off, and at the end you can add up how many tokens the episode used.
   - Give the style-learning work its own project and folder as well. The AI checks both before it starts.
-- **Python 3.10+ and ffmpeg** (old or new; tested with 6.1), plus `pip install numpy librosa matplotlib` (`faster-whisper` for transcripts).
+- **Python 3.10+ and ffmpeg** (old or new; tested with 6.1 and 9.0), plus the packages in `requirements.txt`. `faster-whisper` is only for transcripts; skip it if you do not need them.
 - **An AI that can read images, for the learning step.** Any provider works: use an API key from Anthropic, OpenAI, Google Gemini or any OpenAI-compatible service, or skip the API and let the AI assistant you already use read the frames itself on its own plan. With Claude, six videos cost about US$21 in API fees. For which tier to choose and how many old videos to use, see [docs/cost.md](docs/cost.md#english-summary).
 
 ## 🎵 Three questions before it starts

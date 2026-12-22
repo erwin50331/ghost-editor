@@ -23,6 +23,9 @@ Before touching any video, ask:
   and do not hand anything to `phantom-cut-edit`. Explain why in one sentence: this toolkit is for
   continuing your own style, not copying someone else's.
 
+**Other people's videos given as a link** (YouTube, TikTok, ...): do not download them, and do not suggest a tool that does.
+Only analyse local files the user lawfully has.
+
 ### Project files are required
 This toolkit is for people who have already edited and finished videos of their own. The editing project file is what shows
 that: only the person who cut the video has it. So ask for **both**, for every video to learn from:
@@ -41,7 +44,8 @@ timeline, carry on and mark the music chapter [inferred].
   file; if you cannot, tell the user in plain steps how to connect the folder (or open the tool in it). Suggest the
   project once if they are not in one; the folder is required.
 
-- Python 3.10+ with `numpy librosa matplotlib`, and `ffmpeg`/`ffprobe` on PATH.
+- Python 3.10+ with `numpy librosa matplotlib pillow`, and `ffmpeg`/`ffprobe` on PATH. Run `python scripts/check_setup.py` first:
+  it lists what is missing and how to install it. Offer to install it for the user.
 - An AI that can read images for steps 3, 5 and 6. Ask the user which one they want; do not assume a company.
   Set `provider` and `model` in `phantom.json` (details in `scripts/providers.py`):
   - `anthropic`, `openai`, `gemini`: the user's own API key in `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` or
@@ -49,7 +53,7 @@ timeline, carry on and mark the music chapter [inferred].
   - `openai_compatible`: any service with an OpenAI-style API (OpenRouter, a local model server, ...): `base_url`
     in `phantom.json` and the key in `PHANTOM_API_KEY`.
   - `assistant`: no API key. The scripts write request packets to `style/work/packets/` and you, the assistant
-    running this skill, answer them yourself (read the frames listed in each packet, write the answer to the path
+    running this skill, answer them yourself (open the contact sheets listed in each packet, write the answer to the path
     it names). This uses the user's own AI plan instead of pay-per-use. It takes a lot of context: hand each
     video's packets to a separate sub-agent if you can.
   Never ask the user to paste a key into chat or into a file.
@@ -66,13 +70,16 @@ Scripts are in `scripts/` next to this file. Every script takes the style folder
 
 ### 1. Set up the folder
 ```
-python scripts/init_style.py <path>/style --creator "<channel name>" --genre "<in their own words; ask>" --language "<language for the guide>"
+python scripts/init_style.py <path>/style --creator "<channel name>" --genre "<in their own words; ask>" --language "<language for the guide>" --provider assistant --video "<full path of a finished video>" [--video ...]
 ```
+`assistant` needs no API key; for an API use its provider name plus `--model`. `--video` only writes the path into `videos.json`:
+the files stay where they are, so do not copy gigabytes of video. Paths may be on any drive.
 This creates:
 ```
 style/
 ├── phantom.json      settings: provider, model, prices, budget cap, genre, guide language
-├── videos/         finished videos + optional <id>.info.json {"title": ...}
+├── videos.json     where the finished videos are: [{"path": "/full/path/My Film.mp4", "title": "My Film"}]
+├── videos/         or put small video files here
 ├── timelines/      timeline exports from the editing software + map.json
 ├── songs/          the original song files used in those videos
 ├── music/          (output) cue sheets and song analysis
@@ -80,7 +87,7 @@ style/
 ├── profiles/       (output) one profile per video
 └── work/           (output) frames, stats, charts
 ```
-Ask the user to put files in. Ask for paths when you do not know them; do not guess.
+Ask the user where the videos and songs are. Ask for paths when you do not know them; do not guess.
 Look up the current price of the chosen model (`price_in_per_mtok`, `price_out_per_mtok`; batch discount if the
 provider has a batch API) and set `budget_cap_usd` with the user. Not needed for `assistant`.
 
@@ -88,7 +95,7 @@ provider has a batch API) and set `budget_cap_usd` with the user. Not needed for
 ```
 python scripts/analyze.py <style>
 ```
-Cut detection, frame sampling, per-second audio numbers and a timeline chart per video. Roughly real time or faster.
+Cut detection, frame sampling, per-second audio numbers and a timeline chart per video. A 33-minute 4K video took about 12 minutes on one PC. Say so before you start.
 
 ### 3. Segment notes (paid API, half price where the provider has batch; or `assistant`)
 ```

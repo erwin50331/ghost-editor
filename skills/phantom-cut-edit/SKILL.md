@@ -86,6 +86,8 @@ python scripts/init_episode.py <path>/<episode> --style <path>/style/style_guide
 ```
 python scripts/inventory.py <episode> <footage folders...> --thumbs [--transcribe]
 ```
+`--transcribe` needs `faster-whisper` (`pip install faster-whisper`; the model is about 3 GB). For a large folder make thumbnails and
+transcripts only for the clips you need: `--only C0001,C0007`.
 Then look at the contact sheets (and, if the user agrees to the cost, send frames to a vision model in batch) to
 describe each clip, score shots 1-5, and flag faces of bystanders and children, documents and screens.
 Write anything that must not be used into `01_inventory/exclude.json` (`clip` = the clip id in inventory.csv, `in`, `out`, `why`,
@@ -115,14 +117,22 @@ Steps 1 and 2 swap places or change with the creator's working order (see "Befor
 2. **Story.** Work out what carries this section: dialogue, narration, action, music or text. If people talk, read the
    transcripts of every clip and lay out the lines that tell the story; then add pictures (to the song's length when the song came first).
 3. **Timeline JSON.** Write `02_sections/<section>_v<N>.json` following `schema/timeline.schema.json`:
-   tracks as in the style guide's track-layout chapter, each with a `role` so the checks work in any language, text styles copied from the creator's old projects (never invented; use `size_pct`, percent of picture height, unless the values come from VEGAS),
-   every subtitle with a `source` (clip and in-clip time of the words).
+   tracks as in the style guide's track-layout chapter, each with a `role` so the checks work in any language, text styles copied from the creator's old projects or measured on their old videos, see "Text styles" below (use `size_pct`, percent of picture height, unless the values come from VEGAS),
+   every subtitle with a `source` (clip and in-clip time of the words). When a subtitle does not use the words that are
+   spoken (a translation, a shortened or corrected line), add `source.spoken` with the words as they are in the transcript;
+   otherwise the timing check cannot find them. In `text`, `|` is a line break; to show a bar on screen use `｜`.
+
+   **Text styles, the first time.** Exported timelines do not contain fonts, sizes or colours. Get them in this order:
+   ask the creator to read them from the old project; or measure a frame of the finished video: `size_pct` = height of a full
+   CJK character (for Latin text: a capital letter divided by 0.7) / picture height x 100, `x` and `y` from the centre of the text
+   (`y` counts from the bottom), colour from the middle of a stroke. Then put the preview next to the old frame, adjust until
+   they match, and get the creator's yes. Mark measured values "measured", and keep them for the next section.
 4. **Check** (blocking):
    ```
    python scripts/check_timeline.py <section json> --episode <episode>
    ```
    Fix every BLOCKED line. "NOT CHECKED" means exactly that: supply what is missing or check by ear, and never report it as
-   passed. If the creator did something on purpose, change that check in `checks.json` instead of changing their edit.
+   passed. If the creator did something on purpose, change that check in `checks.json` (`block`, `warn` or `off`) instead of changing their edit.
 5. **Preview** and look at it yourself (extract frames, measure loudness):
    ```
    python scripts/preview.py <section json> --start <a few seconds before the section>

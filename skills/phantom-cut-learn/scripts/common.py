@@ -103,18 +103,46 @@ def image_block(p, media="image/jpeg"):
     return {"type": "image", "path": p, "media": media}
 
 
+VIDEO_EXT = (".mp4", ".mov", ".mkv", ".webm")
+
+
 def videos(sd):
-    """Videos in style/videos/. Each <id>.mp4 may have <id>.info.json with at least {"title": ...}."""
+    """The finished videos to learn from, read where they are.
+
+    style/videos.json   [{"path": "/full/path/My Film.mp4", "title": "My Film"}, ...]; nothing is copied.
+                        "id" and "title" are optional (default: the file name without extension).
+    style/videos/       files put in this folder are used too. <id>.info.json may hold {"title": ...}.
+    """
+    out, seen = [], set()
+
+    def add(vid, p, title):
+        if vid.lower() in seen:
+            raise SystemExit(f'two videos share the id "{vid}". Give one of them another "id" in videos.json.')
+        seen.add(vid.lower())
+        out.append({"id": vid, "path": p, "title": title, "work": path(sd, "work", vid)})
+
+    lp = path(sd, "videos.json")
+    if os.path.exists(lp):
+        try:
+            listed = json.load(open(lp, encoding="utf-8-sig"))
+        except json.JSONDecodeError as e:
+            raise SystemExit(f"videos.json is not valid JSON ({e}). On Windows write paths with / instead of \\.")
+        for v in listed:
+            p = v["path"]
+            if not os.path.isfile(p):
+                raise SystemExit(f"videos.json: file not found: {p}. Check the path, or whether the drive is connected.")
+            stem = os.path.splitext(os.path.basename(p.replace("\\", "/")))[0]
+            add(v.get("id") or stem, p, v.get("title") or stem)
     vd = path(sd, "videos")
-    out = []
-    for f in sorted(os.listdir(vd)):
+    for f in sorted(os.listdir(vd)) if os.path.isdir(vd) else []:
         stem, ext = os.path.splitext(f)
-        if ext.lower() not in (".mp4", ".mov", ".mkv", ".webm"):
+        if ext.lower() not in VIDEO_EXT:
             continue
         info_p = os.path.join(vd, stem + ".info.json")
         info = json.load(open(info_p, encoding="utf-8")) if os.path.exists(info_p) else {}
-        out.append({"id": stem, "path": os.path.join(vd, f), "title": info.get("title", stem),
-                    "work": path(sd, "work", stem)})
+        add(stem, os.path.join(vd, f), info.get("title", stem))
+    if not out:
+        raise SystemExit("no finished videos yet: list them in videos.json or put them in videos/")
     return out
 
 

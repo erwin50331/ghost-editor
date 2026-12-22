@@ -7,7 +7,7 @@ python preview.py <timeline.json> [--out preview.mp4] [--height 720] [--start S 
 - Output is always STEREO: a mono preview sounds about 3 dB louder on two speakers than it measures.
 - Text is drawn with libass as an approximation: size_pct is percent of the picture height, size is VEGAS points.
   The editor's own check render is the real reference for text.
-- Works with old and new ffmpeg (tested with 6.1; 7.0 changed how a filter graph is read from a file).
+- Works with old and new ffmpeg (tested with 6.1 and 9.0; 7.0 changed how a filter graph is read from a file).
 Keep previews short (the new section plus a few seconds before) and under ~20 MB so they open on a phone.
 """
 import os, sys, json, argparse, subprocess, tempfile
@@ -55,12 +55,13 @@ def write_ass(tl, path, W, H, t0):
         lines.append(f"Dialogue: {layer},{ass_time(e['start'] - t0)},{ass_time(e['start'] + e['length'] - t0)},"
                      f"{styles[key]},,0,0,0,,{{\\an{an}\\pos({x:.0f},{y:.0f})\\fad({fi},{fo})}}{txt}")
     defs = [v for kk, v in styles.items() if kk.endswith("_def")]
-    open(path, "w", encoding="utf-8").write(
-        "[Script Info]\nScriptType: v4.00+\nPlayResX: %d\nPlayResY: %d\n\n[V4+ Styles]\n" % (W, H) +
-        "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, "
-        "Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding\n" +
-        "\n".join(defs) + "\n\n[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n" +
-        "\n".join(lines) + "\n")
+    with open(path, "w", encoding="utf-8") as fh:
+        fh.write(
+            "[Script Info]\nScriptType: v4.00+\nPlayResX: %d\nPlayResY: %d\n\n[V4+ Styles]\n" % (W, H) +
+            "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, "
+            "Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding\n" +
+            "\n".join(defs) + "\n\n[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n" +
+            "\n".join(lines) + "\n")
 
 
 def envelope_expr(points, t0):
@@ -101,9 +102,9 @@ def main():
     for i, e in enumerate(vis):
         cut = max(0, t0 - e["start"]); spd = e.get("speed", 1)
         if e["type"] == "image":
-            args += ["-loop", "1", "-t", f"{e['length'] - cut:.3f}", "-i", e["file"]]
+            args += ["-loop", "1", "-t", f"{e['length'] - cut:.3f}", "-i", os.path.abspath(e["file"])]
         else:
-            args += ["-ss", f"{e.get('in', 0) + cut * spd:.3f}", "-t", f"{(e['length'] - cut) * spd:.3f}", "-i", e["file"]]
+            args += ["-ss", f"{e.get('in', 0) + cut * spd:.3f}", "-t", f"{(e['length'] - cut) * spd:.3f}", "-i", os.path.abspath(e["file"])]
         st = max(0, e["start"] - t0)
         f = f"[{n}:v]setpts=(PTS-STARTPTS)/{spd},scale={W}:{H}:force_original_aspect_ratio=decrease,pad={W}:{H}:(ow-iw)/2:(oh-ih)/2:color=black@0,format=yuva420p"
         if e.get("fade_in"):
@@ -113,14 +114,11 @@ def main():
         f += f",setpts=PTS+{st:.3f}/TB[v{i}]"
         fc.append(f)
         fc.append(f"{base}[v{i}]overlay=eof_action=pass[b{i}]"); base = f"[b{i}]"; n += 1
-    ass = os.path.join(tempfile.gettempdir(), "phantom_preview.ass")
-    write_ass(tl, ass, W, H, t0)
-    ass_f = ass.replace("\\", "/").replace(":", "\\:")
-    fc.append(f"{base}subtitles='{ass_f}'[vout]")
+    fc.append(f"{base}subtitles=text.ass[vout]")            # written into the working folder below
     mix = []
     for i, e in enumerate(aud):
         cut = max(0, t0 - e["start"]); st = max(0, e["start"] - t0); ln = e["length"] - cut
-        args += ["-ss", f"{e.get('in', 0) + cut:.3f}", "-t", f"{ln:.3f}", "-i", e["file"]]
+        args += ["-ss", f"{e.get('in', 0) + cut:.3f}", "-t", f"{ln:.3f}", "-i", os.path.abspath(e["file"])]
         g = e.get("gain", 1) * gains.get(e["track"], 1)
         f = f"[{n}:a]aresample=48000,aformat=channel_layouts=stereo,volume={g:.4f}"
         if e.get("fade_in") and cut == 0:
@@ -132,16 +130,18 @@ def main():
             f += f",volume='{envelope_expr(env[e['track']], t0)}':eval=frame"
         fc.append(f + f"[a{i}]"); mix.append(f"[a{i}]"); n += 1
     fc.append("[1:a]" + "".join(mix) + f"amix=inputs={len(mix) + 1}:normalize=0:duration=first[aout]")
-    graph = os.path.join(tempfile.gettempdir(), "phantom_preview_graph.txt")
-    open(graph, "w", encoding="utf-8").write(";\n".join(fc))
-    args += ["GRAPH", graph, "-map", "[vout]", "-map", "[aout]", "-t", f"{dur:.3f}",
+    args += ["GRAPH", "graph.txt", "-map", "[vout]", "-map", "[aout]", "-t", f"{dur:.3f}",
              "-c:v", "libx264", "-crf", "26", "-preset", "veryfast", "-pix_fmt", "yuv420p",
-             "-c:a", "aac", "-b:a", "160k", "-ac", "2", out]
-    for opt in ("-/filter_complex", "-filter_complex_script"):       # ffmpeg 7+ / older
-        r = subprocess.run([opt if x == "GRAPH" else x for x in args], stdin=subprocess.DEVNULL,
-                           capture_output=True, text=True, encoding="utf-8", errors="replace")
-        if r.returncode == 0 or "Unrecognized option" not in r.stderr:
-            break
+             "-c:a", "aac", "-b:a", "160k", "-ac", "2", os.path.abspath(out)]
+    with tempfile.TemporaryDirectory(prefix="phantom_preview_") as td:    # its own folder, so two previews can run at once
+        write_ass(tl, os.path.join(td, "text.ass"), W, H, t0)
+        with open(os.path.join(td, "graph.txt"), "w", encoding="utf-8") as fh:
+            fh.write(";\n".join(fc))
+        for opt in ("-/filter_complex", "-filter_complex_script"):       # ffmpeg 7+ / older
+            r = subprocess.run([opt if x == "GRAPH" else x for x in args], stdin=subprocess.DEVNULL, cwd=td,
+                               capture_output=True, text=True, encoding="utf-8", errors="replace")
+            if r.returncode == 0 or "Unrecognized option" not in r.stderr:
+                break
     if r.returncode:
         sys.exit("ffmpeg could not make the preview:\n" + r.stderr.strip()[-1500:])
     print("wrote", out, f"({os.path.getsize(out) / 1e6:.1f} MB, {dur:.1f} s)")

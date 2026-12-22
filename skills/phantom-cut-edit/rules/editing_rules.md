@@ -39,7 +39,7 @@ them, change the file, note why in `creator_rules.md`, and do not raise it again
 8. **Subtitles do not appear before the voice** (`subtitle_early`). Measure again for every version of the plan.
    Creators who tease a line early on purpose can turn this off.
 9. **Do not clip the end of a sentence by accident** (`sentence_cut`). Speech-recognition end times are often early: listen
-   2 s past the end and find where the voice really stops. For styles built on fast jump cuts, set it to `warn`.
+   2 s past the end and find where the voice really stops. For styles built on fast jump cuts, set it to `warn` or `off`.
 10. **A song that jumps in the middle, or changes speed, should be a choice** (`song_jump`, `song_speed`). These only warn. A theme
     used again later in the episode is fine and is not reported.
 11. **Two texts on the same track must not overlap**: in VEGAS the later one silently hides the earlier. Use a second track.

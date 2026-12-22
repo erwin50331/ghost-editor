@@ -12,6 +12,7 @@ from providers import ask, batch_submit, batch_poll, write_packet, provider, BAT
 
 MAX_IMG = 100
 IMG_TOKENS = 1024 * 576 / 750      # rough tokens per 1024-wide frame
+SHEET_TOKENS = 260                 # the same on a contact sheet (provider "assistant", see providers.py)
 
 
 def build_requests(sd, cfg, v):
@@ -44,7 +45,8 @@ def build_requests(sd, cfg, v):
             content.append(image_block(os.path.join(v["work"], "frames", f["file"])))
         cid = f"{v['id'][:40]}__s{i:03d}"
         if not os.path.exists(path(sd, "notes", cid + ".md")):
-            reqs.append((cid, content, len(fr) * IMG_TOKENS + 3000))
+            per = SHEET_TOKENS if cfg.get("provider") == "assistant" else IMG_TOKENS
+            reqs.append((cid, content, len(fr) * per + 3000))
     return reqs
 
 
@@ -63,7 +65,7 @@ def estimate(sd, cfg, reqs):
     batch = cfg.get("provider") in BATCH_PROVIDERS
     if cfg.get("provider") == "assistant":
         print(f"{len(reqs)} segments. Provider 'assistant': no API cost; your AI assistant reads about "
-              f"{tin/1e6:.2f}M tokens of frames from its own plan's usage.")
+              f"{tin/1e6:.2f}M tokens of contact sheets from its own plan's usage (rough estimate; the conversation around it comes on top).")
         return 0.0
     usd = price(cfg, tin, tout, batch=batch) if prices_set(cfg) else 0.0
     print(f"{len(reqs)} requests, ~{tin/1e6:.2f}M input tokens, estimated ${usd:.2f}{' (batch price)' if batch else ''} "

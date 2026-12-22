@@ -215,11 +215,12 @@ def main():
             warns.append(f"NOT CHECKED: no transcript for {clip}, subtitle {where}"); continue
         if any(abs(at - x) < 0.06 for x in ver.get(f"{clip}|{s['text']}", [])):
             n_checked += 1; continue
-        v = voice_start(words, s["text"], at)
+        v = voice_start(words, src.get("spoken") or s["text"], at)
         if v is None:
             inside = next((r for r in rows if r["a"] - SUB_EARLY_TOL <= at <= r["b"]), None)
             if inside and at - inside["a"] > SUB_LATE_MAX:
-                warns.append(f"NOT CHECKED: starts inside a longer sentence and its words were not found in the transcript; listen {where}"); continue
+                warns.append(f"NOT CHECKED: starts inside a longer sentence and its words were not found in the transcript; "
+                              f"listen, or for a translated subtitle put the original words in source.spoken {where}"); continue
             v = inside["a"] if inside else min(rows, key=lambda r: abs(r["a"] - at))["a"]
         n_checked += 1
         if at - v < -SUB_EARLY_TOL:

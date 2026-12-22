@@ -121,14 +121,55 @@ def ask(cfg, system, content, max_tokens):
 
 # ---------- assistant mode ----------
 
+def contact_sheets(frames, packet_dir, name):
+    """Put labelled frames on a few sheets: 12 frames are one image to open instead of twelve.
+
+    frames: list of (label, path). Returns a list of (first label, last label, sheet path).
+    """
+    from PIL import Image, ImageDraw, ImageFont       # comes with matplotlib
+    first = Image.open(frames[0][1])
+    cols, rows, cw = (4, 3, 480) if first.width >= first.height else (6, 2, 320)
+    ch, bar = round(cw * first.height / first.width), 26
+    font = ImageFont.load_default(size=18)
+    d = os.path.join(packet_dir, "sheets"); os.makedirs(d, exist_ok=True)
+    out = []
+    for n in range(0, len(frames), cols * rows):
+        part = frames[n:n + cols * rows]
+        used = -(-len(part) // cols)
+        sheet = Image.new("RGB", (cols * cw, used * (ch + bar)), "black")
+        draw = ImageDraw.Draw(sheet)
+        for i, (label, p) in enumerate(part):
+            x, y = i % cols * cw, i // cols * (ch + bar)
+            im = Image.open(p).convert("RGB"); im.thumbnail((cw - 4, ch))
+            sheet.paste(im, (x + 2, y + bar))
+            draw.text((x + 6, y + 3), label, fill="white", font=font)
+        sp = os.path.join(d, f"{name}_{n // (cols * rows) + 1:02d}.jpg")
+        sheet.save(sp, quality=88)
+        out.append((part[0][0], part[-1][0], sp))
+    return out
+
+
 def write_packet(packet_dir, name, system, content, out_path):
-    """Write a request the AI assistant answers itself: instructions, inputs, image paths, where to save."""
+    """Write a request the AI assistant answers itself: instructions, inputs, contact sheets, where to save.
+
+    An image that follows a text label becomes one cell of a contact sheet, with that label above it.
+    """
     os.makedirs(packet_dir, exist_ok=True)
     p = os.path.join(packet_dir, name + ".md")
     lines = [f"# Request: {name}", "", f"Write your answer to: `{out_path}`", "",
              "## Instructions", "", system, "", "## Input", ""]
-    for c in content:
-        lines.append(c["text"] if c["type"] == "text" else f"![frame]({c['path'].replace(os.sep, '/')})")
+    frames, folder = [], ""
+    for i, c in enumerate(content):
+        if c["type"] == "image":
+            frames.append((content[i - 1]["text"], c["path"])); folder = os.path.dirname(c["path"])
+        elif i + 1 == len(content) or content[i + 1]["type"] == "text":
+            lines.append(c["text"])
+    if frames:
+        lines += ["", "The frames are on contact sheets, in time order from left to right and top to bottom, with the label above each",
+                  "frame. Open every sheet. If text on screen is too small to read, open that single frame in "
+                  f"`{folder.replace(os.sep, '/')}`:", ""]
+        lines += [f"{a} to {b}: ![sheet]({sp.replace(os.sep, '/')})" for a, b, sp in contact_sheets(frames, packet_dir, name)]
+        lines += ["", "Single frames:"] + [f"{lab} {os.path.basename(fp)}" for lab, fp in frames]
     open(p, "w", encoding="utf-8").write("\n".join(lines) + "\n")
     return p
 
