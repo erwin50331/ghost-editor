@@ -55,7 +55,7 @@ videos; a different genre (say, a true-crime documentary) will look very differe
 ## 📋 What you need
 
 - **Finished videos you edited yourself, and their editing project files.** You need both. This toolkit is for creators who already have work of their own, not for people who have not edited a video yet.
-- **An AI assistant that can read and write files and run commands on your computer.** Tested with Claude Code; Antigravity has done one trial run (the first half of learning, and a 30-second edit);
+- **An AI assistant that can read and write files and run commands on your computer.** Tested with Claude Code; Antigravity is tested too (installing, analyzing an old video, a 30-second edit; not a whole episode yet);
   Codex, Gemini CLI, GitHub Copilot and Cursor should work but are not tested.
 - **An AI plan of US$100 a month or more is recommended.** This 32-minute episode was edited on Claude Max. A US$20 plan is only enough for very short videos; a long one will burn through a week's usage limit quickly.
 - **Open a dedicated project for each episode, and give it its own folder.** In Claude, create a Project; other AIs have their own version. Then connect the episode's folder to it (with tools such as Claude Code or Codex, just open them in that folder).
