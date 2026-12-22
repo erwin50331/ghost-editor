@@ -46,7 +46,8 @@ def build_requests(sd, cfg, v):
         cid = f"{v['id'][:40]}__s{i:03d}"
         if not os.path.exists(path(sd, "notes", cid + ".md")):
             per = SHEET_TOKENS if cfg.get("provider") == "assistant" else IMG_TOKENS
-            reqs.append((cid, content, len(fr) * per + 3000))
+            extra = 6 * IMG_TOKENS if per == SHEET_TOKENS else 0      # full-size frames opened for detail
+            reqs.append((cid, content, len(fr) * per + extra + 3000))
     return reqs
 
 
