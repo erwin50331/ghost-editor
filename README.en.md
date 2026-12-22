@@ -42,7 +42,7 @@ About page: https://phantom-cut-skills.pages.dev/
    | Claude Code | `~/.claude/skills/` | `%USERPROFILE%\.claude\skills\` |
    | Codex, Gemini CLI, GitHub Copilot, Cursor, Antigravity | `~/.agents/skills/` | `%USERPROFILE%\.agents\skills\` |
 
-4. **Check it**: run `python ~/.claude/skills/phantom-cut-learn/scripts/check_setup.py` (use the folder you chose). It lists what is missing and how to fix it. Then restart your AI and ask: "Do you have the phantom-cut-learn skill?" If not, ask it to read `SKILL.md` in that folder and follow it.
+4. **Check it**: run `python ~/.claude/skills/phantom-cut-learn/scripts/check_setup.py` (Windows PowerShell: `python "$HOME\.agents\skills\phantom-cut-learn\scripts\check_setup.py"`; use the folder you chose). It lists what is missing and how to fix it. Then quit your AI completely, open it again, start a new conversation and ask: "Do you have the phantom-cut-learn skill?" If not, ask it to read `SKILL.md` in that folder and follow it.
 
 **Start**
 

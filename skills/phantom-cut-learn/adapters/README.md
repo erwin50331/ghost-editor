@@ -34,7 +34,8 @@ Any editor works as long as you can produce these columns. Only VEGAS Pro 21 has
 ## `<project>_text.csv` (optional; VEGAS only so far)
 
 One row per title. Columns: `track_index`, `track_name`, `start_s`, `length_s`, `text` (`|` is a line break), `font`, `size_pt`, `bold`,
-`scale`, `x`, `y` (0 to 1, y counted from the bottom), `color_rgba`, `outline`, `outline_rgba`, `shadow`, `background_rgba` (colours 0 to 1).
+`scale`, `x`, `y` (0 to 1, y counted from the bottom), `color_rgba`, `outline`, `outline_rgba`, `shadow`, `background_rgba` (colours 0 to 1),
+`screen_x`, `screen_y`, `screen_scale`, `rotation_deg` (where the title really is after Pan/Crop and Track Motion; `screen_scale` multiplies `size_pt`).
 
 Then map each project to its finished video in `style/timelines/map.json`:
 `{"MyTrip2024": "my_trip_2024"}` where the right side is the video's file name in `style/videos/` without extension.

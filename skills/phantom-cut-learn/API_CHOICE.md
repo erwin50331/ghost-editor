@@ -1,7 +1,7 @@
 # Asking the user: API, or let the assistant look?
 
 You read this, not the user. Ask once, before `init_style.py`, and wait for the answer. Many creators have never heard of an API:
-explain it in their language, in a few sentences, without jargon. The choice is theirs; do not push either one.
+explain it in their language, in a few sentences, without jargon (say "one big picture with twelve small ones", not "contact sheet"). The choice is theirs; do not push either one.
 
 ## What to say
 
@@ -25,7 +25,7 @@ explain it in their language, in a few sentences, without jargon. The choice is 
    | Claude Max / Ultra | US$100 / US$200 (Pro: none) | claude.ai > Settings > Billing > API credits ([details](https://platform.claude.com/docs/en/about-claude/api-credits-for-subscribers)) |
    | Claude Team | US$20 or 100 per seat, pooled, at most US$500 | Organization settings > Billing |
    | ChatGPT Pro | US$100, 200 or 500, depending on the tier (Plus and Go: none) | ChatGPT > Settings > Billing ([details](https://help.openai.com/en/articles/20001626-api-credits-benefit-for-eligible-chatgpt-subscriptions)) |
-   | Google AI Pro / Ultra | monthly Google Cloud credit, amount depends on the plan; needs a billing account and a small prepayment | Google AI Studio ([details](https://blog.google/innovation-and-ai/technology/developers-tools/google-cloud-credits-gdp-ai-studio/)) |
+   | Google AI Pro / Ultra | US$10 / US$100 as Google Cloud credit; needs a Google Cloud billing account with a payment card and at least US$5 paid in first | Google AI Studio, credit notice in the left menu ([details](https://blog.google/innovation-and-ai/technology/developers-tools/google-cloud-credits-gdp-ai-studio/)) |
 
    Claude's and ChatGPT's credit must be claimed once, starts after 7 days on the plan and does not carry over to the next month.
 4. **Recommend one, with the reason, and ask.** Plan with credit: the API, because the credit covers it. No credit and only

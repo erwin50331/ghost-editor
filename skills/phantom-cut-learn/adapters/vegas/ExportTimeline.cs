@@ -69,10 +69,19 @@ public class EntryPoint
     static string Loc(OFXEffect fx, bool y) { OFXDouble2DParameter p = fx.FindParameterByName("Location") as OFXDouble2DParameter; return p == null ? "" : F(y ? p.Value.Y : p.Value.X); }
 
     // Name of the font the text uses. Chinese, Japanese and Korean names are written as \'xx bytes or \uN characters.
-    static string FontName(string rtf)
+    static string FontName(string rtf, string plain)
     {
-        Match body = Regex.Match(rtf, @"\\f(\d+)(?:\\[a-z]+-?\d*)*?\\fs\d+");
-        int at = rtf.IndexOf(@"{\f" + (body.Success ? body.Groups[1].Value : "0") + @"\", StringComparison.Ordinal);
+        // fonts in the order the text uses them; Chinese, Japanese or Korean words that start with a digit or a Latin letter
+        // begin in another font, so there the first font made for these scripts counts
+        string number = null, cjk = null;
+        foreach (Match m in Regex.Matches(rtf, @"(?<!\{)\\f(\d+)(?![0-9a-z])"))
+        {
+            string n = m.Groups[1].Value;
+            if (number == null) number = n;
+            if (cjk == null && Regex.IsMatch(rtf, @"\{\\f" + n + @"(?:\\[a-z]+-?\d* ?)*?\\fcharset(?:128|129|134|136)(?!\d)")) cjk = n;
+        }
+        if (cjk != null && Regex.IsMatch(plain, @"[\u2E80-\u9FFF\uAC00-\uD7AF\uF900-\uFAFF]")) number = cjk;
+        int at = rtf.IndexOf(@"{\f" + (number ?? "0") + @"\", StringComparison.Ordinal);
         if (at < 0) at = rtf.IndexOf(@"{\f0", StringComparison.Ordinal);
         if (at < 0) return "";
         int codepage = 1252, skip = 0, depth = 0;
@@ -117,6 +126,44 @@ public class EntryPoint
         bytes.Clear();
     }
 
+    // Where the text really is in the finished picture: its own position, moved by the event's Pan/Crop and by Track Motion
+    // (first keyframe). screen_scale multiplies size_pt.
+    static string OnScreen(TrackEvent e, OFXEffect fx)
+    {
+        try
+        {
+            OFXDouble2DParameter p = fx.FindParameterByName("Location") as OFXDouble2DParameter;
+            VideoEvent ve = e as VideoEvent;
+            if (p == null || ve == null) return ",,,";
+            double pw = ve.Project.Video.Width, ph = ve.Project.Video.Height, w = pw, h = ph;
+            VideoStream vs = ve.ActiveTake.MediaStream as VideoStream;
+            if (vs != null && vs.Width > 0 && vs.Height > 0) { w = vs.Width; h = vs.Height; }
+            double x = p.Value.X, y = p.Value.Y, scale = 1, turn = 0;
+            if (ve.VideoMotion.Keyframes.Count > 0)
+            {
+                VideoMotionKeyframe k = ve.VideoMotion.Keyframes[0];
+                double ax = k.TopRight.X - k.TopLeft.X, ay = k.TopRight.Y - k.TopLeft.Y;      // the crop frame's own axes, y down
+                double bx = k.BottomLeft.X - k.TopLeft.X, by = k.BottomLeft.Y - k.TopLeft.Y;
+                double dx = x * w - k.TopLeft.X, dy = (1 - y) * h - k.TopLeft.Y;
+                double aa = ax * ax + ay * ay, bb = bx * bx + by * by;
+                if (aa > 0 && bb > 0)
+                {
+                    x = (dx * ax + dy * ay) / aa; y = 1 - (dx * bx + dy * by) / bb;
+                    scale = h / Math.Sqrt(bb); turn = k.Rotation * 180 / Math.PI;
+                }
+            }
+            VideoTrack vt = ve.Track as VideoTrack;
+            if (vt != null && vt.TrackMotion.MotionKeyframes.Count > 0)
+            {
+                TrackMotionKeyframe m = vt.TrackMotion.MotionKeyframes[0];
+                x = 0.5 + (x - 0.5) * m.Width / pw + m.PositionX / pw; y = 0.5 + (y - 0.5) * m.Height / ph + m.PositionY / ph;
+                scale *= m.Height / ph;
+            }
+            return F(x) + "," + F(y) + "," + F(scale) + "," + F(turn);
+        }
+        catch { return ",,,"; }
+    }
+
     static string TextRow(Track t, TrackEvent e, OFXEffect fx)
     {
         string rtf = ((OFXStringParameter)fx.FindParameterByName("Text")).Value ?? "";
@@ -126,10 +173,10 @@ public class EntryPoint
         try { using (RichTextBox box = new RichTextBox()) { box.Rtf = rtf; plain = box.Text.Replace("\r", "").Replace("\n", "|"); } }
         catch { plain = rtf; }
         return string.Join(",", new string[] {
-            t.Index.ToString(), Q(t.Name), S(e.Start), S(e.Length), Q(plain), Q(FontName(rtf)),
+            t.Index.ToString(), Q(t.Name), S(e.Start), S(e.Length), Q(plain), Q(FontName(rtf, plain)),
             half == "" ? "" : F(double.Parse(half, CultureInfo.InvariantCulture) / 2), Regex.IsMatch(rtf, @"\\b(?![a-z0-9])").ToString(),
             Num(fx, "Scale"), Loc(fx, false), Loc(fx, true), Q(Col(fx, "TextColor")), Num(fx, "OutlineWidth"), Q(Col(fx, "OutlineColor")),
-            Bool(fx, "ShadowEnable"), Q(Col(fx, "Background")) });
+            Bool(fx, "ShadowEnable"), Q(Col(fx, "Background")), OnScreen(e, fx) });
     }
 
     // ---------- export ----------
@@ -148,7 +195,7 @@ public class EntryPoint
                 StringBuilder env = new StringBuilder();
                 env.AppendLine("track_index,track_name,envelope,time_s,value");
                 StringBuilder txt = new StringBuilder();
-                txt.AppendLine("track_index,track_name,start_s,length_s,text,font,size_pt,bold,scale,x,y,color_rgba,outline,outline_rgba,shadow,background_rgba");
+                txt.AppendLine("track_index,track_name,start_s,length_s,text,font,size_pt,bold,scale,x,y,color_rgba,outline,outline_rgba,shadow,background_rgba,screen_x,screen_y,screen_scale,rotation_deg");
                 foreach (Track t in proj.Tracks)
                 {
                     string kind = t.IsAudio() ? "audio" : "video";

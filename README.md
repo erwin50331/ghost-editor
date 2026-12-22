@@ -42,7 +42,7 @@
    | Claude Code | `~/.claude/skills/` | `%USERPROFILE%\.claude\skills\` |
    | Codex、Gemini CLI、GitHub Copilot、Cursor、Antigravity | `~/.agents/skills/` | `%USERPROFILE%\.agents\skills\` |
 
-4. **確認裝好了**：執行 `python ~/.claude/skills/phantom-cut-learn/scripts/check_setup.py`（路徑換成你放的位置），會列出缺什麼、怎麼補。然後重開 AI，問它：「你有 phantom-cut-learn 這個 skill 嗎？」如果沒有，直接請它讀那個資料夾裡的 `SKILL.md`，照著做。
+4. **確認裝好了**：執行 `python ~/.claude/skills/phantom-cut-learn/scripts/check_setup.py`（Windows PowerShell：`python "$HOME\.agents\skills\phantom-cut-learn\scripts\check_setup.py"`；路徑換成你放的位置），會列出缺什麼、怎麼補。然後完全關閉 AI 再打開，開一個新對話，問它：「你有 phantom-cut-learn 這個 skill 嗎？」如果沒有，直接請它讀那個資料夾裡的 `SKILL.md`，照著做。
 
 **開始**
 

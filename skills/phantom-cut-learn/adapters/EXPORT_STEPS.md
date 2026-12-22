@@ -27,7 +27,7 @@ mean. Your job is to turn this into one easy task at a time, in their language.
 
 | File the user has | Program | You need | Converter |
 |---|---|---|---|
-| `.veg` | VEGAS Pro | two CSV files, written directly by the script | none |
+| `.veg` | VEGAS Pro | three CSV files, written directly by the script | none |
 | `.fcpbundle` (a library), `.fcpproject` | Final Cut Pro (Mac) | `.fcpxml` or `.fcpxmld` | `fcpxml/fcpxml_to_csv.py` |
 | `.drp`, `.dra`, or "it's inside Resolve, I have no file" | DaVinci Resolve | `.fcpxml` | `fcpxml/fcpxml_to_csv.py` |
 | `.prproj` | Premiere Pro | `.xml` | `premiere/premiere_xml_to_csv.py` |

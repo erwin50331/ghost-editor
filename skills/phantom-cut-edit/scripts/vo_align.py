@@ -27,6 +27,7 @@ partly matched lines are listed for a check by ear. Subtitles start on the first
 import os, re, sys, json, argparse, difflib, subprocess
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import clips as C
+import speech
 
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
@@ -92,12 +93,8 @@ def duration(p):
     return float(out or 0)
 
 
-def transcribe(model, p, language):
-    import numpy as np                                   # decode with ffmpeg: works for any format ffmpeg reads
-    pcm = subprocess.run(["ffmpeg", "-v", "error", "-i", p, "-ac", "1", "-ar", "16000", "-f", "f32le", "-"],
-                         capture_output=True).stdout
-    segs, _ = model.transcribe(np.frombuffer(pcm, np.float32), language=language, vad_filter=True, word_timestamps=True,
-                               condition_on_previous_text=False)
+def transcribe(listen, p, language):
+    segs = listen(p, language=language, condition_on_previous_text=False)
     words, rows = [], []
     for s in segs:
         ws = [{"w": w.word, "a": round(w.start, 3), "b": round(w.end, 3)} for w in (s.words or [])]
@@ -162,7 +159,7 @@ def main():
         sys.exit("the script has no lines")
 
     ids = C.assign(os.path.join(ep, "01_inventory"), a.vo)
-    model = None
+    listen = speech.Transcriber(a.whisper_model)
     all_words, placed, t = [], [], 0.0
     for vo in a.vo:
         vo = os.path.abspath(vo)
@@ -171,19 +168,10 @@ def main():
         if os.path.exists(wp):
             words = json.load(open(wp, encoding="utf-8"))
         else:
-            if model is None:
-                try:
-                    from faster_whisper import WhisperModel
-                except ImportError:
-                    sys.exit("faster-whisper is needed: pip install faster-whisper")
-                model = WhisperModel(a.whisper_model, device="auto", compute_type="auto")
+            if not speech.available():
+                sys.exit(speech.HINT)
             print("transcribing", vo, flush=True)
-            try:
-                words, rows = transcribe(model, vo, a.language)
-            except RuntimeError as e:                    # GPU libraries missing: fall back to the CPU
-                print(f"GPU transcription failed ({e}); retrying on the CPU, which is slower", flush=True)
-                model = WhisperModel(a.whisper_model, device="cpu", compute_type="int8")
-                words, rows = transcribe(model, vo, a.language)
+            words, rows = transcribe(listen, vo, a.language)
             json.dump(words, open(wp, "w", encoding="utf-8"), ensure_ascii=False)
             json.dump(rows, open(os.path.join(td, stem + ".json"), "w", encoding="utf-8"), ensure_ascii=False, indent=0)
         d = duration(vo)

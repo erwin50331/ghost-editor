@@ -12,11 +12,12 @@ Writes <episode>/01_inventory/inventory.csv, one row per file, sorted by recordi
 Clip ids are unique even when two cards contain the same file name (see clips.py).
 Original files are only read. Nothing is moved, renamed or deleted.
 """
-import os, re, sys, csv, json, argparse, subprocess, importlib.util
+import os, re, sys, csv, json, argparse, subprocess
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import clips as C
+import speech
 try:
     sys.stdout.reconfigure(encoding="utf-8")
 except Exception:
@@ -72,10 +73,10 @@ def contact_sheet(p, dur, out):
                    stdin=subprocess.DEVNULL)
 
 
-def transcribe(model, p, out):
+def transcribe(listen, p, out):
     if os.path.exists(out):
         return
-    segs, _ = model.transcribe(p, vad_filter=True, word_timestamps=True)
+    segs = listen(p)
     rows = [{"a": round(s.words[0].start if s.words else s.start, 2), "b": round(s.words[-1].end if s.words else s.end, 2),
              "t": s.text.strip(),
              "w": [{"a": round(w.start, 2), "b": round(w.end, 2), "w": w.word} for w in (s.words or [])]} for s in segs]
@@ -89,7 +90,7 @@ def main():
     ap.add_argument("--whisper-model", default="large-v3")
     ap.add_argument("--only", default="", help="comma separated clip ids or file names, for --thumbs and --transcribe")
     a = ap.parse_args()
-    if a.transcribe and importlib.util.find_spec("faster_whisper") is None:
+    if a.transcribe and not speech.available():
         sys.exit("--transcribe needs a package that is not installed yet: pip install faster-whisper\n"
                  "Nothing was done. Install it and run the same command again, or leave out --transcribe.")
     inv = os.path.join(a.episode, "01_inventory"); os.makedirs(inv, exist_ok=True)
@@ -141,13 +142,12 @@ def main():
                           [r for r in chosen if r["kind"] == "video"]))
         print("contact sheets in", td)
     if a.transcribe:
-        from faster_whisper import WhisperModel
-        model = WhisperModel(a.whisper_model, device="auto", compute_type="auto")
+        listen = speech.Transcriber(a.whisper_model)
         td = os.path.join(inv, "transcripts"); os.makedirs(td, exist_ok=True)
         for r in chosen:
             if r["kind"] in ("video", "audio"):
                 print("transcribing", r["file"], flush=True)
-                transcribe(model, r["path"], os.path.join(td, r["clip"] + ".json"))
+                transcribe(listen, r["path"], os.path.join(td, r["clip"] + ".json"))
 
 
 if __name__ == "__main__":

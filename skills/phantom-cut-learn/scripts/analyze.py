@@ -29,8 +29,9 @@ def duration(p):
 def cuts_and_regular_frames(p, outdir, every, width):
     fdir = os.path.join(outdir, "frames"); os.makedirs(fdir, exist_ok=True)
     meta = os.path.join(outdir, "scenes.txt").replace("\\", "/").replace(":", "\\:")
+    # round=up: frame n is the picture at n * every. The default would show the picture half an interval later than its label.
     fc = (f"[0:v]split=2[a][b];[a]scale=480:-2,select='gt(scene,{SCENE_THR})',metadata=print:file='{meta}',nullsink;"
-          f"[b]fps=1/{every},scale={width}:-2[o]")
+          f"[b]fps=1/{every}:round=up,scale={width}:-2[o]")
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", p, "-an", "-filter_complex", fc,
                     "-map", "[o]", "-q:v", "4", os.path.join(fdir, "reg_%05d.jpg")], check=True)
     txt = open(os.path.join(outdir, "scenes.txt")).read() if os.path.exists(os.path.join(outdir, "scenes.txt")) else ""
