@@ -1,6 +1,6 @@
 ---
 name: phantom-cut-learn
-description: Learn a creator's own editing style from their past finished videos and their own editing project files, and write a style guide an AI editor can follow. Use when the user wants an AI to learn how they edit, build a personal editing style guide, or analyze the music, pacing, text and sound effects of their own old projects. Works with any genre. Best with the user's own editing project files; also works from finished videos alone, or from an interview when they have no old videos or want a new style.
+description: Learn a creator's own editing style from their past finished videos and their own editing project files, and write a style guide an AI editor can follow. Use when the user wants an AI to learn how they edit, build a personal editing style guide, or analyze the music, pacing, text and sound effects of their own old projects. Works with any genre and editing software. Requires finished videos the user edited themselves and their own project files; not for beginners without finished work.
 ---
 
 # Phantom Cut: learn
@@ -23,27 +23,16 @@ Before touching any video, ask:
   and do not hand anything to `phantom-cut-edit`. Explain why in one sentence: this toolkit is for
   continuing your own style, not copying someone else's.
 
-## Choose the route
+### Project files are required
+This toolkit is for people who have already edited and finished videos of their own. The editing project file is what shows
+that: only the person who cut the video has it. So ask for **both**, for every video to learn from:
+- the finished video, and
+- its own editing project file (`.veg`, `.prproj`, `.fcpbundle`, `.drp`, a CapCut draft folder, ...).
 
-| The user has | Route |
-|---|---|
-| their old videos and the editing project files | full workflow, steps 1-6 |
-| their old videos, project files lost | same, skip step 4; the music chapter is guesswork, say so and mark it [inferred] |
-| no old videos, or they want a style different from the old ones | **interview** (below); no analysis, no API cost |
-
-Routes combine: learn from the old videos, then ask what they want to keep, drop and try.
-
-### Interview
-Ask in one message, in their language, and accept short answers. "No idea" is fine: offer two or three concrete options.
-1. What do you make, and for whom? What should viewers feel?
-2. How do you work, from raw footage to finished video? What comes first: music, script, story?
-3. Pace, and talking versus pictures versus music: what is right for you?
-4. Text, music and sound: what do you like, and what do you never want to see or hear?
-5. Which editing software, and which fonts, colours or logo do you already use?
-6. Any videos (yours or others') with something you like? Which part exactly? (Others' videos: note the general technique only.)
-
-Run step 1, then write `style/style_guide.md` from `templates/style_guide_template.md`, marking lines [creator said] or
-[suggestion]. Leave chapters empty rather than inventing taste or numbers. Go through it together; it fills up as they edit.
+Leave out any video that has no project file. If there is none at all, do not write a style guide and do not build one from an
+interview: say in one or two friendly sentences that the toolkit learns from work they have edited themselves, and that they are
+welcome back once they have a finished video and its project. If the file exists but its program cannot export a
+timeline, carry on and mark the music chapter [inferred].
 
 ## What you need
 

@@ -22,13 +22,13 @@ About page: https://phantom-cut-skills.pages.dev/
 
 | skill | what it does | how often |
 |---|---|---|
-| [`phantom-cut-learn`](skills/phantom-cut-learn/SKILL.md) | Turns your own old videos and editing project files into a written style guide; no old videos, or want a new style? It interviews you instead | once, then change it any time |
+| [`phantom-cut-learn`](skills/phantom-cut-learn/SKILL.md) | Turns your own old videos and editing project files into a written style guide | once, then change it any time |
 | [`phantom-cut-edit`](skills/phantom-cut-edit/SKILL.md) | Edits section by section, following that guide, and ends with a timeline in your editing software; can cut Shorts once the long video is done ([rules](skills/phantom-cut-edit/rules/shorts.md)) | every episode |
 
 ## 🚀 Getting started
 
 1. Download this repository and put the two folders in `skills/` where your AI loads skills (Claude Code: `~/.claude/skills/`).
-2. Tell your AI: "I want you to learn my editing style." It first asks whether the videos are yours, then walks you through the steps. No old videos? Say "build my style guide by asking me questions."
+2. Tell your AI: "I want you to learn my editing style." It first asks whether the videos are yours, then walks you through the steps.
 3. When the guide is done, start an episode: "Edit this episode in my style."
 
 [`examples/`](examples/) holds one real style guide, for a travel vlog, as an **example only**. Yours must come from your own
@@ -36,6 +36,7 @@ videos; a different genre (say, a true-crime documentary) will look very differe
 
 ## 📋 What you need
 
+- **Finished videos you edited yourself, and their editing project files.** You need both. This toolkit is for creators who already have work of their own, not for people who have not edited a video yet.
 - **An AI assistant that can read and write files and run commands on your computer.** Tested with Claude Code;
   Codex, Gemini CLI, GitHub Copilot and Cursor should work but are not tested.
 - **An AI plan of US$100 a month or more is recommended.** This 32-minute episode was edited on Claude Max. A US$20 plan is only enough for very short videos; a long one will burn through a week's usage limit quickly.
@@ -134,7 +135,7 @@ style/                                    <episode>/
 
 **Why does it need your project files?**
 An AI watching a finished video cannot tell which song is playing, where in the song it starts, or how loud it is. Your project file records all of that. Some programs have to export a file before the AI can read it. You don't need to work out how: the AI sees which program you use and walks you through it.
-It is also a safeguard: only the person who edited the videos has those files. If yours are gone it can still learn, but the music chapter is marked as a guess.
+It is also a safeguard: only the person who edited the videos has those files.
 
 **What if I use different editing software?**
 Choosing songs, ordering shots and timing subtitles don't depend on the editing software.

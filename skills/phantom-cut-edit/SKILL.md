@@ -15,9 +15,8 @@ Talk to the user in the language they write in. Plain tone, no hype.
 fixed. The style guide is where you start, not a limit: when the creator wants to try something new, help them do it. Examples in
 this toolkit come from one travel vlogger; never apply their taste to someone else.
 
-1. **The style guide must be the creator's own**: made with `phantom-cut-learn` from their videos or from an interview, or
-   written by them. If they have none, offer both ways (the interview takes one conversation and needs no old videos). If they
-   only have someone else's guide or want to pass as another creator, stop and explain that this toolkit is for their own style.
+1. **The style guide must be the creator's own**: made with `phantom-cut-learn` from their own finished videos and project
+   files. If they have none, start there. If they only have someone else's guide or want to pass as another creator, stop and explain that this toolkit is for their own style.
 2. Read the style guide, `00_instructions/creator_rules.md` and `rules/editing_rules.md`.
    Summarise the style in five lines or fewer and let the creator correct you.
 3. **Check the project and the folder, before anything else.** This skill needs both:

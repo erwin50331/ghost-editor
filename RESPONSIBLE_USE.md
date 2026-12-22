@@ -18,8 +18,8 @@ Phantom Cut 是讓創作者延續**自己的**風格，不是拿來複製別人�
 - `phantom-cut-learn` asks first whether the videos are yours or licensed. If not, it only writes general technique
   notes for learning, never a style guide or an imitation prompt, and nothing is passed to `phantom-cut-edit`.
   開工先問影片是不是你的；不是的話只做一般性的手法筆記，不產出風格指南或仿製用提示詞。
-- The music chapter needs your own editing project files. Someone else's YouTube links give only surface observations.
-  音樂那章需要你自己的剪輯專案檔；只有別人的 YouTube 連結，學到的只是表面。
+- Learning a style requires your own editing project files. Someone else's YouTube links give only surface observations.
+  學風格一定要有你自己的剪輯專案檔；只有別人的 YouTube 連結，學到的只是表面。
 - `phantom-cut-edit` only starts from the creator's own style guide.
   剪輯 skill 只從創作者自己的風格指南開始。
 

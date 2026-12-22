@@ -65,5 +65,5 @@ You cannot read `.fcpbundle`, `.drp` or `.prproj` directly. Do not try to unpack
 3. If it looks wrong or empty, the usual reasons are: the wrong sequence or an old version was exported, or the
    finished timeline is nested inside another one. Ask them to export the one the final video came from.
 4. Only VEGAS has been tested with real projects. For the others say so once, and check the first result carefully.
-5. If the user cannot export at all (no longer has the program, or the project will not open), carry on without it
-   and mark the music chapter of the guide as inferred.
+5. If the user has the project file but cannot export it (no longer has the program, or it will not open), carry on
+   and mark the music chapter of the guide as inferred. No project file at all: leave that video out (see SKILL.md, step 0).
