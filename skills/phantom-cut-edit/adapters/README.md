@@ -9,13 +9,14 @@ check MP4 so the AI can inspect the result itself.
 | VEGAS Pro 21 | C# script (`ScriptPortal.Vegas`), run with `vegas210.exe -SCRIPT:"file.cs"` | **tested**: `vegas/timeline_to_vegas.py` |
 | Final Cut Pro | Import the FCPXML from `fcpxml/timeline_to_fcpxml.py` (File > Import > XML) | written, validated against Apple's FCPXML 1.10 DTD; not yet imported in the app |
 | DaVinci Resolve | Same FCPXML (File > Import > Timeline). The scripting API (`MediaPool.AppendToTimeline`) could also be used | as above |
-| Premiere Pro | No adapter yet. Premiere does not read .fcpxml; it reads the older Final Cut Pro 7 XML (xmeml), or use ExtendScript/UXP (`track.overwriteClip`, `clip.inPoint`) | not tested |
-| CapCut / 剪映 | No public scripting API. Use the shot list CSV and the preview MP4 as a guide and place clips by hand | not tested |
+| Premiere Pro | No adapter yet. Premiere does not read .fcpxml; it reads the older Final Cut Pro 7 XML (xmeml), or use ExtendScript/UXP (`track.overwriteClip`, `clip.inPoint`). Until then use the shot list, as for CapCut | no adapter |
+| CapCut / 剪映 | No public scripting API. Place clips by hand from the shot list (`python scripts/shot_list.py <section json>` writes a CSV) and the preview MP4 | not tested |
 
 ## Writing an adapter
 1. Read the JSON; create tracks in order (top of the list = top of the timeline).
 2. Place `video`, `image`, `audio`, `music` events with `start`, `length`, `in`, `gain`, fades.
-3. Place `text` events with their resolved style (`text_styles[style]` + `overrides`).
+3. Place `text` events with their resolved style (`text_styles[style]` + `overrides`). Text size: `size_pct` is percent of the picture height; `size` is VEGAS points
+   (`text_height()` in `vegas/timeline_to_vegas.py` converts both).
 4. Apply volume envelopes, markers, regions.
 5. Save as a **new** project file; never overwrite.
 6. Render a small check MP4 to `06_check/` and write a log to `03_scripts/` (missing files, errors).

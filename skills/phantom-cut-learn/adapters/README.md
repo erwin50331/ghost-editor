@@ -35,6 +35,9 @@ Then map each project to its finished video in `style/timelines/map.json`:
 `{"MyTrip2024": "my_trip_2024"}` where the right side is the video's file name in `style/videos/` without extension.
 If the names are already the same you can skip the map.
 
+Songs whose files are gone are still listed (name, position, fades) when their track is recognisable as a music track.
+`music_cues.py` prints other long audio files so you can ask the creator whether they are songs (`--music-tracks`).
+
 ## Status
 
 | Editor | How to export | Status |

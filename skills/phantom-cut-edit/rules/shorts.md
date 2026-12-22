@@ -43,7 +43,8 @@ documentary).
 
 ## 2. General rules
 
-These held in every Short we made, whatever the subject.
+Defaults that held in the few Shorts we made. If the creator wants something else, do that. The exceptions are the privacy,
+rights and fact-checking points, which always apply.
 
 **Story**
 - Offer 2 or 3 candidate moments from the long video. For each, give one line on **why a stranger would watch it**.
@@ -76,14 +77,14 @@ These held in every Short we made, whatever the subject.
 - **Facts on screen are checked online first** (dates, names, places, numbers). Mark anything uncertain as such, or leave it out.
 
 **Sound**
-- If you use the long video's song: never cut and re-join it. It may start mid-song, timed so its swell lands on the
+- If you use the long video's song, by default play one continuous stretch. It may start mid-song, timed so its swell lands on the
   key moment; fade out over the last few seconds.
 - Duck music under speech. Set each shot's live sound to a target loudness; finish at about −14 LUFS integrated with a limiter.
 
 **Delivery**
 - Previews small enough to send in chat (under ~20 MB: 540×960 or 720×1280), with the shot list.
 - Each round changes only what the creator asked for; bump the version, keep the old ones.
-- Final: copy to a `_Final` file, make two covers (A and B, attached in that order), write the title and description,
+- Final: copy to a `_Final` file, offer covers (two by default) and a title and description in the creator's own voice,
   and link the long video as the Short's related video.
 - Space Shorts a day or more apart and post when the creator's audience is online (check the platform's analytics).
 

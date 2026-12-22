@@ -1,0 +1,10 @@
+{
+ "_comment": "How strict check_timeline.py is for this creator: block, warn or off. Change a line when the creator says so.",
+ "subtitle_early": "block",
+ "sentence_cut": "block",
+ "song_jump": "warn",
+ "song_speed": "warn",
+ "cards_apart": "off",
+ "sfx_repeat": "off",
+ "black_gap": "warn"
+}

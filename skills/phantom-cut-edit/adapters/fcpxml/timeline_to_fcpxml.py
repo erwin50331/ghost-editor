@@ -25,9 +25,8 @@ if hasattr(sys.stdout, "reconfigure"):
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "vegas"))
-from timeline_to_vegas import DEFAULT_STYLE  # same text defaults for every editor
+from timeline_to_vegas import DEFAULT_STYLE, text_height  # same text defaults for every editor
 
-PX_PER_PT_720 = 1.79          # measured in VEGAS: 1 pt = 1.79 px at 720p in a 4K project (see preview.py)
 BASIC_TITLE = (".../Titles.localized/Bumper:Opener.localized/Basic Title.localized/Basic Title.moti")
 POSITION_KEY = "9999/999166631/999166633/1/100/101"
 IMAGE_EXT = (".jpg", ".jpeg", ".png", ".tif", ".tiff", ".bmp", ".webp", ".heic")
@@ -273,8 +272,7 @@ def clip_xml(tl, e, ln, track, env, asset, T, W, H):
     off, dur = T(e["start"]), T(e["length"])
     if kind == "text":
         st = resolve_style(tl, e)
-        px = float(st["size"]) * PX_PER_PT_720 * (2160 / H) * (H / 720)        # pixels at project height
-        size = px * 1080 / H                                                    # Basic Title sizes are 1080p-based
+        size = text_height(st, H) * 1080                                                    # Basic Title sizes are 1080p-based
         dx = (float(st["x"]) - 0.5) * 1080 * W / H
         dy = (float(st["y"]) - 0.5) * 1080
         attrs = [f'font={quoteattr(st["font"])}', f'fontSize="{size:.1f}"',
@@ -323,7 +321,8 @@ def clip_xml(tl, e, ln, track, env, asset, T, W, H):
         blend = opacity_xml(float(e.get("fade_in", 0) or 0), float(e.get("fade_out", 0) or 0), e["length"], src_T, src_start)
         inner = timemap + blend
     else:
-        r = "music" if kind == "music" else ("effects" if any(k in e["track"].lower() for k in ("sfx", "effect", "音效")) else "dialogue")
+        sfx = track.get("role") == "sfx" or any(k in e["track"].lower() for k in ("sfx", "effect", "音效"))
+        r = "music" if kind == "music" else ("effects" if sfx else "dialogue")
         role = (' srcEnable="audio"' if d["video"] else "") + f' audioRole="{r}"'
         inner = timemap + volume_xml(tl, e, track, env, src_start, speed, T, src_T)
     return (f'<asset-clip ref="{d["id"]}" lane="{ln}" offset="{off}" duration="{dur}" start="{src_T(src_start)}"'

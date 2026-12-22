@@ -57,6 +57,8 @@ def profiles(sd, cfg):
         out = path(sd, "profiles", v["id"] + ".md")
         if os.path.exists(out):
             continue
+        if not notes_of(sd, v["id"]):
+            print(f"profile {v['id']}: no segment notes yet, do step 3 first"); continue
         content = [{"type": "text", "text": f"Video: {v['title']}\nStats: {stats_line(stats_of(v))}\n\nTimeline chart:"},
                    image_block(os.path.join(v["work"], "timeline.png"), "image/png"),
                    {"type": "text", "text": "Segment observations:\n\n" + notes_of(sd, v["id"])}]
@@ -72,6 +74,8 @@ def music(sd, cfg):
         out = path(sd, "music", vid + "_music.md")
         if os.path.exists(out) or vid not in titles:
             continue
+        if not d["music_cues"]:
+            print(f"music {vid}: no music cues in the project data, skipped"); continue
         st = stats_of(titles[vid]); cuts = st["cuts"]
         near = lambda t: round(min(abs(t - x) for x in cuts), 2) if cuts else None
         for q in d["music_cues"]:
@@ -95,17 +99,18 @@ def guide(sd, cfg):
         part = f"# {v['title']}\nStats: {stats_line(stats_of(v))}\n\n## Picture profile\n" + \
                open(path(sd, "profiles", v["id"] + ".md"), encoding="utf-8").read()
         mp = path(sd, "music", v["id"] + "_music.md")
+        d = cues.get(v["id"], {})
+        sfx = "\n".join(f"  {x['t']:.1f}s [{x['track']}] {x['name']}" for x in d.get("sfx_candidates", []))
         if os.path.exists(mp):
-            d = cues.get(v["id"], {})
             sheet = "\n".join(f"  {q['video_start']:.0f}-{q['video_end']:.0f}s {q['artist']} - {q['title']} "
-                              f"(song {q['song_in']:.0f}-{q['song_out']:.0f}/{q['song_duration']:.0f}s, fade "
+                              f"(song {q['song_in']:.0f}-{q['song_out']:.0f}/{q['song_duration'] or '?'}s, fade "
                               f"{q['fade_in']:.1f}/{q['fade_out']:.1f}, gap {q['gap_or_overlap_from_prev_s']}, "
                               f"note: {q['editor_note_in_filename']})" for q in d.get("music_cues", []))
-            sfx = "\n".join(f"  {x['t']:.1f}s [{x['track']}] {x['name']}" for x in d.get("sfx_candidates", []))
             part += f"\n\n## Music cue sheet\n{sheet}\n\n## Music analysis\n" + open(mp, encoding="utf-8").read()
-            part += f"\n\n## Sound-effect events ({len(d.get('sfx_candidates', []))})\n{sfx}"
         else:
             part += "\n\n(No project-file music data for this video: music chapter must be marked [inferred].)"
+        if sfx:
+            part += f"\n\n## Sound-effect events ({len(d['sfx_candidates'])})\n{sfx}"
         parts.append(part)
     save(out, ask(sd, cfg, "style guide", fill(prompt("style_guide"), cfg), [{"type": "text", "text": "\n\n".join(parts)}], 48000, out=out))
 

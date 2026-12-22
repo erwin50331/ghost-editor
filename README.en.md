@@ -12,18 +12,60 @@ About page: https://phantom-cut-skills.pages.dev/
 
 - **Learns your style**: the AI watches your old videos, reads your editing project files and writes a style guide that is yours alone.
 - **Edits your next episode in that style**: it picks songs, builds shot lists, times the subtitles and renders previews, section by section, until you approve.
-- **Builds the timeline for you**: once a section is approved, one command lays it out in your editing software.
+- **Builds the timeline for you**: once a section is approved, one command lays it out in VEGAS. Final Cut and DaVinci get an import file (not yet tried in the apps); for other software you get a shot list to place by hand.
 - **Cuts Shorts from the finished video**: asks what style you want, re-cuts vertical Shorts from the original footage, times subtitles to the voice, and drafts the cover and title too. Works for any genre.
-- **Free**, and not tied to any AI company or editing software.
+- **Free**, and not tied to any AI company.
 
-You direct. The AI edits.
+**You direct. The AI edits.** What you say now always comes first; the style guide is only a starting point. Want to try something you have never done? Just say so. Habits from my own vlogs are marked as examples and are not applied to you.
 
 ## 🧰 Two skills
 
 | skill | what it does | how often |
 |---|---|---|
-| [`phantom-cut-learn`](skills/phantom-cut-learn/SKILL.md) | Turns your own old videos and editing project files into a written style guide | once |
+| [`phantom-cut-learn`](skills/phantom-cut-learn/SKILL.md) | Turns your own old videos and editing project files into a written style guide; no old videos, or want a new style? It interviews you instead | once, then change it any time |
 | [`phantom-cut-edit`](skills/phantom-cut-edit/SKILL.md) | Edits section by section, following that guide, and ends with a timeline in your editing software; can cut Shorts once the long video is done ([rules](skills/phantom-cut-edit/rules/shorts.md)) | every episode |
+
+## 🚀 Getting started
+
+1. Download this repository and put the two folders in `skills/` where your AI loads skills (Claude Code: `~/.claude/skills/`).
+2. Tell your AI: "I want you to learn my editing style." It first asks whether the videos are yours, then walks you through the steps. No old videos? Say "build my style guide by asking me questions."
+3. When the guide is done, start an episode: "Edit this episode in my style."
+
+[`examples/`](examples/) holds one real style guide, for a travel vlog, as an **example only**. Yours must come from your own
+videos; a different genre (say, a true-crime documentary) will look very different.
+
+## 📋 What you need
+
+- **An AI assistant that can read and write files and run commands on your computer.** Tested with Claude Code;
+  Codex, Gemini CLI, GitHub Copilot and Cursor should work but are not tested.
+- **An AI plan of US$100 a month or more is recommended.** This 32-minute episode was edited on Claude Max. A US$20 plan is only enough for very short videos; a long one will burn through a week's usage limit quickly.
+- **Open a dedicated project for each episode, and give it its own folder.** In Claude, create a Project; other AIs have their own version. Then connect the episode's folder to it (with tools such as Claude Code or Codex, just open them in that folder).
+  - The AI must be able to read and write in that folder to log footage and write shot lists and scripts.
+  - The episode's conversations, memory and files stay in one place, a new conversation can pick up where the last one left off, and at the end you can add up how many tokens the episode used.
+  - Give the style-learning work its own project and folder as well. The AI checks both before it starts.
+- **Python 3.10+ and ffmpeg** (old or new; tested with 6.1), plus `pip install numpy librosa matplotlib` (`faster-whisper` for transcripts).
+- **An AI that can read images, for the learning step.** Any provider works: use an API key from Anthropic, OpenAI, Google Gemini or any OpenAI-compatible service, or skip the API and let the AI assistant you already use read the frames itself on its own plan. With Claude, six videos cost about US$21 in API fees. For which tier to choose and how many old videos to use, see [docs/cost.md](docs/cost.md#english-summary).
+
+## 🎵 Three questions before it starts
+
+The AI asks only the three things your style guide cannot tell it:
+
+1. **Purpose and audience**: what is this episode for, and who is it for?
+2. **Tone**: funny, warm, serious, tense, or a mix?
+3. **Sensitive content**: any people or details to blur, leave out or handle carefully?
+
+Everything else comes as defaults taken from your style guide, one line each: length, pacing, opening, music, subtitles, ending. Glance at the list and reply "OK", or change only what is wrong. It ends with one open question: anything you want to do differently this time?
+
+You also decide how strict the checks are. Early subtitles and clipped sentences are blocked by default; if that is how you like to cut, tell the AI and it turns the check off.
+
+One of those lines is the **working order**, with four options:
+
+1. **Music first**: find a song you love, then edit the footage to fit its length.
+2. **Script and voice-over first**: with your script and narration ready, the AI fits the footage to your voice, and the subtitles follow your script word for word.
+3. **Story first**: edit the story first, then find a song that fits.
+4. **None of these**: describe how you work in your own words, and the AI will follow.
+
+Shorts start the same way: the same three questions, and the rest as defaults to confirm.
 
 ## 🌍 A real example: "Oman Revisited"
 
@@ -92,9 +134,9 @@ style/                                    <episode>/
 
 **Why does it need your project files?**
 An AI watching a finished video cannot tell which song is playing, where in the song it starts, or how loud it is. Your project file records all of that. Some programs have to export a file before the AI can read it. You don't need to work out how: the AI sees which program you use and walks you through it.
-It is also a safeguard: only the person who edited the videos has those files.
+It is also a safeguard: only the person who edited the videos has those files. If yours are gone it can still learn, but the music chapter is marked as a guess.
 
-**Why isn't it tied to one editing app?**
+**What if I use different editing software?**
 Choosing songs, ordering shots and timing subtitles don't depend on the editing software.
 Everything goes through a neutral timeline JSON; only the last step is specific to the software.
 
@@ -102,48 +144,8 @@ Everything goes through a neutral timeline JSON; only the last step is specific 
 |---|---|
 | VEGAS Pro 21 | ✅ tested (C# script run with one command; use an Intel QSV render template on recent NVIDIA drivers) |
 | Final Cut Pro, DaVinci Resolve (macOS, Windows) | 🧪 adapter included, importing and exporting FCPXML. Checked against Apple's FCPXML 1.10 DTD, not yet imported in either app; see [notes](skills/phantom-cut-edit/adapters/fcpxml/NOTES.md) |
-| Premiere Pro | 🧪 learning your style: reads its XML export (File > Export > Final Cut Pro XML), tested on sample files only, not on a real project. Building the timeline: no adapter yet |
-| CapCut | ✋ no public scripting API; place clips by hand from the shot list |
-
-## 🎵 Three questions before it starts
-
-The AI asks only the three things your style guide cannot tell it:
-
-1. **Purpose and audience**: what is this episode for, and who is it for?
-2. **Tone**: funny, warm, serious, tense, or a mix?
-3. **Sensitive content**: any people or details to blur, leave out or handle carefully?
-
-Everything else comes as defaults taken from your style guide, one line each: length, pacing, opening, music, subtitles, ending. Glance at the list and reply "OK", or change only what is wrong.
-
-One of those lines is the **working order**, with four options:
-
-1. **Music first**: find a song you love, then edit the footage to fit its length.
-2. **Script and voice-over first**: with your script and narration ready, the AI fits the footage to your voice, and the subtitles follow your script word for word.
-3. **Story first**: edit the story first, then find a song that fits.
-4. **None of these**: describe how you work in your own words, and the AI will follow.
-
-Shorts start the same way: the same three questions, and the rest as defaults to confirm.
-
-## 📋 What you need
-
-- **An AI assistant that can read and write files and run commands on your computer.** Tested with Claude Code;
-  Codex, Gemini CLI, GitHub Copilot and Cursor should work but are not tested.
-- **An AI plan of US$100 a month or more is recommended.** This 32-minute episode was edited on Claude Max. A US$20 plan is only enough for very short videos; a long one will burn through a week's usage limit quickly.
-- **Open a dedicated project for each episode, and give it its own folder.** In Claude, create a Project; other AIs have their own version. Then connect the episode's folder to it (with tools such as Claude Code or Codex, just open them in that folder).
-  - The AI must be able to read and write in that folder to log footage and write shot lists and scripts.
-  - The episode's conversations, memory and files stay in one place, a new conversation can pick up where the last one left off, and at the end you can add up how many tokens the episode used.
-  - Give the style-learning work its own project and folder as well. The AI checks both before it starts.
-- **Python 3.10+ and ffmpeg**, plus `pip install numpy librosa matplotlib` (`faster-whisper` for transcripts).
-- **An AI that can read images, for the learning step.** Any provider works: use an API key from Anthropic, OpenAI, Google Gemini or any OpenAI-compatible service, or skip the API and let the AI assistant you already use read the frames itself on its own plan. With Claude, six videos cost about US$21 in API fees. For which tier to choose and how many old videos to use, see [docs/cost.md](docs/cost.md#english-summary).
-
-## 🚀 Getting started
-
-1. Download this repository and put the two folders in `skills/` where your AI loads skills (Claude Code: `~/.claude/skills/`).
-2. Tell your AI: "I want you to learn my editing style." It first asks whether the videos are yours, then walks you through the steps.
-3. When the guide is done, start an episode: "Edit this trip in my style."
-
-[`examples/`](examples/) holds one real style guide, for a travel vlog, as an **example only**. Yours must come from your own
-videos; a different genre (say, a true-crime documentary) will look very different.
+| Premiere Pro | 🧪 learning your style: reads its XML export (File > Export > Final Cut Pro XML), tested on sample files only, not on a real project. Building the timeline: no adapter yet; export a shot list (CSV) and place clips by hand |
+| CapCut | ✋ no public scripting API; export a shot list (CSV) and place clips by hand |
 
 ## 🤝 Responsible use
 

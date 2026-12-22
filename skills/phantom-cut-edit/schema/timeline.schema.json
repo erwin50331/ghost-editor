@@ -41,6 +41,7 @@
         "properties": {
           "name": {"type": "string"},
           "kind": {"enum": ["video", "audio"]},
+          "role": {"enum": ["dialogue", "narration", "live", "music", "sfx", "subtitles", "titles", "picture", "graphics"], "description": "What the track is for. Set it, so checks work whatever the track is called."},
           "gain": {"type": "number", "description": "Track volume multiplier, 1 = 0 dB, 2 = +6 dB."}
         }
       }
@@ -102,7 +103,8 @@
         "font": {"type": "string"},
         "fallback_font": {"type": "string", "description": "Used for characters the main font lacks."},
         "bold": {"type": "boolean"},
-        "size": {"type": "number", "description": "Point size as the editor shows it."},
+        "size": {"type": "number", "description": "Point size as VEGAS Titles & Text shows it. For any other editor use size_pct."},
+        "size_pct": {"type": "number", "description": "Text size in percent of the picture height; the same look in every editor. Wins over size. Measure it on a frame of an old video, or: point size shown in the old project / height that size is based on x 100 (Final Cut Basic Title: 1080)."},
         "color": {"type": "array", "items": {"type": "number"}, "description": "RGBA 0-1"},
         "outline": {"type": "number"},
         "outline_color": {"type": "array", "items": {"type": "number"}},

@@ -25,6 +25,8 @@ Script lines that are not in the recording (cut or re-worded while recording) ge
 partly matched lines are listed for a check by ear. Subtitles start on the first spoken word, never earlier. Needs faster-whisper (pip install faster-whisper) and ffmpeg.
 """
 import os, re, sys, json, argparse, difflib, subprocess
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import clips as C
 
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
@@ -159,11 +161,12 @@ def main():
     if not any(s["lines"] for s in sections):
         sys.exit("the script has no lines")
 
+    ids = C.assign(os.path.join(ep, "01_inventory"), a.vo)
     model = None
     all_words, placed, t = [], [], 0.0
     for vo in a.vo:
         vo = os.path.abspath(vo)
-        stem = os.path.splitext(os.path.basename(vo))[0]
+        stem = C.clip_id(ids, vo)
         wp = os.path.join(td, stem + ".words.json")
         if os.path.exists(wp):
             words = json.load(open(wp, encoding="utf-8"))
@@ -217,10 +220,10 @@ def main():
     tl = {"schema": "phantom-cut/timeline@1", "name": "vo_v1",
           "project": {"width": a.width, "height": a.height, "fps": a.fps},
           "output": {"folder": ep, "save_as": "vo_v1"},
-          "tracks": [{"name": "Subtitles", "kind": "video"}, {"name": "Titles", "kind": "video"},
-                     {"name": "Picture", "kind": "video"}, {"name": "Narration", "kind": "audio"},
-                     {"name": "Live sound", "kind": "audio"}, {"name": "SFX", "kind": "audio"},
-                     {"name": "Music", "kind": "audio"}],
+          "tracks": [{"name": "Subtitles", "kind": "video", "role": "subtitles"}, {"name": "Titles", "kind": "video", "role": "titles"},
+                     {"name": "Picture", "kind": "video", "role": "picture"}, {"name": "Narration", "kind": "audio", "role": "narration"},
+                     {"name": "Live sound", "kind": "audio", "role": "live"}, {"name": "SFX", "kind": "audio", "role": "sfx"},
+                     {"name": "Music", "kind": "audio", "role": "music"}],
           "text_styles": {}, "events": events,
           "markers": [{"t": s["start"], "name": s["title"]} for s in sections if s.get("title") and "start" in s]}
     json.dump(tl, open(os.path.join(sd, "vo_v1.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)

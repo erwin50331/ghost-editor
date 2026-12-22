@@ -20,6 +20,14 @@ DEFAULT_STYLE = {"font": "Arial", "fallback_font": "", "fallback_chars": "", "bo
                  "fade_in": 0, "fade_out": 0, "pop": False}
 
 
+PX_PER_PT = 1.79 * 2160 / 720     # measured: 1 VEGAS point is 5.37 px of the project's own height, at any project size
+
+
+def text_height(st, H):
+    """Text size as a fraction of the picture height. size_pct works in every editor; size is in VEGAS points."""
+    return st["size_pct"] / 100 if st.get("size_pct") else st["size"] * PX_PER_PT / H
+
+
 def cs(s):
     """C# verbatim string literal."""
     return '@"' + str(s).replace('"', '""') + '"'
@@ -47,7 +55,7 @@ def find_csc():
     return None
 
 
-def text_event(e, styles):
+def text_event(e, styles, H):
     st = dict(DEFAULT_STYLE); st.update(styles.get(e.get("style", ""), {})); st.update(e.get("overrides", {}))
     txt = e["text"]
     if st.get("fallback_font") and st.get("fallback_chars"):
@@ -56,7 +64,7 @@ def text_event(e, styles):
     fields = {
         "type": cs("text"), "track": cs(e["track"]), "text": cs(txt).replace("\u0001", '" + "\\u0001" + @"'),
         "label": cs(e.get("label", e["text"])), "font": cs(st["font"]), "fallback": cs(st.get("fallback_font") or ""),
-        "align": cs(st["align"]), "start": num(e["start"]), "length": num(e["length"]), "size": num(st["size"]),
+        "align": cs(st["align"]), "start": num(e["start"]), "length": num(e["length"]), "size": num(text_height(st, H) * H / PX_PER_PT),
         "outline": num(st["outline"]), "x": num(st["x"]), "y": num(st["y"]), "spacing": num(st["line_spacing"]),
         "fi": num(e.get("fade_in", st["fade_in"])), "fo": num(e.get("fade_out", st["fade_out"])),
         "bold": str(bool(st["bold"])).lower(), "shadow": str(bool(st["shadow"])).lower(), "pop": str(bool(st["pop"])).lower(),
@@ -86,7 +94,7 @@ def build(tl):
             raise SystemExit(f"event on unknown track {e['track']!r}: {e.get('label', '')}")
         if e["type"] in ("audio", "music") and e.get("gain", 1) > 1:
             warn.append(f"gain {e['gain']} > 1 on {e.get('label', e['file'])}: VEGAS event gain cannot go up; raise the track gain instead")
-        f = text_event(e, styles) if e["type"] == "text" else media_event(e)
+        f = text_event(e, styles, tl["project"]["height"]) if e["type"] == "text" else media_event(e)
         events.append("        new Ev { " + ", ".join(f"{k} = {v}" for k, v in f.items()) + " },")
     envs = [f"        new Env({cs(en['track'])}, {arr([p[0] for p in en['points']])}, {arr([p[1] for p in en['points']])}),"
             for en in tl.get("envelopes", [])]

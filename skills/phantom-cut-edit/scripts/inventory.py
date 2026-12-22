@@ -3,14 +3,18 @@
 python inventory.py <episode> <footage folder> [<more folders> ...] [--thumbs] [--transcribe]
 
 Writes <episode>/01_inventory/inventory.csv, one row per file, sorted by recording time:
-  date, time, file, duration, resolution, fps, the creator's own note in the file name, path
+  date, time, clip id, file, duration, resolution, fps, the creator's own note in the file name, path
 --thumbs       a contact sheet per video (9 frames) in 01_inventory/thumbs/, for looking before scoring
---transcribe   speech-to-text per file into 01_inventory/transcripts/<file>.json as [{"a","b","t"}]
-               (needs `pip install faster-whisper`; segment start times are often early, see check_timeline.py)
+--transcribe   speech-to-text per file into 01_inventory/transcripts/<clip>.json as [{"a","b","t","w"}]
+               ("w" = word times)
+               (needs `pip install faster-whisper`; start times are often early, see check_timeline.py)
+Clip ids are unique even when two cards contain the same file name (see clips.py).
 Original files are only read. Nothing is moved, renamed or deleted.
 """
 import os, re, sys, csv, json, argparse, subprocess
 from datetime import datetime, timezone
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import clips as C
 try:
     sys.stdout.reconfigure(encoding="utf-8")
 except Exception:
@@ -44,7 +48,7 @@ def rec_time(p, info):
 def note_from_name(name):
     """Camera names like GX014859_airport sells beer.MP4 -> 'airport sells beer'."""
     stem = os.path.splitext(name)[0]
-    parts = re.split(r"[_ ]", stem, 1)
+    parts = re.split(r"[_ ]", stem, maxsplit=1)
     return parts[1].strip() if len(parts) > 1 and re.match(r"^[A-Z]{2,4}_?\d{3,}$|^[A-Z]+\d{3,}$", parts[0]) else ""
 
 
@@ -61,7 +65,8 @@ def transcribe(model, p, out):
         return
     segs, _ = model.transcribe(p, vad_filter=True, word_timestamps=True)
     rows = [{"a": round(s.words[0].start if s.words else s.start, 2), "b": round(s.words[-1].end if s.words else s.end, 2),
-             "t": s.text.strip()} for s in segs]
+             "t": s.text.strip(),
+             "w": [{"a": round(w.start, 2), "b": round(w.end, 2), "w": w.word} for w in (s.words or [])]} for s in segs]
     json.dump(rows, open(out, "w", encoding="utf-8"), ensure_ascii=False, indent=0)
 
 
@@ -74,6 +79,8 @@ def main():
     inv = os.path.join(a.episode, "01_inventory"); os.makedirs(inv, exist_ok=True)
     rows = []
     for d in a.folders:
+        if not os.path.isdir(d):
+            sys.exit(f"folder not found: {d}")
         for root, _, files in os.walk(d):
             for f in files:
                 p = os.path.join(root, f)
@@ -89,6 +96,10 @@ def main():
                              "duration_s": round(dur, 2), "resolution": f"{v.get('width', '')}x{v.get('height', '')}" if v else "",
                              "fps": round(int(n) / int(dd), 3) if dd != "0" and n.isdigit() else "",
                              "note_in_name": note_from_name(f), "path": os.path.abspath(p)})
+    if not rows:
+        sys.exit("no video, photo or audio files found in: " + ", ".join(a.folders) + ". Check the path, or whether the drive is connected.")
+    ids = C.assign(inv, [r["path"] for r in rows])
+    rows = [dict(clip=C.clip_id(ids, r["path"]), **r) for r in rows]
     rows.sort(key=lambda r: (r["date"], r["time"], r["file"]))
     with open(os.path.join(inv, "inventory.csv"), "w", newline="", encoding="utf-8-sig") as fh:
         w = csv.DictWriter(fh, fieldnames=list(rows[0].keys())); w.writeheader(); w.writerows(rows)
@@ -97,12 +108,12 @@ def main():
     print(f"{len(rows)} files over {len(days)} days ({days[0]} .. {days[-1]}), {total / 60:.0f} min of video")
     ex = os.path.join(inv, "exclude.json")
     if not os.path.exists(ex):
-        json.dump([{"clip": "EXAMPLE", "in": 0, "out": 9999, "why": "someone asked not to be filmed"}], open(ex, "w", encoding="utf-8"), indent=1)
+        json.dump([{"clip": "EXAMPLE", "in": 0, "out": 9999, "only": "", "why": "someone asked not to be filmed"}], open(ex, "w", encoding="utf-8"), indent=1)
     if a.thumbs:
         td = os.path.join(inv, "thumbs"); os.makedirs(td, exist_ok=True)
         for r in rows:
             if r["kind"] == "video":
-                contact_sheet(r["path"], r["duration_s"], os.path.join(td, os.path.splitext(r["file"])[0] + ".jpg"))
+                contact_sheet(r["path"], r["duration_s"], os.path.join(td, r["clip"] + ".jpg"))
         print("contact sheets in", td)
     if a.transcribe:
         from faster_whisper import WhisperModel
@@ -111,7 +122,7 @@ def main():
         for r in rows:
             if r["kind"] in ("video", "audio"):
                 print("transcribing", r["file"], flush=True)
-                transcribe(model, r["path"], os.path.join(td, os.path.splitext(r["file"])[0] + ".json"))
+                transcribe(model, r["path"], os.path.join(td, r["clip"] + ".json"))
 
 
 if __name__ == "__main__":

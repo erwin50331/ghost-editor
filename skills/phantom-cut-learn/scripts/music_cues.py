@@ -6,7 +6,11 @@ analyzes each song with librosa (BPM, sections, loudest part) and writes:
   style/music/cues.json    per video: every music cue, sound-effect candidates, voice-over starts
   style/music/songs.json   per song: duration, BPM, sections, loudness curve
 
-python music_cues.py <style>
+Songs whose file is no longer in style/songs/ are kept with name, position and fades (no BPM or sections). They are
+recognised by their track: its name says music, or another cue on it is a known song. Other long audio files are listed
+as "unidentified_long_audio" (narration? a song?): ask the creator, then pass --music-tracks.
+
+python music_cues.py <style> [--music-tracks "A3,Background"]
 """
 import os, re, sys, csv, json
 import numpy as np
@@ -15,6 +19,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import style_dir, path
 
 AUDIO_EXT = re.compile(r"\.(mp3|wav|m4a|aac|flac|ogg|aif|aiff)$", re.I)
+MUSIC_NAME = re.compile(r"music|bgm|song|音樂|音乐|配樂|配乐", re.I)
 SFX_MAX_S = 4.0       # short non-song audio events are treated as sound-effect candidates
 cache = {}
 
@@ -73,7 +78,8 @@ def main():
     mp = path(tl, "map.json")
     mapping = {k: v for k, v in (json.load(open(mp, encoding="utf-8")) if os.path.exists(mp) else {}).items()
                if not k.startswith("_")}
-    result = {}
+    named = [t.strip().lower() for t in sys.argv[sys.argv.index("--music-tracks") + 1].split(",")] if "--music-tracks" in sys.argv else []
+    result, no_file = {}, set()
     for f in sorted(os.listdir(tl)):
         if not f.endswith("_events.csv"):
             continue
@@ -83,17 +89,25 @@ def main():
         envp = os.path.join(tl, proj + "_envelopes.csv")
         env = list(csv.DictReader(open(envp, encoding="utf-8-sig"))) if os.path.exists(envp) else []
         aud = [r for r in rows if r["track_kind"] == "audio" and r.get("muted") != "True" and r.get("track_muted") != "True"]
-        cues, sfx = [], []
+        cues, sfx, unknown = [], [], []
+        base_of = lambda r: os.path.basename(r["media"].replace("\\", "/"))
+        music_tracks = {r["track_index"] for r in aud if base_of(r).lower() in songs or MUSIC_NAME.search(r["track_name"] or "")
+                        or (r["track_name"] or "").strip().lower() in named}
         for r in aud:
             base = os.path.basename(r["media"].replace("\\", "/")).lower()
             st, ln = float(r["start_s"]), float(r["length_s"])
-            if base not in songs:
-                if AUDIO_EXT.search(base) and ln <= SFX_MAX_S:
+            have = base in songs
+            if not have and not (AUDIO_EXT.search(base) and ln > SFX_MAX_S and r["track_index"] in music_tracks):
+                if AUDIO_EXT.search(base) and ln > SFX_MAX_S:
+                    unknown.append({"t": round(st, 2), "len": round(ln, 2), "track": r["track_name"], "file": base_of(r)})
+                elif AUDIO_EXT.search(base):
                     sfx.append({"t": round(st, 2), "len": round(ln, 2), "track": r["track_name"],
                                 "name": os.path.splitext(base)[0], "gain": float(r.get("event_gain") or 1)})
                 continue
-            fname = songs[base]
-            info = analyze_song(song_dir, fname)
+            fname = songs[base] if have else base_of(r)
+            info = analyze_song(song_dir, fname) if have else None
+            if not have:
+                no_file.add(fname)
             off = float(r["take_offset_s"]); rate = float(r.get("playback_rate") or 1)
             s_in, s_out = off, off + ln * rate
             artist, title, note = split_name(fname)
@@ -102,20 +116,30 @@ def main():
             cues.append({
                 "track": r["track_name"], "artist": artist, "title": title, "editor_note_in_filename": note,
                 "video_start": round(st, 1), "video_end": round(st + ln, 1), "length": round(ln, 1),
-                "song_in": round(s_in, 1), "song_out": round(s_out, 1), "song_duration": info["duration_s"],
-                "starts_at_song_start": s_in < 1.0, "plays_to_song_end": s_out > info["duration_s"] - 2.0,
-                "song_section_in": section_at(info, s_in),
-                "song_section_out": section_at(info, min(s_out, info["duration_s"] - .1)),
+                "song_in": round(s_in, 1), "song_out": round(s_out, 1), "song_duration": info["duration_s"] if info else None,
+                "song_file_missing": not have,
+                "starts_at_song_start": s_in < 1.0, "plays_to_song_end": s_out > info["duration_s"] - 2.0 if info else None,
+                "song_section_in": section_at(info, s_in) if info else None,
+                "song_section_out": section_at(info, min(s_out, info["duration_s"] - .1)) if info else None,
                 "fade_in": float(r["fade_in_s"]), "fade_out": float(r["fade_out_s"]),
                 "gain": float(r.get("event_gain") or 1), "volume_envelope_points": vols[:40],
             })
         cues.sort(key=lambda c: c["video_start"])
         for i, c in enumerate(cues):
             c["gap_or_overlap_from_prev_s"] = round(c["video_start"] - cues[i - 1]["video_end"], 1) if i else None
-        result[vid] = {"project": proj, "music_cues": cues, "sfx_candidates": sorted(sfx, key=lambda x: x["t"])}
+        result[vid] = {"project": proj, "music_cues": cues, "sfx_candidates": sorted(sfx, key=lambda x: x["t"]),
+                       "unidentified_long_audio": unknown}
         print(f"{proj} -> {vid}: {len(cues)} music cues, {len(sfx)} sound-effect candidates")
+        if unknown:
+            print(f"  {len(unknown)} long audio event(s) not identified (narration, or songs?). Ask the creator; if songs, add --music-tracks:")
+            for x in unknown[:10]:
+                print(f"    {x['t']:8.1f}s  track '{x['track']}'  {x['file']}")
     json.dump(result, open(os.path.join(out, "cues.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     json.dump(cache, open(os.path.join(out, "songs.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    if no_file:
+        print(f"{len(no_file)} song(s) not in songs/: name, position and fades kept; no BPM or sections:")
+        for x in sorted(no_file):
+            print("   ", x)
     missing = [v for v in result if not os.path.isdir(path(sd, "work", v))]
     if missing:
         print("WARNING: no analyzed video for", missing, "- add them to timelines/map.json")

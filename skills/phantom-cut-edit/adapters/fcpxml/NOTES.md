@@ -14,8 +14,9 @@ FCPXML 1.10 DTD. It has **not yet been imported in either app**; if you try it, 
 - Source timecode: each file's start timecode is read with ffprobe so in points land on the right frame.
 
 ## What is approximate or missing
-- **Titles** use Final Cut's Basic Title. Font, colour, outline, shadow and alignment are set; **size and position
-  are converted from VEGAS measurements and may be off**. Check the first section and adjust `text_styles`.
+- **Titles** use Final Cut's Basic Title. Font, colour, outline, shadow and alignment are set; **give the size as
+  `size_pct`** (percent of the picture height; the point size of a Basic Title / 1080 x 100). `size` is read as VEGAS points and
+  comes out much larger. Position and outline are approximate: check the first section and adjust `text_styles`.
 - **Text background boxes** are not exported (a warning is printed). Add a shape or your own title template.
 - **Pop-in animation** of reaction cards is not exported.
 - There is no check render: after importing, export a short low-quality MP4 of the section into `06_check/`

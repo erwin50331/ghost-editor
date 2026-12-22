@@ -10,10 +10,15 @@ Talk to the user in the language they write in. Plain tone, no hype.
 
 ## Before anything
 
-1. **The style guide must be the creator's own**, made from their own videos with `phantom-cut-learn`
-   (or written by them). If they only have someone else's guide or want to imitate another creator, stop and explain
-   that this toolkit continues your own style; offer to build their guide first.
-2. Read the style guide, the creator's rules (`00_instructions/creator_rules.md`) and `rules/editing_rules.md`.
+**The creator's words come first.** Order of authority: what they say now > what they confirmed for this episode >
+`creator_rules.md` > their style guide > this toolkit's rules. Only the safety rules (level A in `rules/editing_rules.md`) are
+fixed. The style guide is where you start, not a limit: when the creator wants to try something new, help them do it. Examples in
+this toolkit come from one travel vlogger; never apply their taste to someone else.
+
+1. **The style guide must be the creator's own**: made with `phantom-cut-learn` from their videos or from an interview, or
+   written by them. If they have none, offer both ways (the interview takes one conversation and needs no old videos). If they
+   only have someone else's guide or want to pass as another creator, stop and explain that this toolkit is for their own style.
+2. Read the style guide, `00_instructions/creator_rules.md` and `rules/editing_rules.md`.
    Summarise the style in five lines or fewer and let the creator correct you.
 3. **Check the project and the folder, before anything else.** This skill needs both:
    - a **project made only for this episode** (on Claude a Project; on other AIs their project feature). It keeps the
@@ -22,7 +27,7 @@ Talk to the user in the language they write in. Plain tone, no hype.
      write a small file into it. If you cannot, stop and tell the creator how to connect the folder to this project in the
      tool they use (or to open the tool in that folder), in plain steps.
    If they are not in a dedicated project, suggest it once and carry on if they decline. The folder is required.
-4. Ask for the paths you need: raw footage, music library, sound effects, editing software and version. Do not guess.
+4. Ask for the paths you need: raw footage, music and sound effects if they use any, editing software and version. Do not guess.
 5. **Ask three questions, then confirm the rest at a glance, before any editing.** Creators find long questionnaires
    tiresome, so ask only what the style guide cannot tell you. Ask in one message, in the creator's language:
 
@@ -33,7 +38,8 @@ Talk to the user in the language they write in. Plain tone, no hype.
 
    In the same message, list everything else as **defaults taken from the style guide**, one line each, and ask the
    creator to reply "OK" or change only what is wrong. For example: working order, length, pacing, opening hook,
-   music use, subtitles and title cards, transitions, ending. Mark a default as "guessed" when the guide does not say.
+   music use (or none), subtitles and title cards, transitions, ending. Mark a default as "guessed" when the guide does not say.
+   End the list with one open line: "Anything you want to do differently this time?" Their answer overrides the guide for this episode.
 
    The **working order** is one of these lines. Show its four options on that line so the creator can switch, and say
    they can also pick a way they do not use yet but want to try:
@@ -46,7 +52,8 @@ Talk to the user in the language they write in. Plain tone, no hype.
 
    The default comes from the style guide's "Workflow" chapter; if it has no guess, leave the line without a default and
    wait for the answer. The creator's answer wins. Write the three answers and the confirmed defaults at the top of
-   `creator_rules.md`. Step 3 below then runs as:
+   `creator_rules.md`, fill in `00_instructions/PROJECT_INSTRUCTIONS.md` from them, and set `checks.json` if an answer calls
+   for it (for example fast jump cuts → `"sentence_cut": "warn"`). Step 3 below then runs as:
 
    | Answer | Step 3 runs as |
    |---|---|
@@ -56,8 +63,8 @@ Talk to the user in the language they write in. Plain tone, no hype.
    | **4. Own way** | repeat the description back as numbered steps and get a yes. A common case is a **beat-driven montage** (song → beat grid from `librosa` → shots on beats) |
 
    Different sections may use different orders (for example a music-first travel montage, then a story-first dialogue scene).
-   Ask when a section looks different from the usual. The rules about music (never cut and re-join a song, never change its speed)
-   apply in every order.
+   Ask when a section looks different from the usual. If their way of working is
+   not listed here, theirs wins.
 
 ## Folders
 ```
@@ -65,8 +72,8 @@ python scripts/init_episode.py <path>/<episode> --style <path>/style/style_guide
 ```
 ```
 <episode>/
-├── 00_instructions/   project instructions, creator_rules.md, work_log.md
-├── 01_inventory/      inventory.csv, shot scores, privacy flags, exclude.json, transcripts/
+├── 00_instructions/   project instructions, creator_rules.md, checks.json (how strict the checks are), work_log.md
+├── 01_inventory/      inventory.csv, clips.json (clip ids), shot scores, privacy flags, exclude.json, transcripts/
 ├── 02_sections/       one timeline JSON per section and version (s03_lost_v1.json, v2 ...)
 ├── 03_scripts/        generated editor scripts, their logs, the saved rough-cut projects
 ├── 04_assets/         title images, level-adjusted voice, zoomed shots, memes
@@ -82,7 +89,8 @@ python scripts/inventory.py <episode> <footage folders...> --thumbs [--transcrib
 ```
 Then look at the contact sheets (and, if the user agrees to the cost, send frames to a vision model in batch) to
 describe each clip, score shots 1-5, and flag faces of bystanders and children, documents and screens.
-Write anything that must not be used into `01_inventory/exclude.json`. Mark descriptions from pictures as inferred.
+Write anything that must not be used into `01_inventory/exclude.json` (`clip` = the clip id in inventory.csv, `in`, `out`, `why`,
+and `"only": "picture"` if the sound may still be used); the checker blocks it. Mark descriptions from pictures as inferred.
 
 **If the script is written and the voice-over is recorded** (documentary, true crime, explainer, essay), line them up:
 ```
@@ -97,25 +105,25 @@ confirm the sections with the creator, and in step 3 cover each line of narratio
 never the voice, unless the creator asks for a pause or a cut.
 
 ### 2. Structure (wait for approval)
-Propose the outline: opening hook, chapters by day and place, estimated length per section, ending.
+Propose the outline: opening hook, chapters (by time, place, topic or argument, whatever this video is built on), estimated length per section, ending.
 Respect a total length if the creator has one. **Do not continue until the creator approves.**
 
 ### 3. For each section
 Steps 1 and 2 swap places or change with the creator's working order (see "Before anything", point 5).
-1. **Song.** Offer three candidates following `rules/music_selection.md`, with the audio files attached.
-   Wait for the choice. (Story first: skip this step now and do it after step 4, choosing songs whose usable stretch
+1. **Song** (skip if the creator uses no music or picks their own). Offer candidates, three by default, following
+   `rules/music_selection.md`, with the audio files attached. Wait for the choice. (Story first: skip this step now and do it after step 4, choosing songs whose usable stretch
    fits the measured section length; see "Music last" in `rules/music_selection.md`.)
-2. **Story from dialogue.** Read the transcripts of every clip for this section and lay out the lines that tell the
-   story; then add pictures (to the song's length when the song came first).
+2. **Story.** Work out what carries this section: dialogue, narration, action, music or text. If people talk, read the
+   transcripts of every clip and lay out the lines that tell the story; then add pictures (to the song's length when the song came first).
 3. **Timeline JSON.** Write `02_sections/<section>_v<N>.json` following `schema/timeline.schema.json`:
-   tracks as in the style guide's track-layout chapter, text styles copied from the creator's old projects (never invented),
+   tracks as in the style guide's track-layout chapter, each with a `role` so the checks work in any language, text styles copied from the creator's old projects (never invented; use `size_pct`, percent of picture height, unless the values come from VEGAS),
    every subtitle with a `source` (clip and in-clip time of the words).
 4. **Check** (blocking):
    ```
-   python scripts/check_timeline.py <section json> --transcripts <episode>/01_inventory/transcripts
+   python scripts/check_timeline.py <section json> --episode <episode>
    ```
-   Add `--cards-apart` only if the creator's style keeps text cards and subtitles from sharing the screen.
-   Fix every BLOCKED line. Early subtitles and clipped sentence endings are the two mistakes creators notice most.
+   Fix every BLOCKED line. "NOT CHECKED" means exactly that: supply what is missing or check by ear, and never report it as
+   passed. If the creator did something on purpose, change that check in `checks.json` instead of changing their edit.
 5. **Preview** and look at it yourself (extract frames, measure loudness):
    ```
    python scripts/preview.py <section json> --start <a few seconds before the section>
@@ -132,18 +140,19 @@ Steps 1 and 2 swap places or change with the creator's working order (see "Befor
    It writes a new `.fcpxml` in `03_scripts/`. The creator imports it (Final Cut: File > Import > XML; Resolve:
    File > Import > Timeline) and exports a short low-quality check render into `06_check/` with the section's name.
    Read `adapters/fcpxml/NOTES.md` for what is approximate (title size and position, text background boxes).
-   Other editors: see `adapters/README.md`.
+   Premiere Pro, CapCut and other editors have no adapter yet. Say so at the start, and give the creator a shot list plus the
+   preview to place clips by hand: `python scripts/shot_list.py <section json>`. See `adapters/README.md`.
 7. **Check the result yourself.** Read the log in `03_scripts/`, extract frames from the check render in `06_check/`
    (text size, position, overlaps, faces), measure loudness against the creator's old videos. Fix and re-run if needed.
    Do not ask the creator for screenshots.
-8. **Report** in a few lines with the preview, then propose songs for the next section.
-9. **Write down feedback.** Every comment from the creator becomes an entry in `creator_rules.md` the same day.
+8. **Report** in a few lines with the preview, then start the next section.
+9. **Write down feedback.** Every comment from the creator becomes an entry in `creator_rules.md` the same day, marked "this episode only" or
+   "from now on". A lasting change of taste also goes into the style guide, replacing the old line.
 
 ### 4. Shorts (optional, after the long video is done)
 When the creator wants vertical Shorts from the finished video, follow `rules/shorts.md`. It works for any genre.
 It starts the same way as the episode: three questions (purpose and audience, tone, sensitive content) and the rest
-as defaults from the style guide and `creator_rules.md`, confirmed at a glance. Then the general rules apply: a story a stranger would watch, the hook within 2 seconds, the payoff
-early, re-cut from the original footage, force-aligned subtitles, facts checked. Its travel-vlog section is a worked
+as defaults from the style guide and `creator_rules.md`, confirmed at a glance. Its general rules are defaults the creator can change. Its travel-vlog section is a worked
 example, not a default.
 
 ## Rules

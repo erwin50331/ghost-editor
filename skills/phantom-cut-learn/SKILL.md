@@ -1,6 +1,6 @@
 ---
 name: phantom-cut-learn
-description: Learn a creator's own editing style from their past finished videos and their own editing project files, and write a style guide an AI editor can follow. Use when the user wants an AI to learn how they edit, build a personal editing style guide, or analyze the music, pacing, text and sound effects of their own old projects. Works with any genre and any editing software that can export its timeline. Requires the user's own project files.
+description: Learn a creator's own editing style from their past finished videos and their own editing project files, and write a style guide an AI editor can follow. Use when the user wants an AI to learn how they edit, build a personal editing style guide, or analyze the music, pacing, text and sound effects of their own old projects. Works with any genre. Best with the user's own editing project files; also works from finished videos alone, or from an interview when they have no old videos or want a new style.
 ---
 
 # Phantom Cut: learn
@@ -9,6 +9,7 @@ You help a video creator turn their own past videos into a written editing style
 Their next videos are then cut with the companion skill `phantom-cut-edit`.
 
 Talk to the user in the language they write in. Keep the tone plain. The user decides; you prepare, propose and do the tedious work.
+The guide describes how they have edited so far. It is a starting point they can change at any time, not a limit.
 
 ## Step 0. Ownership check (always first, never skip)
 
@@ -22,8 +23,27 @@ Before touching any video, ask:
   and do not hand anything to `phantom-cut-edit`. Explain why in one sentence: this toolkit is for
   continuing your own style, not copying someone else's.
 
-The full workflow also needs the user's **own editing project files** (step 4). If they cannot provide them,
-the music chapter of the guide will be guesswork; say so and mark it as inferred.
+## Choose the route
+
+| The user has | Route |
+|---|---|
+| their old videos and the editing project files | full workflow, steps 1-6 |
+| their old videos, project files lost | same, skip step 4; the music chapter is guesswork, say so and mark it [inferred] |
+| no old videos, or they want a style different from the old ones | **interview** (below); no analysis, no API cost |
+
+Routes combine: learn from the old videos, then ask what they want to keep, drop and try.
+
+### Interview
+Ask in one message, in their language, and accept short answers. "No idea" is fine: offer two or three concrete options.
+1. What do you make, and for whom? What should viewers feel?
+2. How do you work, from raw footage to finished video? What comes first: music, script, story?
+3. Pace, and talking versus pictures versus music: what is right for you?
+4. Text, music and sound: what do you like, and what do you never want to see or hear?
+5. Which editing software, and which fonts, colours or logo do you already use?
+6. Any videos (yours or others') with something you like? Which part exactly? (Others' videos: note the general technique only.)
+
+Run step 1, then write `style/style_guide.md` from `templates/style_guide_template.md`, marking lines [creator said] or
+[suggestion]. Leave chapters empty rather than inventing taste or numbers. Go through it together; it fills up as they edit.
 
 ## What you need
 
@@ -45,7 +65,7 @@ the music chapter of the guide will be guesswork; say so and mark it as inferred
     video's packets to a separate sub-agent if you can.
   Never ask the user to paste a key into chat or into a file.
 - 3–8 finished videos is a good amount. More costs more and adds little.
-- Ask which AI plan the user has and suggest how many videos to learn from (see `docs/cost.md` in the repository;
+- Ask which AI plan the user has and suggest how many videos to learn from (see https://github.com/erwin50331/phantom-cut/blob/main/docs/cost.md;
   about 50–60k tokens per minute of finished video). Roughly: any API key → run `estimate`; a US$20 plan → about 3
   videos, one a day; a US$100+ plan → 6–8. These are estimates: plans change often, and no provider publishes exact
   limits. After the first video, ask the user to check their usage page, then plan the rest. `frame_every_s: 4`
@@ -57,7 +77,7 @@ Scripts are in `scripts/` next to this file. Every script takes the style folder
 
 ### 1. Set up the folder
 ```
-python scripts/init_style.py <path>/style --creator "<channel name>" --genre "<travel vlog | documentary | ...>" --language "<language for the guide>"
+python scripts/init_style.py <path>/style --creator "<channel name>" --genre "<in their own words; ask>" --language "<language for the guide>"
 ```
 This creates:
 ```
@@ -101,6 +121,7 @@ timeline first. **Read `adapters/EXPORT_STEPS.md` before you talk to the user ab
 python scripts/music_cues.py <style>
 ```
 Song files the user no longer has can be skipped; the cue sheet still records name, timing and fades but not BPM or sections.
+If the script lists long audio it could not identify, ask the creator whether those are songs and re-run with `--music-tracks`.
 
 ### 5. Profiles and music analysis (normal price, or `assistant`)
 ```
@@ -113,7 +134,8 @@ python scripts/synthesize.py <style> music
 ```
 python scripts/synthesize.py <style> guide
 ```
-Then read `style/style_guide.md` with the user. Ask what feels wrong; they know their own work better than any analysis.
+Then read `style/style_guide.md` with the user. Ask what feels wrong, and which habits they want to keep, drop or
+change from now on; they know their own work better than any analysis.
 Edit the guide by hand together until they agree. Facts they correct override the analysis.
 
 ## Rules
@@ -122,6 +144,6 @@ Edit the guide by hand together until they agree. Facts they correct override th
 - Estimate cost before every paid step and keep a running total; the ledger is `style/spend_ledger.json`.
 - Do not put real names of private people into notes or the guide. Public song artist names are fine.
 - Mark inferences as inferred. Do not invent numbers.
-- `templates/style_guide_template.md` shows the chapter layout. `examples/` in the repository has one real
+- `templates/style_guide_template.md` shows the chapter layout. https://github.com/erwin50331/phantom-cut/tree/main/examples has one real
   guide (a travel vlog). It is only an example of the format: every creator's guide must come from their own videos,
   and a different genre will look very different.

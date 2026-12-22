@@ -14,7 +14,7 @@ except Exception:
 
 DEFAULTS = {
     "creator": "",                 # channel or creator name, used in prompts
-    "genre": "travel vlog",        # what kind of videos these are
+    "genre": "",                   # what kind of videos these are; init_style.py asks for it
     "guide_language": "English",   # language the style guide is written in
     # Which AI reads the frames and writes the guide. Any provider works; see providers.py.
     "provider": "",                # anthropic | openai | gemini | openai_compatible | assistant
@@ -132,5 +132,5 @@ def prompt(name):
 
 def fill(template, cfg):
     return (template.replace("{creator}", cfg["creator"] or "this creator")
-                    .replace("{genre}", cfg["genre"])
+                    .replace("{genre}", cfg["genre"] or "video")
                     .replace("{guide_language}", cfg["guide_language"]))

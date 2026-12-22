@@ -1,6 +1,6 @@
 """Create the style/ working folder and a phantom.json settings file.
 
-python init_style.py <path-to-new-style-folder> --creator "My Channel" --genre "travel vlog" --language English \
+python init_style.py <path-to-new-style-folder> --creator "My Channel" --genre "<what they make>" --language English \
     --provider gemini --model <a model that reads images>
 """
 import os, sys, json, argparse
@@ -12,7 +12,7 @@ from common import DEFAULTS
 ap = argparse.ArgumentParser()
 ap.add_argument("style")
 ap.add_argument("--creator", default="")
-ap.add_argument("--genre", default=DEFAULTS["genre"])
+ap.add_argument("--genre", required=True, help="the creator's own words for what they make, e.g. cooking tutorials; ask, do not guess")
 ap.add_argument("--language", default=DEFAULTS["guide_language"])
 ap.add_argument("--provider", default="", help="anthropic | openai | gemini | openai_compatible | assistant")
 ap.add_argument("--model", default="", help="a model of that provider that can read images")

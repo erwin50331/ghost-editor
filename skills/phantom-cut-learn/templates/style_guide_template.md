@@ -1,6 +1,7 @@
 # <Channel name> editing style guide
 
 Based on: <list of videos analyzed>. Items marked [inferred] come from analysis, not from the creator's own words or project data.
+This describes how the creator has edited so far. What they say now always comes first.
 
 ## 1. One-line style summary
 

@@ -1,76 +1,82 @@
-# Editing rules (general)
+# Editing rules
 
-These came from cutting a 30-minute travel vlog section by section with a creator who reviewed every version.
-Each rule exists because breaking it produced a version the creator rejected. They are general craft rules;
-the creator's own taste lives in their style guide and in `00_instructions/creator_rules.md`, which wins when the two disagree.
+Three levels. Know which level a rule is on before you apply it.
 
-## Story
-1. **People talking drives the story, not music.** Read the transcripts first, find the lines that tell the story,
-   lay those out, then add pictures. A whole section of music over scenery has no story. If there is no usable
-   dialogue, explain cause and effect with text cards.
-2. **When live sound is the star, music steps back, briefly.** Animals, crowds, a jump into water: bring the live
-   sound up and the music right down, for about 10 seconds around the peak, then fade back to music.
-3. **Pick the strongest moment, not the safest.** For key scenes, look at every related clip from start to end at
-   several frames per second and measure the audio for the loudest moment. Summaries and 1-fps thumbnails miss things.
-4. **Flashbacks and flash-forwards are a blink, driven by emotion.** Ask what the jump gives the viewer. No fixed
-   formula, no side-by-side "then vs now". If it has no emotional point, leave it out.
-5. **Show the travel between places.** Before a new place: a few of the best moving shots (about 2.4 s each, on the beat),
-   each clearly different from the one before. Music loud, original sound off, no subtitles.
-6. **Subtitle what people actually say, in the language they say it.** Do not translate spoken English into the
-   subtitle language unless the creator asks; grammar mistakes stay.
-7. **Introduce new people or a sudden change in group size with a card** before the line that depends on it.
-8. **Every shot earns its place:** a line, a laugh, or a beautiful picture. Keep sections short.
-9. **A one-joke episode stays short** (under about 40 s). Alternate fast and slow sections.
+| Level | What it is | Can the creator change it? |
+|---|---|---|
+| A. Safety | protects footage, people and money | No |
+| B. Quality checks | mistakes most viewers notice, whatever the style | Yes, one word from them is enough |
+| C. Example | what one travel vlogger likes | Not a rule at all. Never apply it unasked |
 
-## Sound
-10. **Never cut the end of a sentence.** Speech-recognition end times are often early. Listen 2 s past the end, find
-    where the voice really stops, keep 0.15-0.3 s more. When the next line follows closely, cut in the gap.
-    `check_timeline.py` blocks events that end inside a transcribed sentence.
-11. **A subtitle never appears before the voice.** Rule of thumb: voice onset + 0.05 s. Later is acceptable, earlier is not.
-    Re-measure for every version of the plan; never reuse timings from an older version. `check_timeline.py` blocks early subtitles.
-12. **Let the laugh land.** After a sound effect on a funny moment, wait until the effect has finished plus about 0.2 s
-    before cutting away. Trim silence from the start of effect files so they hit with the picture.
-13. **Music between sections is quieter** than music under travel shots.
-14. **Previews are stereo.** A mono preview played on two speakers sounds about 3 dB louder than it measures.
-15. **Match loudness to the creator's old videos** (measure their old videos in LUFS) before handing over a version.
+**Who decides, highest first** (safety aside):
+1. what the creator says now
+2. what they confirmed for this episode (top of `creator_rules.md`)
+3. the rest of `creator_rules.md`
+4. their style guide
+5. level B below
 
-## Music
-16. **Never cut a song in the middle to fit the picture.** No repeated intros, no jumps from intro to ending. Choose one
-    continuous stretch, let the song's own changes land on key pictures, and end on a natural ending or a fade.
-    If the length does not fit, change the shots. `check_timeline.py` blocks re-joined songs.
-17. **Never speed up or slow down a song.**
-18. Song selection: see `music_selection.md`.
+The style guide describes how they have edited so far. It is a starting point, not a limit. When the creator wants to try
+something their old videos never did, help them do it; do not argue from the guide. If a request goes against the guide, say
+so in one sentence at most ("your old videos never do this"), then do it. If two sources disagree and the creator has not
+spoken, ask.
 
-## Picture and text
-19. **Whether text cards and subtitles may be on screen together is the creator's choice, not a general rule.**
-    Some creators keep them apart (card first, then subtitles); in explainer or true-crime videos they often overlap
-    by design. Follow the style guide; if it says nothing, ask once and write the answer in `creator_rules.md`.
-    If the creator keeps them apart, run `check_timeline.py` with `--cards-apart`.
-20. **Two texts on the same track must not overlap** (in VEGAS the later one silently hides the earlier). Use a second subtitle track.
-21. **Location cards: less is more.** Only for a new major place. Place them where the frame is empty.
-    Short facts about a place go in a separate small caption after the card; check facts online, do not invent them.
-22. **Sound effects:** do not repeat the same effect for every card; when two cards are close, only the first gets a sound;
-    a striking effect (a "dun dun dun") once per section.
-23. **Do not pass off a still photo as video.** Ask the creator before using photos in a montage.
-24. **Transitions are gentle.** No sudden letterbox; use dissolves or fades. Beautiful or special shots get about 2.4 s, not 1.2.
-25. **Avoid slow motion on people**; it tends to look odd.
+## A. Safety (always)
+1. **Never modify, move or delete the creator's original footage, songs or project files.** Scripts open a new
+   project and save it under a new name. Never overwrite an earlier version.
+2. **Respect the "do not use" list** (`01_inventory/exclude.json`): people who asked not to be filmed, private information
+   on screen. `check_timeline.py` blocks those ranges. An entry can say `"only": "picture"` when the voice may still be used.
+3. **Flag faces of bystanders and children, documents, addresses, number plates and screens** during inventory, and ask
+   whether to blur, avoid or keep them.
+4. **Do not show or say a real name the creator does not use publicly.**
+5. **Use only footage and music the creator has the rights to.**
+6. **Estimate cost and time before paid API calls or heavy processing**, and wait for a yes.
+7. **Mark guesses as guesses** (what a picture shows, a fact you could not verify). Check facts before they go on screen.
 
-## Privacy and safety
-26. **Never modify, move or delete the creator's original footage, songs or project files.** Scripts open a new
-    project and save it under a new name.
-27. **Keep a "do not use" list** (`01_inventory/exclude.json`): anyone who asked not to be filmed, hands blocking the lens,
-    private information on screen. Skip those ranges automatically.
-28. **Flag faces of bystanders and children, passports, documents and screens** during inventory, and blur or avoid them.
-29. **Never show a real name the creator does not use publicly** in subtitles or cards; avoid shots where someone says it.
+## B. Quality checks (on by default, the creator can switch them off)
+Strictness is set in `00_instructions/checks.json` (`block`, `warn`, `off`). When the creator says a check does not suit
+them, change the file, note why in `creator_rules.md`, and do not raise it again.
+
+8. **Subtitles do not appear before the voice** (`subtitle_early`). Measure again for every version of the plan.
+   Creators who tease a line early on purpose can turn this off.
+9. **Do not clip the end of a sentence by accident** (`sentence_cut`). Speech-recognition end times are often early: listen
+   2 s past the end and find where the voice really stops. For styles built on fast jump cuts, set it to `warn`.
+10. **A song that jumps in the middle, or changes speed, should be a choice** (`song_jump`, `song_speed`). These only warn. A theme
+    used again later in the episode is fine and is not reported.
+11. **Two texts on the same track must not overlap**: in VEGAS the later one silently hides the earlier. Use a second track.
+12. **Black gaps** (`black_gap`) are reported in case they are accidental.
+13. **Dialogue should be understandable over the music.** Measure loudness against the creator's old videos if there are any.
+14. **Previews are stereo.** A mono preview on two speakers sounds about 3 dB louder than it measures.
+
+These depend entirely on the creator. Follow the guide or `creator_rules.md`; if neither says anything, ask once and write
+the answer down:
+- whether title cards and subtitles may share the screen (`cards_apart`)
+- whether foreign speech is translated, and whether spoken mistakes are corrected in subtitles
+- whether the same sound effect may repeat (`sfx_repeat`)
+- slow motion, still photos, hard or soft transitions, letterbox, shot length, how many cards
 
 ## Process
-30. **One section at a time,** in the creator's own working order (music first, story first, ...): song and story → timeline → check → preview → script → creator runs it → check render → report.
-31. **Every piece of feedback becomes a written rule** in `00_instructions/creator_rules.md` the same day, with the
-    creator's words, why, and how to apply it. Re-read it before starting each section. This is what lets a new
-    conversation or a different model keep the same standard.
-32. **Check your own work before handing it over:** extract frames from the editor's check render (text size, position,
-    overlaps, faces), measure loudness, run speech recognition on the mixed audio to confirm dialogue is clear.
-    Do not ask the creator for screenshots.
-33. **Small fixes (one or two characters) do not need a new version number; anything else does.** Keep every version.
-34. **Rolling renders:** render only the new section plus a few seconds before it, at most about 5 minutes.
-35. **Mark guesses as guesses** (for example what a picture shows, or a fact you could not verify).
+15. **One section at a time,** in the creator's own working order, unless they prefer to see the whole cut first.
+16. **Feedback becomes a written rule** in `creator_rules.md` the same day: their words, why, how to apply it. Note whether it is
+    for this episode only or from now on; ask if unclear. Re-read the file before each section.
+17. **Check your own work before handing it over:** frames from the check render (text size, position, overlaps, faces),
+    loudness, dialogue. Do not ask the creator for screenshots.
+18. **Keep every version;** bump the version number for anything beyond a typo.
+19. **Render only what changed** plus a few seconds before it, unless the creator wants the whole thing.
+
+## C. Example: one travel vlogger's taste
+**Do not apply these to another creator.** They show how detailed a creator's own rules can become. If one seems useful, offer
+it as an idea.
+
+- Story is carried by people talking, not by music. No dialogue in a section? Explain it with text cards.
+- When live sound is the star (animals, crowds), it comes up for about 10 s and the music goes right down.
+- Before a new place: a few of the best moving shots, about 2.4 s each, on the beat, music loud, no subtitles.
+- Flashbacks are a blink and need an emotional point. No side-by-side "then and now".
+- Subtitles in the language spoken, grammar mistakes kept, no translation.
+- New people, or a sudden change in group size, get a card first. A one-joke section stays under about 40 s.
+- After a sound effect on a funny moment, wait until it ends plus about 0.2 s before cutting.
+- Songs are never cut and re-joined, looped or sped up; if the length does not fit, the shots change.
+- Place cards only for a major new place. The same sound effect is not used for every card.
+- Gentle transitions, no sudden letterbox, no slow motion on people, no still photo passed off as video.
+- Text cards and subtitles are never on screen together.
+
+A music video, a gaming montage or a documentary could reasonably do the opposite of every line above.

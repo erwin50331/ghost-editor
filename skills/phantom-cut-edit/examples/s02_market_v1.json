@@ -18,41 +18,50 @@
  "tracks": [
   {
    "name": "Watermark",
-   "kind": "video"
+   "kind": "video",
+   "role": "graphics"
   },
   {
    "name": "Subtitles",
-   "kind": "video"
+   "kind": "video",
+   "role": "subtitles"
   },
   {
    "name": "Subtitles 2",
-   "kind": "video"
+   "kind": "video",
+   "role": "subtitles"
   },
   {
    "name": "Titles",
-   "kind": "video"
+   "kind": "video",
+   "role": "titles"
   },
   {
    "name": "Picture",
-   "kind": "video"
+   "kind": "video",
+   "role": "picture"
   },
   {
    "name": "Dialogue",
    "kind": "audio",
+   "role": "dialogue",
    "gain": 2
   },
   {
    "name": "Live sound",
    "kind": "audio",
+   "role": "live",
    "gain": 2
   },
   {
    "name": "SFX",
-   "kind": "audio"
+   "kind": "audio",
+   "role": "sfx"
   },
   {
    "name": "Music",
-   "kind": "audio"
+   "kind": "audio",
+   "role": "music"
   }
  ],
  "text_styles": {

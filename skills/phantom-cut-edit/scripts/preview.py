@@ -5,8 +5,9 @@ python preview.py <timeline.json> [--out preview.mp4] [--height 720] [--start S 
 - Video, image and text events are layered by track order (top of the list = on top).
 - Audio, music and sound effects are mixed with their in points, gains, fades and volume envelopes.
 - Output is always STEREO: a mono preview sounds about 3 dB louder on two speakers than it measures.
-- Text is drawn with libass as an approximation. Sizes are calibrated to VEGAS Titles & Text
-  (in a 4K project 1 point = 1.79 px at 720p; VEGAS text scales inversely with project height); the editor's own check render is the real reference for text.
+- Text is drawn with libass as an approximation: size_pct is percent of the picture height, size is VEGAS points.
+  The editor's own check render is the real reference for text.
+- Works with old and new ffmpeg (tested with 6.1; 7.0 changed how a filter graph is read from a file).
 Keep previews short (the new section plus a few seconds before) and under ~20 MB so they open on a phone.
 """
 import os, sys, json, argparse, subprocess, tempfile
@@ -14,9 +15,6 @@ try:
     sys.stdout.reconfigure(encoding="utf-8")
 except Exception:
     pass
-
-
-PX_PER_PT_720 = 1.79
 
 
 def ass_color(c):
@@ -32,7 +30,7 @@ def ass_time(t):
 
 def write_ass(tl, path, W, H, t0):
     sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "adapters", "vegas"))
-    from timeline_to_vegas import DEFAULT_STYLE
+    from timeline_to_vegas import DEFAULT_STYLE, text_height
     k = H / 720
     styles, lines = {}, []
     order = {t["name"]: i for i, t in enumerate(tl["tracks"])}
@@ -46,7 +44,7 @@ def write_ass(tl, path, W, H, t0):
             bg = st.get("background")
             styles[key] = name
             styles[name + "_def"] = (
-                f"Style: {name},{st['font']},{st['size'] * PX_PER_PT_720 * (2160 / tl['project']['height']) * k:.0f},{ass_color(st['color'])},&H000000FF,"
+                f"Style: {name},{st['font']},{text_height(st, tl['project']['height']) * H:.0f},{ass_color(st['color'])},&H000000FF,"
                 f"{ass_color(st['outline_color'])},{ass_color(bg) if bg else '&H80000000'},{-1 if st['bold'] else 0},0,0,0,100,100,0,0,"
                 f"{3 if bg else 1},{st['outline'] * 0.3 * k:.1f},{2 * k if st['shadow'] else 0:.1f},5,0,0,0,1")
         x, y = st["x"] * W, (1 - st["y"]) * H
@@ -136,10 +134,16 @@ def main():
     fc.append("[1:a]" + "".join(mix) + f"amix=inputs={len(mix) + 1}:normalize=0:duration=first[aout]")
     graph = os.path.join(tempfile.gettempdir(), "phantom_preview_graph.txt")
     open(graph, "w", encoding="utf-8").write(";\n".join(fc))
-    args += ["-/filter_complex", graph, "-map", "[vout]", "-map", "[aout]", "-t", f"{dur:.3f}",
+    args += ["GRAPH", graph, "-map", "[vout]", "-map", "[aout]", "-t", f"{dur:.3f}",
              "-c:v", "libx264", "-crf", "26", "-preset", "veryfast", "-pix_fmt", "yuv420p",
              "-c:a", "aac", "-b:a", "160k", "-ac", "2", out]
-    subprocess.run(args, check=True, stdin=subprocess.DEVNULL)
+    for opt in ("-/filter_complex", "-filter_complex_script"):       # ffmpeg 7+ / older
+        r = subprocess.run([opt if x == "GRAPH" else x for x in args], stdin=subprocess.DEVNULL,
+                           capture_output=True, text=True, encoding="utf-8", errors="replace")
+        if r.returncode == 0 or "Unrecognized option" not in r.stderr:
+            break
+    if r.returncode:
+        sys.exit("ffmpeg could not make the preview:\n" + r.stderr.strip()[-1500:])
     print("wrote", out, f"({os.path.getsize(out) / 1e6:.1f} MB, {dur:.1f} s)")
 
 

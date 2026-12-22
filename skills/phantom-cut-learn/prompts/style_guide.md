@@ -17,4 +17,4 @@ Write an editing style guide that an AI editing assistant can follow to cut the 
 11. Track layout (which kind of material goes on which track, as seen in the project files)
 12. Style prompt: one block the creator can paste to an AI editing assistant, condensing everything above.
 
-Rules: do not write anyone's real name except public artist names of songs. Mark anything inferred rather than measured with [inferred]. Do not invent numbers.
+Rules: describe what this creator usually does, as defaults they are free to change, not as obligations; where the videos differ from each other, say so and give the range. do not write anyone's real name except public artist names of songs. Mark anything inferred rather than measured with [inferred]. Do not invent numbers.
