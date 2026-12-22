@@ -166,8 +166,11 @@ def write_packet(packet_dir, name, system, content, out_path):
             lines.append(c["text"])
     if frames:
         lines += ["", "The frames are on contact sheets, in time order from left to right and top to bottom, with the label above each",
-                  "frame. Open every sheet. If text on screen is too small to read, open that single frame in "
-                  f"`{folder.replace(os.sep, '/')}`:", ""]
+                  "frame. Open every sheet: they show rhythm, shot order, framing and cuts.",
+                  "The sheets are too small for detail, and details are the style. So before you write, also open single frames at full",
+                  "size: one for every different title or subtitle design, one for every different look (color grade, light, filter), and",
+                  "any frame you are unsure about. Usually 4 to 8 per segment. Describe fonts, outlines, positions and color only from",
+                  f"full-size frames, and name the frames you opened. They are in `{folder.replace(os.sep, '/')}` (list below).", ""]
         lines += [f"{a} to {b}: ![sheet]({sp.replace(os.sep, '/')})" for a, b, sp in contact_sheets(frames, packet_dir, name)]
         lines += ["", "Single frames:"] + [f"{lab} {os.path.basename(fp)}" for lab, fp in frames]
     open(p, "w", encoding="utf-8").write("\n".join(lines) + "\n")

@@ -45,7 +45,7 @@
 **還想再省**
 - 在 `phantom.json` 把 `frame_every_s` 從 2 改成 4，看畫面的用量大約減半，細節會少一點。
 - Google 的 Gemini API 有免費額度（每天的請求數有限），可以拿來試看一兩支。但免費版的資料可能被拿去改進 Google 的產品，介意的話用付費版。
-- 不用 API、讓 AI 助理自己看時，畫面會先拼成一張 12 格的總表，這一步約是上面的三分之一（推算，未實測）。
+- 不用 API、讓 AI 助理自己看時，畫面會先拼成一張 12 格的總表，字卡、字幕和調色的細節再另外開原尺寸的圖看，這一步約是上面的四成（推算，未實測）。
 - 先看 1 支，到自己帳號的用量頁看用了多少，再決定剩下的怎麼分天。
 
 ## 省錢
@@ -61,7 +61,7 @@ Editing a 30-minute episode is mostly conversation (about 880M tokens, 97% cheap
 no provider publishes exact limits: with any API key, run `estimate` first. On a US$20 plan (ChatGPT Plus, Claude Pro,
 Google AI Pro), learn from about 3 videos, one a day, and edit short videos (under 10 minutes). On a US$100+ plan
 (Claude Max, ChatGPT Pro), 6–8 videos and 30-minute episodes are practical. Setting `frame_every_s` to 4 halves the
-learning cost. Without an API, the assistant reads contact sheets of 12 frames, about a third of that for this step (calculated, not measured). Check your own usage page after the first video.
+learning cost. Without an API, the assistant reads contact sheets of 12 frames, plus a few full-size frames for titles, subtitles and color: about 40% of that for this step (calculated, not measured). Check your own usage page after the first video.
 
 
 Learning the style from six videos cost about **US$21** in API calls (mostly the batch frame analysis); inventorying 239 raw clips

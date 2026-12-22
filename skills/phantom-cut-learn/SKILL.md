@@ -53,7 +53,7 @@ timeline, carry on and mark the music chapter [inferred].
   - `openai_compatible`: any service with an OpenAI-style API (OpenRouter, a local model server, ...): `base_url`
     in `phantom.json` and the key in `PHANTOM_API_KEY`.
   - `assistant`: no API key. The scripts write request packets to `style/work/packets/` and you, the assistant
-    running this skill, answer them yourself (open the contact sheets listed in each packet, write the answer to the path
+    running this skill, answer them yourself (open the contact sheets listed in each packet, then full-size frames for titles, subtitles and color, write the answer to the path
     it names). This uses the user's own AI plan instead of pay-per-use. It takes a lot of context: hand each
     video's packets to a separate sub-agent if you can.
   Never ask the user to paste a key into chat or into a file.
