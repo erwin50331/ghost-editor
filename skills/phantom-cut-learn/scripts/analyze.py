@@ -13,9 +13,12 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import style_dir, load_config, videos
+from common import style_dir, load_config, videos, rhythm
 
-SCENE_THR = 0.10     # ffmpeg scene-change threshold
+SCENE_THR = 0.08     # ffmpeg scene-change score a cut needs at least
+PEAK = 1.2           # and it must stand out this much from the highest score within half a second: footage whose frame rate
+                     # differs from the video's repeats frames, which gives a small pulse several times a second
+STRONG = 0.30        # a change this big is a cut whatever is around it (fast montages)
 MIN_GAP = 0.4        # merge cuts closer than this
 CUT_OFFSET = 0.25    # frame taken this long before and after each cut
 
@@ -26,19 +29,30 @@ def duration(p):
     return float(out.strip())
 
 
+def find_cuts(times, scores):
+    if len(times) < 2:
+        return []
+    t, s = np.array(times), np.array(scores)
+    w = max(2, round(0.5 / float(np.median(np.diff(t)))))
+    cuts = []
+    for i in np.flatnonzero(s > SCENE_THR):
+        around = np.r_[s[max(0, i - w):max(0, i - 1)], s[i + 2:i + w + 1], 0]      # without the frames right next to it
+        if (s[i] >= STRONG or s[i] >= PEAK * around.max()) and (not cuts or t[i] - cuts[-1] >= MIN_GAP):
+            cuts.append(round(float(t[i]), 3))
+    return cuts
+
+
 def cuts_and_regular_frames(p, outdir, every, width):
     fdir = os.path.join(outdir, "frames"); os.makedirs(fdir, exist_ok=True)
     meta = os.path.join(outdir, "scenes.txt").replace("\\", "/").replace(":", "\\:")
     # round=up: frame n is the picture at n * every. The default would show the picture half an interval later than its label.
-    fc = (f"[0:v]split=2[a][b];[a]scale=480:-2,select='gt(scene,{SCENE_THR})',metadata=print:file='{meta}',nullsink;"
+    fc = (f"[0:v]split=2[a][b];[a]scale=480:-2,select='gte(scene,0)',metadata=print:file='{meta}',nullsink;"
           f"[b]fps=1/{every}:round=up,scale={width}:-2[o]")
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", p, "-an", "-filter_complex", fc,
                     "-map", "[o]", "-q:v", "4", os.path.join(fdir, "reg_%05d.jpg")], check=True)
     txt = open(os.path.join(outdir, "scenes.txt")).read() if os.path.exists(os.path.join(outdir, "scenes.txt")) else ""
-    cuts = []
-    for c in sorted({round(float(m), 3) for m in re.findall(r"pts_time:([\d.]+)", txt)}):
-        if not cuts or c - cuts[-1] >= MIN_GAP:
-            cuts.append(c)
+    seen = re.findall(r"pts_time:([\d.]+)\s+lavfi\.scene_score=([\d.]+)", txt)      # one line per frame
+    cuts = find_cuts([float(a) for a, _ in seen], [float(b) for _, b in seen])
     saved = []
     for f in sorted(os.listdir(fdir)):
         if f.startswith("reg_"):
@@ -106,23 +120,10 @@ def analyze(v, cfg):
     dur = duration(v["path"])
     print(f"[{v['id']}] cuts + frames...", flush=True)
     cuts, reg = cuts_and_regular_frames(v["path"], out, cfg["frame_every_s"], cfg["frame_width"])
-    print(f"[{v['id']}] {len(cuts)} cuts, {dur:.0f}s. audio...", flush=True)
+    print(f"[{v['id']}] {len(cuts)} cuts detected, {dur:.0f}s. audio...", flush=True)
     rows, tempo, beat_t, local = audio_features(v["path"], out)
-    shots = np.diff([0] + cuts + [dur])
-    hit = base = None
-    if len(beat_t) > 1 and cuts:
-        tol = 0.08
-        hit = float((np.array([np.min(np.abs(beat_t - c)) for c in cuts]) < tol).mean())
-        base = float(min(1.0, 2 * tol / np.median(np.diff(beat_t))))
-    stats = {
-        "duration_s": dur, "n_cuts": len(cuts), "n_shots": len(shots),
-        "shot_len_s": {"mean": float(shots.mean()), "median": float(np.median(shots)),
-                        "p10": float(np.percentile(shots, 10)), "p90": float(np.percentile(shots, 90)),
-                        "max": float(shots.max())},
-        "cuts_per_minute": [sum(1 for c in cuts if m * 60 <= c < (m + 1) * 60) for m in range(int(dur // 60) + 1)],
-        "global_bpm": tempo, "local_bpm_30s": local,
-        "cuts_on_beat_fraction": hit, "cuts_on_beat_random_baseline": base, "cuts": cuts,
-    }
+    beats = [round(float(b), 2) for b in beat_t]
+    stats = {"duration_s": dur, "global_bpm": tempo, "local_bpm_30s": local, **rhythm(cuts, dur, beats), "beats": beats}
     json.dump(stats, open(os.path.join(out, "stats.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     with open(os.path.join(out, "audio_per_second.csv"), "w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=list(rows[0].keys())); w.writeheader(); w.writerows(rows)
@@ -135,7 +136,7 @@ def analyze(v, cfg):
     for a in ax:
         for c in cuts:
             a.axvline(c, color="k", lw=0.2, alpha=0.4)
-    ax[2].set_xlabel("seconds (vertical lines = cuts)")
+    ax[2].set_xlabel("seconds (vertical lines = detected cuts)")
     fig.tight_layout(); fig.savefig(os.path.join(out, "timeline.png"), dpi=80); plt.close(fig)
     print(f"[{v['id']}] frames at cuts...", flush=True)
     frames = sorted(reg + cut_frames(v["path"], cuts, dur, out, cfg["frame_width"]), key=lambda f: f["t"])

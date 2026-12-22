@@ -17,7 +17,8 @@ this toolkit come from one travel vlogger; never apply their taste to someone el
 
 1. **The style guide must be the creator's own**: made with `phantom-cut-learn` from their own finished videos and project
    files. If they have none, start there. If they only have someone else's guide or want to pass as another creator, stop and explain that this toolkit is for their own style.
-2. Read the style guide, `00_instructions/creator_rules.md` and `rules/editing_rules.md`.
+2. Read the style guide and `rules/editing_rules.md`, and `00_instructions/creator_rules.md` if this episode's folder already exists
+   (a new episode gets it from `init_episode.py`, see "Folders").
    Summarise the style in five lines or fewer and let the creator correct you.
 3. **Check the project and the folder, before anything else.** This skill needs both:
    - a **project made only for this episode** (on Claude a Project; on other AIs their project feature). It keeps the
@@ -49,7 +50,7 @@ this toolkit come from one travel vlogger; never apply their taste to someone el
    > 3. **Story first**: cut the story and dialogue first, then find music that fits each finished section.
    > 4. **Your own way**: describe how you usually edit one section, from start to finish.
 
-   The default comes from the style guide's "Workflow" chapter; if it has no guess, leave the line without a default and
+   The default is the working order named in the style guide (usually in its music chapter); if it has no guess, leave the line without a default and
    wait for the answer. The creator's answer wins. Write the three answers and the confirmed defaults at the top of
    `creator_rules.md`, fill in `00_instructions/PROJECT_INSTRUCTIONS.md` from them, and set `checks.json` if an answer calls
    for it (for example fast jump cuts → `"sentence_cut": "warn"`). Step 3 below then runs as:
@@ -81,6 +82,8 @@ python scripts/init_episode.py <path>/<episode> --style <path>/style/style_guide
 ```
 
 ## Workflow
+The commands below are written from this skill's own folder, the one with this file in it. From anywhere else use the full path, for example
+`python <this skill's folder>/scripts/inventory.py`; the same goes for `adapters/`.
 
 ### 1. Inventory (once)
 ```
@@ -88,9 +91,11 @@ python scripts/inventory.py <episode> <footage folders...> --thumbs [--transcrib
 ```
 Always give `--language` with every language spoken in the footage (for example `--language zh,en`); ask if you do not know. Speech recognition is
 weak in wind, crowds and music: read each transcript for nonsense, and listen yourself (or ask the creator) where it says `unsure` or where
-you hear speech it left out. Correct the transcript file by hand; it is only written once.
+you hear speech it left out. Correct the transcript file by hand; it is only written once. A line
+you add yourself, because recognition left it out, stays "NOT CHECKED" until the creator has listened to it (`verified.json`): never write in words you only guessed.
 `--transcribe` needs `faster-whisper` (`pip install faster-whisper`; the model is about 3 GB). For a large folder make thumbnails and
-transcripts only for the clips you need: `--only C0001,C0007`.
+transcripts only for the clips you need: `--only C0001,C0007`. Without a usable graphics card a transcript takes one to two times as long as the
+clip, plus some minutes for the first one while the model loads, so look at the contact sheets first, then transcribe the clips where somebody talks and that you may use in the next section.
 Then look at the contact sheets (and, if the user has an API and agrees to the cost, send frames to a vision model in batch; if they do not know
 what an API is or whether their plan includes credit, see `../phantom-cut-learn/API_CHOICE.md`) to
 describe each clip, score shots 1-5, and flag faces of bystanders and children, documents and screens.
@@ -127,7 +132,7 @@ Steps 1 and 2 swap places or change with the creator's working order (see "Befor
    otherwise the timing check cannot find them. In `text`, `|` is a line break; to show a bar on screen use `｜`.
 
    **Text styles, the first time.** Get them in this order: `style/timelines/<project>_text.csv` if it is there (VEGAS exports
-   write the exact font, size, colour and position); ask the creator to read them from the old project; or measure a frame of the finished video: `size_pct` = height of a full
+   write the exact font, size, colour and position; Final Cut and DaVinci exports the font, size and colours, there `size_pct` = `size_pt` / 10.8); ask the creator to read them from the old project; or measure a frame of the finished video: `size_pct` = height of a full
    CJK character (for Latin text: a capital letter divided by 0.7) / picture height x 100, `x` and `y` from the centre of the text
    (`y` counts from the bottom), colour from the middle of a stroke. Then put the preview next to the old frame, adjust until
    they match, and get the creator's yes. Mark measured values "measured", and keep them for the next section.

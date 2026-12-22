@@ -11,9 +11,13 @@ gone are kept with name, position and fades (no BPM or sections). They are
 recognised by their track: its name says music, or another cue on it is a known song. Other long audio files are listed
 as "unidentified_long_audio" (narration? a song?): ask the creator, then pass --music-tracks.
 
+It also reads where the picture really cuts, so the guide does not depend on cuts guessed from the finished video.
+
 python music_cues.py <style> [--music-tracks "A3,Background"]
+--title-first   the song files are named "Title - Artist". Without it the order comes from the tags inside the files,
+                and "Artist - Title" is assumed when no file has any.
 """
-import os, re, sys, csv, json
+import os, re, sys, csv, json, subprocess
 import numpy as np
 import librosa
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -62,14 +66,83 @@ def section_at(info, t):
     return len(info["sections"]) - 1
 
 
-def split_name(fname):
+def split_name(fname, title_first=False):
     """'Artist - Title_my note.mp3' -> (artist, title, note). Anything after '_' is kept as the editor's note."""
-    stem = os.path.splitext(fname)[0]
-    artist, title = (stem.split(" - ", 1) + [""])[:2] if " - " in stem else ("", stem)
-    note = ""
-    if "_" in title:
-        title, note = title.split("_", 1)
-    return artist.strip(), title.strip(), note.strip()
+    stem, note = os.path.splitext(fname)[0], ""
+    a, b = stem.split(" - ", 1) if " - " in stem else ("", stem)
+    if "_" in b:
+        b, note = b.split("_", 1)
+    if title_first and a:
+        a, b = b, a
+    return a.strip(), b.strip(), note.strip()
+
+
+def tags_say(fp):
+    """Is this file named title first? True, False, or None when the tags inside it do not tell."""
+    r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format_tags=title,artist", "-of", "json", fp],
+                       capture_output=True, text=True, encoding="utf-8", errors="replace")
+    try:
+        tags = {k.lower(): v.strip().lower() for k, v in json.loads(r.stdout)["format"]["tags"].items()}
+    except (ValueError, KeyError):
+        return None
+    first, second, _ = (x.lower() for x in split_name(os.path.basename(fp.replace("\\", "/"))))
+    if not first:
+        return None
+    votes = [(tags.get("title") == first) + (tags.get("artist") == second), (tags.get("title") == second) + (tags.get("artist") == first)]
+    return None if votes[0] == votes[1] else votes[0] > votes[1]
+
+
+STILL_OVERLAY = re.compile(r"\.(png|gif|psd|webp|svg)$", re.I)      # logos, stickers: they lie over a shot
+
+
+def picture_cuts(rows):
+    """Where the visible picture changes: the topmost clip counts; a split without a jump in the source does not."""
+    ev = [(int(r["track_index"]), float(r["start_s"]), float(r["end_s"]), r) for r in rows
+          if r["track_kind"] == "video" and r["media"].strip() and not STILL_OVERLAY.search(r["media"])
+          and r.get("muted") != "True" and r.get("track_muted") != "True"]
+    times = sorted({round(x, 3) for e in ev for x in e[1:3]})
+    out, before = [], (None, 0.0)          # nothing on screen yet
+    ev.sort(key=lambda e: e[1])
+    live, n = [], 0
+    for a, b in zip(times, times[1:]):
+        if b - a < 0.02:
+            continue
+        m = (a + b) / 2
+        while n < len(ev) and ev[n][1] <= m:
+            live.append(ev[n]); n += 1
+        live = [e for e in live if e[2] > m]
+        top = min(live, key=lambda e: (e[0], -e[1]))[3] if live else None      # in a crossfade the later clip
+        at = (top["media"], float(top["take_offset_s"]) + (m - float(top["start_s"])) * float(top.get("playback_rate") or 1),
+              float(top.get("playback_rate") or 1)) if top else None
+        if a > 0.05:
+            was, then = before
+            same = at == was if at is None or was is None else (
+                at[0] == was[0] and abs(at[2] - was[2]) < 1e-3 and abs(at[1] - was[1] - (m - then) * at[2]) < 0.05)
+            if not same and (not out or a - out[-1] >= 0.08):
+                out.append(a)
+        before = (at, m)
+    return out, (times[-1] if times else 0.0)
+
+
+def cuts_for(sd, vid, rows):
+    """The project's cuts, if this project really is the finished video (same length, or cuts in the same places)."""
+    p = path(sd, "work", vid, "stats.json")
+    if not os.path.exists(p):
+        return None
+    st = json.load(open(p, encoding="utf-8"))
+    cuts, end = picture_cuts(rows)
+    dur = st["duration_s"]
+    cuts = [c for c in cuts if c < dur - 0.1]
+    if not cuts:
+        return None
+    seen = np.array(st["cuts"] or [-9.0])
+    agree = np.mean([np.abs(seen - c).min() < 0.25 for c in cuts])
+    if agree < 0.4 and abs(end - dur) > max(1, dur * 0.01):
+        print(f"  the picture cuts in this project do not match the finished video ({end:.0f}s against {dur:.0f}s): is it the version the "
+              "video was exported from? Cuts detected from the picture are used instead.")
+        return None
+    print(f"  {len(cuts)} picture cuts read from the project ({len(st['cuts'])} were detected from the picture)")
+    return cuts
 
 
 def main():
@@ -81,7 +154,7 @@ def main():
     mapping = {k: v for k, v in (json.load(open(mp, encoding="utf-8")) if os.path.exists(mp) else {}).items()
                if not k.startswith("_")}
     named = [t.strip().lower() for t in sys.argv[sys.argv.index("--music-tracks") + 1].split(",")] if "--music-tracks" in sys.argv else []
-    result, no_file = {}, set()
+    result, no_file, order = {}, set(), {}
     for f in sorted(os.listdir(tl)):
         if not f.endswith("_events.csv"):
             continue
@@ -114,11 +187,12 @@ def main():
                 no_file.add(fname)
             off = float(r["take_offset_s"]); rate = float(r.get("playback_rate") or 1)
             s_in, s_out = off, off + ln * rate
-            artist, title, note = split_name(fname)
+            if fname not in order:
+                order[fname] = tags_say(fp) if have else None
             vols = [(round(float(e["time_s"]), 1), round(float(e["value"]), 2)) for e in env
                     if e["track_index"] == r["track_index"] and e["envelope"] == "Volume" and st <= float(e["time_s"]) <= st + ln]
             cues.append({
-                "track": r["track_name"], "artist": artist, "title": title, "editor_note_in_filename": note,
+                "file": fname, "track": r["track_name"],
                 "video_start": round(st, 1), "video_end": round(st + ln, 1), "length": round(ln, 1),
                 "song_in": round(s_in, 1), "song_out": round(s_out, 1), "song_duration": info["duration_s"] if info else None,
                 "song_file_missing": not have,
@@ -134,10 +208,23 @@ def main():
         result[vid] = {"project": proj, "music_cues": cues, "sfx_candidates": sorted(sfx, key=lambda x: x["t"]),
                        "unidentified_long_audio": unknown}
         print(f"{proj} -> {vid}: {len(cues)} music cues, {len(sfx)} sound-effect candidates")
+        cuts = cuts_for(sd, vid, rows)
+        if cuts:
+            result[vid]["project_cuts"] = cuts
         if unknown:
             print(f"  {len(unknown)} long audio event(s) not identified (narration, or songs?). Ask the creator; if songs, add --music-tracks:")
             for x in unknown[:10]:
                 print(f"    {x['t']:8.1f}s  track '{x['track']}'  {x['file']}")
+    votes = [x for x in order.values() if x is not None]
+    usual = "--title-first" in sys.argv or sum(votes) * 2 > len(votes)
+    for d in result.values():
+        for c in d["music_cues"]:
+            own = None if "--title-first" in sys.argv else order[c["file"]]
+            c["artist"], c["title"], c["editor_note_in_filename"] = split_name(c["file"], usual if own is None else own)
+    unsure = sorted(f for f, x in order.items() if x is None and " - " in f)
+    if unsure and not votes and "--title-first" not in sys.argv:
+        a, b, _ = split_name(unsure[0])
+        print(f"song names are read as 'Artist - Title': artist \"{a}\", title \"{b}\". If that is the wrong way round, add --title-first.")
     json.dump(result, open(os.path.join(out, "cues.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     json.dump(cache, open(os.path.join(out, "songs.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     if no_file:

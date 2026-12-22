@@ -152,15 +152,19 @@ def contact_sheets(frames, packet_dir, name):
 def write_packet(packet_dir, name, system, content, out_path):
     """Write a request the AI assistant answers itself: instructions, inputs, contact sheets, where to save.
 
-    An image that follows a text label becomes one cell of a contact sheet, with that label above it.
+    An image that follows a text label becomes one cell of a contact sheet, with that label above it. A single image
+    (the timeline chart of a profile) stays as it is.
     """
     os.makedirs(packet_dir, exist_ok=True)
     p = os.path.join(packet_dir, name + ".md")
     lines = [f"# Request: {name}", "", f"Write your answer to: `{out_path}`", "",
              "## Instructions", "", system, "", "## Input", ""]
     frames, folder = [], ""
+    single = sum(c["type"] == "image" for c in content) == 1
     for i, c in enumerate(content):
-        if c["type"] == "image":
+        if single:
+            lines += [c["text"] if c["type"] == "text" else f"Open this picture: `{c['path'].replace(os.sep, '/')}`", ""]
+        elif c["type"] == "image":
             frames.append((content[i - 1]["text"], c["path"])); folder = os.path.dirname(c["path"])
         elif i + 1 == len(content) or content[i + 1]["type"] == "text":
             lines.append(c["text"])

@@ -57,5 +57,5 @@ if not os.path.exists(map_p):
 print(f"Created {sd}")
 if not json.load(open(cfg_p, encoding="utf-8")).get("provider"):
     print('Set "provider" and "model" in phantom.json before steps 3, 5 and 6 (see scripts/providers.py).')
-print("Next: list your own finished videos in videos.json (--video) or put them in videos/, the songs you used in songs/,")
-print("and your editor's timeline exports in timelines/ (see adapters/README.md).")
+print("Next: list your own finished videos in videos.json (--video) or put them in videos/, copies of the songs you used in songs/")
+print("(not needed for songs that are still where the project says), and your editor's timeline exports in timelines/ (see adapters/README.md).")

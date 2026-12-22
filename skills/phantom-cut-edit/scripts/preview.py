@@ -28,6 +28,17 @@ def ass_time(t):
     return f"{h}:{m:02d}:{s:05.2f}"
 
 
+def line_height(font):
+    """Height of a line of this font for a letter size of 1. libass measures text by the line, editors by the letter."""
+    try:
+        from matplotlib import font_manager, ft2font
+        t = ft2font.FT2Font(font_manager.findfont(font, fallback_to_default=False))
+        m = t.get_sfnt_table("OS/2")
+        return (m["usWinAscent"] + m["usWinDescent"]) / t.units_per_EM or 1.25
+    except Exception:
+        return 1.25                    # not found under this name: a usual value
+
+
 def write_ass(tl, path, W, H, t0):
     sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "adapters", "vegas"))
     from timeline_to_vegas import DEFAULT_STYLE, text_height
@@ -43,8 +54,9 @@ def write_ass(tl, path, W, H, t0):
             name = f"S{len(styles)}"
             bg = st.get("background")
             styles[key] = name
+            size = text_height(st, tl["project"]["height"]) * H * (line_height(st["font"]) if st.get("size_pct") else 1)
             styles[name + "_def"] = (
-                f"Style: {name},{st['font']},{text_height(st, tl['project']['height']) * H:.0f},{ass_color(st['color'])},&H000000FF,"
+                f"Style: {name},{st['font']},{size:.0f},{ass_color(st['color'])},&H000000FF,"
                 f"{ass_color(st['outline_color'])},{ass_color(bg) if bg else '&H80000000'},{-1 if st['bold'] else 0},0,0,0,100,100,0,0,"
                 f"{3 if bg else 1},{st['outline'] * 0.3 * k:.1f},{2 * k if st['shadow'] else 0:.1f},5,0,0,0,1")
         x, y = st["x"] * W, (1 - st["y"]) * H

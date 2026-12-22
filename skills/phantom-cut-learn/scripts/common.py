@@ -98,6 +98,23 @@ def prices_set(cfg):
 
 # ---------- data ----------
 
+def rhythm(cuts, dur, beats):
+    """Shot lengths and cuts on the beat, from a list of cut times in seconds."""
+    import numpy as np
+    shots = np.diff([0] + list(cuts) + [dur])
+    hit = base = None
+    if len(beats) > 1 and len(cuts):
+        tol, b = 0.08, np.array(beats)
+        hit = float((np.array([np.min(np.abs(b - c)) for c in cuts]) < tol).mean())
+        base = float(min(1.0, 2 * tol / np.median(np.diff(b))))
+    return {"n_cuts": len(cuts), "n_shots": len(shots),
+            "shot_len_s": {"mean": float(shots.mean()), "median": float(np.median(shots)),
+                           "p10": float(np.percentile(shots, 10)), "p90": float(np.percentile(shots, 90)),
+                           "max": float(shots.max())},
+            "cuts_per_minute": [sum(1 for c in cuts if m * 60 <= c < (m + 1) * 60) for m in range(int(dur // 60) + 1)],
+            "cuts_on_beat_fraction": hit, "cuts_on_beat_random_baseline": base, "cuts": list(cuts)}
+
+
 def image_block(p, media="image/jpeg"):
     """Provider-neutral image reference; providers.py turns it into each API's format."""
     return {"type": "image", "path": p, "media": media}

@@ -19,6 +19,21 @@ def line(ok, name, fix=""):
     print(("OK       " if ok else "MISSING  ") + name + ("" if ok else f"  ->  {fix}"))
 
 
+def no_gpu():
+    """Why speech to text cannot use the graphics card, or an empty string when it can."""
+    try:
+        import ctypes, ctranslate2
+        if not ctranslate2.get_cuda_device_count():
+            return "no NVIDIA graphics card found"
+        if os.name == "nt":
+            ctypes.WinDLL("cublas64_12.dll")
+        return ""
+    except OSError:
+        return "the CUDA 12 library cublas64_12.dll is missing"
+    except Exception:
+        return ""
+
+
 line(sys.version_info >= (3, 10), f"Python {sys.version.split()[0]} (3.10 or newer)", "install a newer Python from python.org")
 for tool in ("ffmpeg", "ffprobe"):
     p = shutil.which(tool)
@@ -31,6 +46,9 @@ for mod, (pkg, why) in OPTIONAL.items():
         print(f"optional {pkg}  ->  pip install {pkg}  ({why})")
     else:
         print(f"OK       {pkg}")
+        why = no_gpu()
+        if why:
+            print(f"note     speech to text will run on the processor ({why}): it works, but takes one to two times as long as the sound itself, plus some minutes to load the model")
 skills = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 for s in ("phantom-cut-learn", "phantom-cut-edit"):
     line(os.path.exists(os.path.join(skills, s, "SKILL.md")), f"skill {s}", f"put the folder {s} into {skills}")

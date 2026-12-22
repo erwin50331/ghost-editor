@@ -138,7 +138,8 @@ def main():
     ep = a.episode or find_episode(a.timeline, tl)
     inv = os.path.join(ep, "01_inventory") if ep else None
     clips = C.load(inv) if inv else {}
-    tr = Transcripts(a.transcripts or (os.path.join(inv, "transcripts") if inv else None), clips)
+    folder = a.transcripts or (os.path.join(inv, "transcripts") if inv else None)
+    tr = Transcripts(folder, clips)
     ver = read_json(a.verified or (os.path.join(inv, "verified.json") if inv else None), {})
     checks = dict(DEFAULT_CHECKS)
     mine = {k: v for k, v in read_json(a.checks or (os.path.join(ep, "00_instructions", "checks.json") if ep else None), {}).items()
@@ -236,6 +237,10 @@ def main():
                 warns.append(f"NOT CHECKED: the transcript of {clip} has other words here ('{near['t'][:30]}'). Either the subtitle is a "
                              f"translation (put the spoken words in source.spoken) or the speech was not recognised; listen {where}"); continue
             v = near["a"]
+        heard = read_json(os.path.join(folder, "original", clip + ".json"), None) if folder else None
+        if heard is not None and not any(r["a"] - 1.5 <= at <= r["b"] + 1.5 and alike(src.get("spoken") or s["text"], r["t"]) for r in heard):
+            warns.append(f"NOT CHECKED: speech recognition did not hear this line, it was added to the transcript by hand. Have the creator listen, "
+                         f"then record it in verified.json {where}"); continue
         n_checked += 1
         if at - v < -SUB_EARLY_TOL:
             report("subtitle_early", f"SUBTITLE EARLY by {v - at:.2f}s {where} (voice starts at {v:.2f} in {clip})")

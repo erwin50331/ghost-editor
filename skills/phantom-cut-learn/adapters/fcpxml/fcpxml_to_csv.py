@@ -1,4 +1,4 @@
-"""Turn an FCPXML export of one of your old projects into the two CSV files music_cues.py reads.
+"""Turn an FCPXML export of one of your old projects into the CSV files music_cues.py reads, plus a list of its titles.
 
 Export first:
   Final Cut Pro:    select the project, File > Export XML...
@@ -6,12 +6,12 @@ Export first:
   (a .fcpxmld bundle is a folder: pass the folder, the Info.fcpxml inside it is read)
 
     python fcpxml_to_csv.py MyTrip2024.fcpxml --out style/timelines
-    -> style/timelines/MyTrip2024_events.csv, MyTrip2024_envelopes.csv
+    -> style/timelines/MyTrip2024_events.csv, MyTrip2024_envelopes.csv, MyTrip2024_text.csv (when there are titles)
 
 What it understands: the primary storyline, connected clips (lanes), secondary storylines, compound clips
 (ref-clip into a media resource), multicam clips (the angles in use), auditions (the pick only), sync clips and Resolve-style clip/video/audio wrappers; clip volume
 (adjust-volume, its keyframes and fades), disabled clips, speed changes (timeMap; speed ramps are read as their
-average rate).
+average rate). Titles: words, font, size, colours; position only for Basic Title, other templates have their own layout.
 Each lane becomes a track: video lanes first (highest on top), then lane 0 audio, then audio lanes.
 Only VEGAS has been tested with real projects of the author. This reader has been run on published FCPXML files that
 Final Cut Pro and DaVinci Resolve exported, on files written by timeline_to_fcpxml.py and on hand-written samples.
@@ -93,7 +93,8 @@ class Reader:
                                             "video": a.get("hasVideo") == "1", "audio": a.get("hasAudio") == "1"}
             elif a.tag == "media":
                 self.media[a.get("id")] = a
-        self.events, self.envelopes = [], []
+        self.effects = {e.get("id"): e.get("name") or "" for e in root.iter("effect")}
+        self.events, self.envelopes, self.titles, self.frame = [], [], [], (1920, 1080)
 
     # Timing rule: a child's offset is in its parent's local time; local time T of an item sits on the
     # timeline at  at + (T - start) / rate, where rate is the speed of whatever it is nested in. A storyline
@@ -135,6 +136,8 @@ class Reader:
         inside = lambda T: at + (tm.retimed(T) - start) / rate         # contents: the original clock
         if tag in ("ref-clip", "mc-clip") and el.get("srcEnable", "all") != "all":
             only = only or el.get("srcEnable")
+        if tag == "title" and only != "audio" and en and lane >= 0:       # below the picture: notes to self, not on screen
+            self.add_title(el, lane, lo, hi)
         if tag in MEDIA and el.get("ref") in self.assets:
             self.add_media(el, at, lo, hi, start, lane, en, rate, tm, speed, r, only)
         media = self.media.get(el.get("ref"))
@@ -161,6 +164,38 @@ class Reader:
                     self.item(k, outside, window, lane, en, rate, None, False)
                 elif speed:
                     self.item(k, inside, window if tag == "gap" else (lo, hi), lane, en, speed, r, False, only)
+
+    def add_title(self, el, lane, lo, hi):
+        runs = [r for x in el.findall("text") for r in x.findall("text-style")]
+        words = "\n".join("".join(r.text or "" for r in x.findall("text-style")) or x.text or "" for x in el.findall("text"))
+        words = "|".join(line.strip() for line in words.replace("\r", "\n").replace("\u2028", "\n").split("\n") if line.strip())
+        if not words:
+            return
+        looks = {d.get("id"): d.find("text-style") for d in el.findall("text-style-def")}
+        # outline is written in the unit of text_styles, which timeline_to_fcpxml.py turns back into the same strokeWidth;
+        # the look of the longest run of words stands for the title
+        run = max(runs, key=lambda r: len(r.text or ""), default=None)
+        st = looks.get(run.get("ref")) if run is not None else None
+        g = (lambda k: st.get(k) or "") if st is not None else (lambda k: "")
+        w, h = 1080 * self.frame[0] / self.frame[1], 1080             # title positions and sizes are 1080p-based
+        x = y = None
+        if "basic title" in self.effects.get(el.get("ref"), "").lower():
+            p = next((p.get("value") for p in el.findall("param") if p.get("name") == "Position" and p.get("value")), "0 0").split()
+            x, y = 0.5 + float(p[0]) / w, 0.5 + float(p[1]) / h
+        move = el.find("adjust-transform")
+        scale, turn, sx, sy = 1.0, 0.0, x, y
+        if move is not None:
+            scale = float((move.get("scale") or "1 1").split()[-1])
+            turn = float(move.get("rotation") or 0)
+            if x is not None:                                   # transform positions are percent of the picture height
+                mx, my = (float(v) for v in (move.get("position") or "0 0").split()[:2])
+                sx, sy = 0.5 + (x - 0.5) * scale + mx / 100 * h / w, 0.5 + (y - 0.5) * scale + my / 100
+        n = lambda v: "" if v is None else f"{v:.4f}"
+        c = lambda k: ",".join(g(k).split())
+        self.titles.append({"lane": lane, "start": float(lo), "row": [
+            f"{float(lo):.4f}", f"{float(hi - lo):.4f}", words, g("font"), g("fontSize"), g("bold") == "1" or "bold" in g("fontFace").lower(), "1",
+            n(x), n(y), c("fontColor"), f"{abs(float(g('strokeWidth') or 0)) / 0.45:.1f}", c("strokeColor"), bool(g("shadowColor")), c("backgroundColor"),
+            n(sx), n(sy), n(scale), n(turn), g("alignment"), move is not None and move.find("param") is not None]})
 
     def add_media(self, el, at, lo, hi, start, lane, enabled, rate, tm, speed, role, only=None):
         a = self.assets[el.get("ref")]
@@ -227,7 +262,10 @@ def main():
         spine = seq.find("spine") if seq is not None else None
         if spine is None:
             continue
-        rd.events, rd.envelopes = [], []
+        rd.events, rd.envelopes, rd.titles = [], [], []
+        fmt = next((f for f in root.iter("format") if f.get("id") == seq.get("format")), None)
+        if fmt is not None and fmt.get("width") and fmt.get("height"):
+            rd.frame = (int(fmt.get("width")), int(fmt.get("height")))
         rd.walk(spine, Fraction(0), (Fraction(-10**9), Fraction(10**9)), 0, True, Fraction(1), None)
         name = a.project or proj.get("name") or os.path.splitext(os.path.basename(src))[0]
         if len(projects) > 1 and a.project:
@@ -267,6 +305,16 @@ def write(rd, name, out):
             e = rd.events[i]
             for tt, v in keys:
                 w.writerow([index[(e["kind"], e["lane"])], tname(e["kind"], e["lane"]), "Volume", f"{tt:.4f}", f"{v:.4f}"])
+    text_path = os.path.join(out, f"{name}_text.csv")
+    if rd.titles:
+        with open(text_path, "w", newline="", encoding="utf-8-sig") as f:
+            w = csv.writer(f)
+            w.writerow(["track_index", "track_name", "start_s", "length_s", "text", "font", "size_pt", "bold", "scale", "x", "y", "color_rgba",
+                        "outline", "outline_rgba", "shadow", "background_rgba", "screen_x", "screen_y", "screen_scale", "rotation_deg",
+                        "align", "animated"])
+            for e in sorted(rd.titles, key=lambda x: x["start"]):
+                w.writerow([index.get(("video", e["lane"]), ""), f"V lane {e['lane']}"] + e["row"])
+        print(f"{name}: {len(rd.titles)} titles -> {text_path}")
     n_a = sum(1 for e in rd.events if e["kind"] == "audio")
     print(f"{name}: {len(rd.events)} events ({n_a} audio) on {len(tracks)} tracks -> {ev_path}")
 

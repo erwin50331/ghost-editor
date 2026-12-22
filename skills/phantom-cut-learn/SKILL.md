@@ -44,7 +44,7 @@ timeline, carry on and mark the music chapter [inferred].
   file; if you cannot, tell the user in plain steps how to connect the folder (or open the tool in it). Suggest the
   project once if they are not in one; the folder is required.
 
-- Python 3.10+ with `numpy librosa matplotlib pillow`, and `ffmpeg`/`ffprobe` on PATH. Run `python scripts/check_setup.py` first:
+- Python 3.10+ with `numpy librosa matplotlib pillow`, and `ffmpeg`/`ffprobe` on PATH. Run `python scripts/check_setup.py` first (paths: see "Where the scripts are" below):
   it lists what is missing and how to install it. Offer to install it for the user.
 - An AI that can read images for steps 3, 5 and 6. **Read `API_CHOICE.md` and ask the user** whether to use an API
   or let you look at the frames yourself: explain what an API is if they do not know, the pros and cons, and whether their
@@ -66,7 +66,9 @@ timeline, carry on and mark the music chapter [inferred].
   limits. After the first video, ask the user to check their usage page, then plan the rest. `frame_every_s: 4`
   roughly halves the cost.
 
-Scripts are in `scripts/` next to this file. Every script takes the style folder as its first argument.
+**Where the scripts are:** the commands here are written from this skill's own folder, the one with this file in it. From anywhere else use the
+full path: `python <this skill's folder>/scripts/check_setup.py`; the same goes for `adapters/`. Every script except `check_setup.py`
+and the converters takes the style folder as its first argument.
 
 ## Workflow
 
@@ -83,7 +85,7 @@ style/
 ├── videos.json     where the finished videos are: [{"path": "/full/path/My Film.mp4", "title": "My Film"}]
 ├── videos/         or put small video files here
 ├── timelines/      timeline exports from the editing software + map.json
-├── songs/          the original song files used in those videos
+├── songs/          the original song files used in those videos (copies; not needed for songs that are still where the project says)
 ├── music/          (output) cue sheets and song analysis
 ├── notes/          (output) segment notes
 ├── profiles/       (output) one profile per video
@@ -98,6 +100,8 @@ provider has a batch API) and set `budget_cap_usd` with the user. Not needed for
 python scripts/analyze.py <style>
 ```
 Cut detection, frame sampling, per-second audio numbers and a timeline chart per video. A 33-minute 4K video took about 12 minutes on one PC. Say so before you start.
+These cuts are detected from the picture and are only roughly right. Step 4 reads the real ones from the project export; from then on
+those are used for every number about shot length and cuts.
 
 ### 3. Segment notes (paid API, half price where the provider has batch; or `assistant`)
 ```
@@ -105,7 +109,7 @@ python scripts/batch_notes.py <style> estimate
 ```
 Tell the user the estimate and wait for a yes. Then `submit`. With `anthropic` or `openai` this sends a batch:
 run `collect` later (up to 24 h, usually much less). Other API providers are called one request at a time.
-With `assistant`, `submit` writes packets and you answer them.
+With `assistant`, `submit` writes packets and you answer them. Answer all of them before step 5.
 
 ### 4. Real music data from project files (free)
 The scripts cannot open project files (`.veg`, `.fcpbundle`, `.drp`, `.prproj`) directly: each program has to export its
@@ -120,6 +124,7 @@ python scripts/music_cues.py <style>
 ```
 Song files the user no longer has can be skipped; the cue sheet still records name, timing and fades but not BPM or sections.
 If the script lists long audio it could not identify, ask the creator whether those are songs and re-run with `--music-tracks`.
+Check that artist and title are not swapped; if they are, re-run with `--title-first`.
 
 ### 5. Profiles and music analysis (normal price, or `assistant`)
 ```
@@ -127,15 +132,18 @@ python scripts/synthesize.py <style> estimate
 python scripts/synthesize.py <style> profiles
 python scripts/synthesize.py <style> music
 ```
+With `assistant`, `profiles` only writes request packets: answer each one (write the file it names) before you run `music`, and answer the
+`music` packets before step 6. The next command stops and lists what is missing. Skip `music` when there is no timeline export.
 
 ### 6. Style guide
 ```
 python scripts/synthesize.py <style> guide
 ```
-If `timelines/<project>_text.csv` exists (VEGAS), group its rows by font, size, colour and position, and correct the text chapter with
+With `assistant` this too writes one packet: answer it to get `style/style_guide.md`.
+If `timelines/<project>_text.csv` exists (VEGAS, Final Cut, DaVinci), group its rows by font, size, colour and position, and correct the text chapter with
 those exact values and how often each style is used. Round colours to two decimals before grouping, and count a flashing title (the same
-words again and again within a few seconds) once. Use `screen_x`, `screen_y` and `screen_scale` where the text really sits on screen, and check
-three styles against a full-size frame.
+words again and again within a few seconds) once. Use `screen_x`, `screen_y` and `screen_scale` where the text really sits on screen (empty: the title template sets the position, measure a frame), and check
+up to three styles against a full-size frame.
 Then read `style/style_guide.md` with the user. Ask what feels wrong, and which habits they want to keep, drop or
 change from now on; they know their own work better than any analysis.
 Edit the guide by hand together until they agree. Facts they correct override the analysis.

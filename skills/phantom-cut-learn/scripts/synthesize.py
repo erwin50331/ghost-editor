@@ -36,7 +36,9 @@ def save(out, text):
 
 def stats_line(st):
     s = st["shot_len_s"]
-    return (f"duration {st['duration_s']/60:.1f} min, {st['n_shots']} shots, shot length mean {s['mean']:.1f}s "
+    source = ("cuts read from the project file" if st.get("from_project") else
+              "cuts detected from the picture, approximate: some may be missed or wrong")
+    return (f"{source}; duration {st['duration_s']/60:.1f} min, {st['n_shots']} shots, shot length mean {s['mean']:.1f}s "
             f"median {s['median']:.1f}s p10 {s['p10']:.1f}s p90 {s['p90']:.1f}s max {s['max']:.0f}s; "
             f"cuts per minute {st['cuts_per_minute']}; BPM {st['global_bpm']:.0f}; "
             f"cuts on beat {st['cuts_on_beat_fraction']} vs random {st['cuts_on_beat_random_baseline']}")
@@ -47,8 +49,27 @@ def notes_of(sd, vid):
     return "\n\n".join(f"### Segment {os.path.basename(p)[-6:-3]}\n" + open(p, encoding="utf-8").read() for p in segs)
 
 
-def stats_of(v):
-    return json.load(open(os.path.join(v["work"], "stats.json"), encoding="utf-8"))
+def stats_of(sd, v):
+    """The measured numbers of a video, with the project file's own cuts instead of the detected ones when there are any."""
+    st = json.load(open(os.path.join(v["work"], "stats.json"), encoding="utf-8"))
+    cuts = read_cues(sd).get(v["id"], {}).get("project_cuts")
+    if cuts:
+        st.update(rhythm(cuts, st["duration_s"], st.get("beats", [])), from_project=True)
+    return st
+
+
+def read_cues(sd):
+    p = path(sd, "music", "cues.json")
+    return json.load(open(p, encoding="utf-8")) if os.path.exists(p) else {}
+
+
+def need(cfg, files, before):
+    """Stop with a clear message when earlier answers are not there yet."""
+    missing = [f for f in files if not os.path.exists(f)]
+    if missing:
+        how = ("Answer the request packets in work/packets/ first (each one names the file to write)"
+               if cfg.get("provider") == "assistant" else "Run the earlier commands first")
+        raise SystemExit(f"Not ready for '{before}' yet. {how}, then run this again. Missing:\n  " + "\n  ".join(missing))
 
 
 def profiles(sd, cfg):
@@ -59,29 +80,33 @@ def profiles(sd, cfg):
             continue
         if not notes_of(sd, v["id"]):
             print(f"profile {v['id']}: no segment notes yet, do step 3 first"); continue
-        content = [{"type": "text", "text": f"Video: {v['title']}\nStats: {stats_line(stats_of(v))}\n\nTimeline chart:"},
+        content = [{"type": "text", "text": f"Video: {v['title']}\nStats: {stats_line(stats_of(sd, v))}\n\nTimeline chart:"},
                    image_block(os.path.join(v["work"], "timeline.png"), "image/png"),
                    {"type": "text", "text": "Segment observations:\n\n" + notes_of(sd, v["id"])}]
         save(out, ask(sd, cfg, "profile " + v["id"], sysmsg, content, out=out))
 
 
 def music(sd, cfg):
-    cues = json.load(open(path(sd, "music", "cues.json"), encoding="utf-8"))
+    if not os.path.exists(path(sd, "music", "cues.json")):
+        raise SystemExit("music/cues.json is missing: run music_cues.py first (step 4). Without a timeline export, skip this command.")
+    cues = read_cues(sd)
     songs = json.load(open(path(sd, "music", "songs.json"), encoding="utf-8"))
     sysmsg = fill(prompt("music_profile"), cfg)
     titles = {v["id"]: v for v in videos(sd)}
+    need(cfg, [path(sd, "profiles", vid + ".md") for vid, d in cues.items() if vid in titles and d["music_cues"]
+              and not os.path.exists(path(sd, "music", vid + "_music.md"))], "music")
     for vid, d in cues.items():
         out = path(sd, "music", vid + "_music.md")
         if os.path.exists(out) or vid not in titles:
             continue
         if not d["music_cues"]:
             print(f"music {vid}: no music cues in the project data, skipped"); continue
-        st = stats_of(titles[vid]); cuts = st["cuts"]
+        st = stats_of(sd, titles[vid]); cuts = st["cuts"]
         near = lambda t: round(min(abs(t - x) for x in cuts), 2) if cuts else None
         for q in d["music_cues"]:
             q["nearest_cut_to_start_s"] = near(q["video_start"]); q["nearest_cut_to_end_s"] = near(q["video_end"])
-        used = {q["artist"] + " - " + q["title"] for q in d["music_cues"]}
-        info = {k: v for k, v in songs.items() if any(u.split(" - ")[-1][:15] in k for u in used)}
+        used = {q["file"] for q in d["music_cues"]}
+        info = {k: v for k, v in songs.items() if k in used}
         prof = open(path(sd, "profiles", vid + ".md"), encoding="utf-8").read()
         txt = (f"Video: {titles[vid]['title']} ({st['duration_s']:.0f}s)\n\nMUSIC CUES:\n{json.dumps(d['music_cues'], ensure_ascii=False)}"
                f"\n\nORIGINAL SONG ANALYSIS:\n{json.dumps(info, ensure_ascii=False)}\n\nVIDEO EDITING PROFILE:\n{prof}")
@@ -92,11 +117,13 @@ def guide(sd, cfg):
     out = path(sd, "style_guide.md")
     if os.path.exists(out):
         print("style_guide.md exists; delete or rename it to regenerate"); return
-    cues_p = path(sd, "music", "cues.json")
-    cues = json.load(open(cues_p, encoding="utf-8")) if os.path.exists(cues_p) else {}
+    cues = read_cues(sd)
+    vids = [v["id"] for v in videos(sd)]
+    need(cfg, [path(sd, "profiles", v + ".md") for v in vids] +
+         [path(sd, "music", v + "_music.md") for v in vids if cues.get(v, {}).get("music_cues")], "guide")
     parts = []
     for v in videos(sd):
-        part = f"# {v['title']}\nStats: {stats_line(stats_of(v))}\n\n## Picture profile\n" + \
+        part = f"# {v['title']}\nStats: {stats_line(stats_of(sd, v))}\n\n## Picture profile\n" + \
                open(path(sd, "profiles", v["id"] + ".md"), encoding="utf-8").read()
         mp = path(sd, "music", v["id"] + "_music.md")
         d = cues.get(v["id"], {})
@@ -117,7 +144,7 @@ def guide(sd, cfg):
 
 def study(sd, cfg):
     out = path(sd, "notes", "technique_notes.md")
-    txt = "\n\n".join(f"# {v['title']}\nStats: {stats_line(stats_of(v))}\n\n" + notes_of(sd, v["id"]) for v in videos(sd))
+    txt = "\n\n".join(f"# {v['title']}\nStats: {stats_line(stats_of(sd, v))}\n\n" + notes_of(sd, v["id"]) for v in videos(sd))
     save(out, ask(sd, cfg, "technique notes", fill(prompt("technique_notes"), cfg), txt, 8000, out=out))
 
 

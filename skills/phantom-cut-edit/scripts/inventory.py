@@ -75,15 +75,18 @@ def contact_sheet(p, dur, out):
                    stdin=subprocess.DEVNULL)
 
 
-def transcribe(listen, p, out, languages):
+def transcribe(listen, src, out, languages):
     if os.path.exists(out):
         return
-    segs = listen(p, languages)
+    segs = listen(src, languages)
     rows = [{"a": round(s.words[0].start if s.words else s.start, 2), "b": round(s.words[-1].end if s.words else s.end, 2),
              "t": s.text.strip(),
              "w": [{"a": round(w.start, 2), "b": round(w.end, 2), "w": w.word} for w in (s.words or [])],
              **({"unsure": True} if s.unsure else {})} for s in segs]
-    json.dump(rows, open(out, "w", encoding="utf-8"), ensure_ascii=False, indent=0)
+    heard = os.path.join(os.path.dirname(out), "original")          # untouched copy: check_timeline.py tells lines added by hand from it
+    os.makedirs(heard, exist_ok=True)
+    for p in (os.path.join(heard, os.path.basename(out)), out):
+        json.dump(rows, open(p, "w", encoding="utf-8"), ensure_ascii=False, indent=0)
 
 
 def main():
@@ -149,10 +152,12 @@ def main():
         listen = speech.Transcriber(a.whisper_model)
         languages = [x.strip() for x in a.language.split(",") if x.strip()]
         td = os.path.join(inv, "transcripts"); os.makedirs(td, exist_ok=True)
-        for r in chosen:
-            if r["kind"] in ("video", "audio"):
-                print("transcribing", r["file"], flush=True)
-                transcribe(listen, r["path"], os.path.join(td, r["clip"] + ".json"), languages)
+        todo = [r for r in chosen if r["kind"] in ("video", "audio") and not os.path.exists(os.path.join(td, r["clip"] + ".json"))]
+        print(f"{len(todo)} files to transcribe, {sum(r['duration_s'] for r in todo) / 60:.0f} min of sound. Without a usable graphics card this takes "
+              "one to two times as long as the sound itself, plus some minutes for the first file while the model loads; --only does the clips you need first.", flush=True)
+        for n, r in enumerate(todo, 1):
+            print(f"transcribing {n}/{len(todo)}", r["file"], flush=True)
+            transcribe(listen, r["path"], os.path.join(td, r["clip"] + ".json"), languages)
 
 
 if __name__ == "__main__":
