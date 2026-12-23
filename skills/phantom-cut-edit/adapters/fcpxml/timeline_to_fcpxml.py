@@ -3,6 +3,7 @@ that Final Cut Pro (File > Import > XML) and DaVinci Resolve (File > Import > Ti
 
     python timeline_to_fcpxml.py 02_sections/s03_lost_v4.json
     python timeline_to_fcpxml.py 02_sections/s03_lost_v4.json --out 03_scripts/s03_lost_v4.fcpxml
+    python timeline_to_fcpxml.py 02_sections/s03_lost_v4.json --app resolve          (for DaVinci Resolve)
     python timeline_to_fcpxml.py kit/test.json --out kit/test.fcpxml --relative     (media sits next to the file)
 
 How the timeline is laid out
@@ -15,6 +16,8 @@ How the timeline is laid out
   * Track gain and volume envelopes are folded into each clip's own volume (Final Cut has no track volume).
   * Text becomes Final Cut's Basic Title with the font, size, colour, outline and position of the style.
     Size and position are approximate; check them once and adjust text_styles if needed.
+  * --app resolve covers two things Resolve does not take from an FCPXML: a title with a shadow gets a dark copy of
+    itself on the track below, and markers go to a separate <name>_markers.edl that Resolve can import.
 
 Never overwrites: if the output exists, _2, _3 ... is appended.
 Needs ffprobe on PATH to read each source file's frame rate, length, audio and start timecode.
@@ -190,7 +193,29 @@ def pair_up(events, tracks, rate):
     return pairs
 
 
-def build(tl, base=None):
+def timecode(frames, nominal):
+    """Frame count -> non-drop timecode."""
+    s, f = divmod(frames, nominal)
+    return f"{s // 3600:02d}:{s // 60 % 60:02d}:{s % 60:02d}:{f:02d}"
+
+
+def markers_edl(tl):
+    """Markers and regions as the EDL that Resolve reads with Timelines > Import > Timeline Markers from EDL ("" if none).
+    Resolve (21.2) imports no marker from an FCPXML, wherever it sits. The timeline starts at 00:00:00:00, as in build()."""
+    rate = fps_fraction(float(tl["project"]["fps"]))
+    frame = lambda s: round(snap(s, rate) * rate)
+    marks = [(frame(m["t"]), 1, m.get("name")) for m in tl.get("markers", [])]
+    marks += [(frame(r["start"]), max(frame(r["start"] + r["length"]) - frame(r["start"]), 1), r.get("name"))
+              for r in tl.get("regions", [])]
+    lines = [f"TITLE: {' '.join(clean(tl['name']).split())}", "FCM: NON-DROP FRAME", ""]
+    for n, (at, length, name) in enumerate(sorted(marks, key=lambda m: m[0]), 1):
+        a, b = timecode(at, round(rate)), timecode(at + 1, round(rate))
+        name = " ".join(clean(name).replace("|", " ").split()) or f"Marker {n}"
+        lines += [f"{n:03d}  001      V     C        {a} {b} {a} {b}  ", f" |C:ResolveColorBlue |M:{name} |D:{length}", ""]
+    return "\r\n".join(lines) + "\r\n" if marks else ""
+
+
+def build(tl, base=None, app="finalcut"):
     P = tl["project"]
     W, H = int(P["width"]), int(P["height"])
     seq_rate = fps_fraction(float(P["fps"]))
@@ -199,7 +224,12 @@ def build(tl, base=None):
     tinfo = {t["name"]: t for t in tracks}
     vids = [t["name"] for t in tracks if t["kind"] == "video"]
     auds = [t["name"] for t in tracks if t["kind"] == "audio"]
-    lane = {n: len(vids) - i for i, n in enumerate(vids)}          # top video track = highest lane
+    # Resolve shows no title shadow, so there a track with shadowed titles gets one more lane, right below it.
+    shadowed = {e["track"] for e in tl["events"] if app == "resolve" and e["type"] == "text" and resolve_style(tl, e).get("shadow")}
+    lane, top = {}, 0
+    for n in reversed(vids):                                       # top video track = highest lane
+        top += 2 if n in shadowed else 1
+        lane[n] = top
     lane.update({n: -(i + 1) for i, n in enumerate(auds)})         # first audio track = -1
     envs = {}
     for en in tl.get("envelopes", []):
@@ -240,7 +270,7 @@ def build(tl, base=None):
     clips = []
     pairs = pair_up(tl["events"], tracks, seq_rate)
     merged = {id(a) for a in pairs.values()}
-    ctx = {"asset": asset, "rate": seq_rate, "W": W, "H": H, "tracks": tinfo, "envs": envs, "pairs": pairs}
+    ctx = {"asset": asset, "rate": seq_rate, "W": W, "H": H, "tracks": tinfo, "envs": envs, "pairs": pairs, "app": app}
     for e in sorted(tl["events"], key=lambda x: x["start"]):
         if id(e) in merged:
             continue
@@ -250,9 +280,9 @@ def build(tl, base=None):
         clips.append(clip_xml(tl, e, lane[e["track"]], ctx))
 
     markers = []
-    for m in tl.get("markers", []):
+    for m in tl.get("markers", []) if app != "resolve" else []:    # Resolve: see markers_edl
         markers.append(f'<marker start="{T(m["t"])}" duration="{out(1 / seq_rate)}" value={attr(m.get("name"))}/>')
-    for r in tl.get("regions", []):
+    for r in tl.get("regions", []) if app != "resolve" else []:
         markers.append(f'<marker start="{T(r["start"])}" duration="{T(r["length"])}" value={attr(r.get("name"))}/>')
 
     res = []
@@ -380,37 +410,46 @@ def clip_xml(tl, e, ln, ctx):
     # Start and END are put on whole frames and the length is their difference, so neighbours always touch.
     start = snap(e["start"], rate)
     length = max(snap(e["start"] + e["length"], rate) - start, 1 / rate)
-    place = f'lane="{ln}" offset="{out(start)}" duration="{out(length)}"'
+    place = f'offset="{out(start)}" duration="{out(length)}"'
     if kind == "text":
         st = resolve_style(tl, e)
         size = text_height(st, H) * 1080                                                    # Basic Title sizes are 1080p-based
         # Placed with the clip's transform (percent of the picture height, both ways). DaVinci Resolve ignores the
         # Position parameter of the title itself and would leave every subtitle in the middle of the picture.
         dx, dy = (float(st["x"]) - 0.5) * 100 * W / H, (float(st["y"]) - 0.5) * 100
-        move = f'<adjust-transform position="{dx:.4g} {dy:.4g}"/>' if abs(dx) > 1e-6 or abs(dy) > 1e-6 else ""
+        move = lambda x, y: f'<adjust-transform position="{x:.4g} {y:.4g}"/>' if abs(x) > 1e-6 or abs(y) > 1e-6 else ""
         face = st.get("font_face") or ("Bold" if st.get("bold") else "Regular")
         attrs = [f'font={attr(st["font"])}', f'fontSize="{size:.1f}"',
-                 f'fontFace={attr(face)}', f'fontColor="{rgba(st["color"])}"',
-                 f'alignment="{st.get("align", "center")}"']
+                 f'fontFace={attr(face)}', f'alignment="{st.get("align", "center")}"']
         if st.get("bold"):
             attrs.append('bold="1"')
+        if st.get("line_spacing") not in (None, 1):
+            attrs.append(f'lineSpacing="{(float(st["line_spacing"]) - 1) * size:.1f}"')
+        dark = attrs + ['fontColor="0 0 0 0.75"']                                         # the copy that stands in for the shadow
+        attrs.append(f'fontColor="{rgba(st["color"])}"')
         if float(st.get("outline", 0) or 0) > 0:
             # Negative = fill AND outline. A positive width draws a hollow outline in Final Cut.
             attrs += [f'strokeColor="{rgba(st.get("outline_color", [0, 0, 0, 1]))}"',
                       f'strokeWidth="-{float(st["outline"]) * 0.3 * 1080 / 720:.1f}"']
-        if st.get("shadow"):
+        if st.get("shadow") and ctx["app"] != "resolve":
             attrs += ['shadowColor="0 0 0 0.75"', 'shadowOffset="5 315"']
-        if st.get("line_spacing") not in (None, 1):
-            attrs.append(f'lineSpacing="{(float(st["line_spacing"]) - 1) * size:.1f}"')
         text = escape(clean(e["text"]).replace("|", "\n"))
-        _ts[0] += 1
-        tsid = f"ts{_ts[0]}"
         blend = opacity_xml(e.get("fade_in", st.get("fade_in", 0)), e.get("fade_out", st.get("fade_out", 0)), length, handles=True)
         if st.get("background"):
             warnings.append(f"text {e['text'][:20]!r}: background box not exported (add a shape or Custom title in the editor)")
-        return (f'<title ref="title" {place} start="0s" name={label}>'
-                f'<text><text-style ref="{tsid}">{text}</text-style></text>'
-                f'<text-style-def id="{tsid}"><text-style {" ".join(attrs)}/></text-style-def>{move}{blend}</title>')
+
+        def title(ln, name, attrs, move):
+            _ts[0] += 1
+            tsid = f"ts{_ts[0]}"
+            return (f'<title ref="title" lane="{ln}" {place} start="0s" name={name}>'
+                    f'<text><text-style ref="{tsid}">{text}</text-style></text>'
+                    f'<text-style-def id="{tsid}"><text-style {" ".join(attrs)}/></text-style-def>{move}{blend}</title>')
+
+        clip = title(ln, label, attrs, move(dx, dy))
+        if st.get("shadow") and ctx["app"] == "resolve":
+            off = 500 / 1080                                      # 5 pixels of a 1080p picture, down and to the right
+            clip = title(ln - 1, attr("Shadow: " + e["text"][:50]), dark, move(dx + off, dy - off)) + clip
+        return clip
 
     if "file" not in e:
         warnings.append(f"{kind} event at {e['start']}s has no file; skipped")
@@ -418,7 +457,7 @@ def clip_xml(tl, e, ln, ctx):
     d = ctx["asset"](e["file"], kind)
     if kind == "image" or d["image"]:
         blend = opacity_xml(e.get("fade_in"), e.get("fade_out"), length, handles=True)
-        return f'<video ref="{d["id"]}" {place} start="0s" name={label}>{blend}</video>'
+        return f'<video ref="{d["id"]}" lane="{ln}" {place} start="0s" name={label}>{blend}</video>'
 
     speed = Fraction(float(e.get("speed", 1) or 1)).limit_denominator(10000)
     src_in = float(e.get("in", 0) or 0)
@@ -462,7 +501,7 @@ def clip_xml(tl, e, ln, ctx):
         role, volume = ' srcEnable="video"', '<adjust-volume amount="-96dB"/>'
     elif not pic and d["video"]:                             # sound only, from a video file
         role, blend = ' srcEnable="audio"' + role, '<adjust-blend amount="0"/>'
-    return f'<asset-clip ref="{d["id"]}" {place} start="{out(at)}"{role} name={label}>{timing}{blend}{volume}</asset-clip>'
+    return f'<asset-clip ref="{d["id"]}" lane="{ln}" {place} start="{out(at)}"{role} name={label}>{timing}{blend}{volume}</asset-clip>'
 
 
 def main():
@@ -471,6 +510,8 @@ def main():
     ap.add_argument("--out", help="output .fcpxml (default: <episode>/03_scripts/<save_as or name>.fcpxml)")
     ap.add_argument("--relative", action="store_true",
                     help="write media paths relative to the .fcpxml, so the folder can move to another computer")
+    ap.add_argument("--app", choices=["finalcut", "resolve"], default="finalcut",
+                    help="the program that will open the file; resolve adds title shadows and a marker file it can read")
     a = ap.parse_args()
     tl = json.load(open(a.timeline, encoding="utf-8"))
     if tl.get("schema") != "phantom-cut/timeline@1":
@@ -482,9 +523,10 @@ def main():
         out_path = os.path.join(folder, (o.get("save_as") or tl["name"]) + ".fcpxml")
     base, ext = os.path.splitext(out_path)
     n = 2
-    while os.path.exists(out_path):
+    marker_path = lambda: os.path.splitext(out_path)[0] + "_markers.edl"
+    while os.path.exists(out_path) or (a.app == "resolve" and os.path.exists(marker_path())):
         out_path = f"{base}_{n}{ext}"; n += 1
-    xml = build(tl, os.path.dirname(os.path.abspath(out_path)) if a.relative else None)
+    xml = build(tl, os.path.dirname(os.path.abspath(out_path)) if a.relative else None, a.app)
     import xml.dom.minidom as md
     md.parseString(xml.encode("utf-8"))           # must at least be well-formed
     os.makedirs(os.path.dirname(os.path.abspath(out_path)), exist_ok=True)
@@ -492,7 +534,16 @@ def main():
     for w in warnings:
         print("warning:", w)
     print(f"wrote {out_path}")
-    print("Final Cut Pro: File > Import > XML.  DaVinci Resolve: File > Import > Timeline.")
+    if a.app == "finalcut":
+        print("Final Cut Pro: File > Import > XML.")
+        print("For DaVinci Resolve, run again with --app resolve.")
+        return
+    print("DaVinci Resolve: File > Import > Timeline.")
+    edl = markers_edl(tl)
+    if edl:
+        open(marker_path(), "w", encoding="utf-8", newline="").write(edl)
+        print(f"wrote {marker_path()}")
+        print("Then, for the markers: Media Pool > right-click the timeline > Timelines > Import > Timeline Markers from EDL.")
 
 
 if __name__ == "__main__":
