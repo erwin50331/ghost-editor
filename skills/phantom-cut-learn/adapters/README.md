@@ -16,7 +16,7 @@ Any editor works as long as you can produce these columns. Only VEGAS Pro 21 has
 | start_s, end_s, length_s | where the event sits on the timeline, seconds |
 | media | full path of the source file (only the file name is used) |
 | take_name | optional |
-| take_offset_s | where inside the source file the event starts (the "in point"), seconds |
+| take_offset_s | where inside the source file the event starts (the "in point"), seconds of the source file at normal speed. VEGAS exports made before 24 December 2026 have it too small or too large for events with another speed: multiply those by `playback_rate`, or export again |
 | fade_in_s, fade_out_s | fade lengths, seconds |
 | event_gain | event volume, 1 = unchanged |
 | muted | `True` / `False` |

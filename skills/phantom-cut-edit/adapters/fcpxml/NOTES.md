@@ -29,6 +29,8 @@ A valid file can still import wrongly, so check the first section closely. If yo
 - Start and end of every event are rounded to whole frames of the project, so clips that touch in the timeline touch here too.
 - In points, including the start timecode the camera wrote into the file (drop-frame and non-drop), read with ffprobe.
 - Speed changes at a constant rate, written the way Final Cut writes them. Check them; retiming import differs between apps.
+- An event that needs more than its file holds is repeated from the start of the file, split into pieces, as VEGAS does; a warning
+  names it. Final Cut would skip such a clip or show black.
 - Files with another frame rate than the project play at real speed (rate conforming off).
 - Audio roles: `music` for music events, `effects` for tracks named SFX/effects, `dialogue` for the rest.
 - Markers and regions (regions become markers with a duration). Resolve imports no markers from an FCPXML, so `--app resolve` writes

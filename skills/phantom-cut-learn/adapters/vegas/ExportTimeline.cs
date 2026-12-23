@@ -223,7 +223,7 @@ public class EntryPoint
                         if (tk != null)
                         {
                             takeName = tk.Name;
-                            off = S(tk.Offset);
+                            off = (tk.Offset.ToMilliseconds() * e.PlaybackRate / 1000.0).ToString("0.000", CultureInfo.InvariantCulture);   // VEGAS counts Offset at the event's own speed
                             if (tk.Media != null)
                                 media = tk.Media.IsGenerated() ? "[generated] " + tk.Media.FilePath : tk.MediaPath;
                         }

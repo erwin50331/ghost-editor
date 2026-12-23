@@ -9,7 +9,7 @@ and what to expect if you write an adapter for another editor (each editor has i
 | A font lacks a character | The character disappears | Give the style a `fallback_font` and list the characters in `fallback_chars` |
 | Two texts overlap on one track | The later one silently hides the earlier; previews look fine | Put the second text on another track; `check_timeline.py` blocks it |
 | Event gain above 1 | Ignored, event gain can only go down | Raise the track volume (`"gain": 2` on the track = +6 dB) and set event gains to half |
-| Playback rate | After `AdjustPlaybackRate(r)`, `Take.Offset` is multiplied by r | Set the offset to `in / r` |
+| Playback rate | After `AdjustPlaybackRate(r)`, `Take.Offset` is multiplied by r | Set the offset to `in / r`; when reading a project, the in point is `Offset * r` |
 | Pan/Crop | Rotation is not applied through the script API the way you expect | Rotate by turning the crop rectangle the opposite way, or pre-render a transparent PNG |
 | Opening projects | `OpenProject` replaces the current project in the window | The generated script refuses to run on a project that already has tracks |
 | Render templates | Template names are localised and differ by version | The script picks an MP4 template matching the project size and frame rate, preferring one whose name contains `prefer_template` |

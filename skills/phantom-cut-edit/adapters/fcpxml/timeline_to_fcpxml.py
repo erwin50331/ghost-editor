@@ -193,6 +193,35 @@ def pair_up(events, tracks, rate):
     return pairs
 
 
+def repeat_past_end(e, d, rate):
+    """[event], or the pieces that repeat the file from its start where the event uses more than the file holds. VEGAS
+    does this by itself; Final Cut skips such a clip or shows black. Every piece starts and ends on a whole frame."""
+    speed, src_in, total = float(e.get("speed", 1) or 1), float(e.get("in", 0) or 0), d["duration"]
+    start = snap(e["start"], rate)
+    end = max(snap(e["start"] + e["length"], rate), start + 1 / rate)
+    if d["image"] or not d["known"] or total * float(rate) < speed:           # nothing to measure, or under one frame long
+        return [e]
+    over = src_in + float(end - start) * speed - total
+    if src_in >= 0 and over <= 1.5 / float(d["rate"]):
+        return [e]
+    if 0 < over <= 1.5 * speed / float(rate) and src_in >= over:                  # only rounding, at a high speed: start a touch earlier
+        return [{**e, "in": src_in - over}]
+    pieces, at, pos = [], start, src_in % total
+    while at < end:
+        frames = math.floor((total - pos) / speed * float(rate) + 0.01)       # whole frames left before the file ends
+        if frames:
+            stop = min(end, at + frames / rate)
+            pieces.append({**e, "start": float(at), "length": float(stop - at), "in": pos, "fade_in": 0, "fade_out": 0})
+            at = stop
+        pos = 0.0
+    pieces[0]["fade_in"], pieces[-1]["fade_out"] = e.get("fade_in", 0), e.get("fade_out", 0)
+    note = (f"{os.path.basename(e['file'])} at {e['start']}s needs {src_in:.2f}s to {src_in + float(end - start) * speed:.2f}s of a file that is "
+            f"{total:.2f}s long; repeated from its start ({len(pieces)} piece{'s' if len(pieces) > 1 else ''}), as VEGAS does. Not intended? Change its in point or length")
+    if note not in warnings:                                                  # once for a shot and its own sound
+        warnings.append(note)
+    return pieces
+
+
 def timecode(frames, nominal):
     """Frame count -> non-drop timecode."""
     s, f = divmod(frames, nominal)
@@ -268,10 +297,15 @@ def build(tl, base=None, app="finalcut"):
 
     total = max([e["start"] + e["length"] for e in tl["events"]] + [0.1])
     clips = []
-    pairs = pair_up(tl["events"], tracks, seq_rate)
+    events = []
+    for e in sorted(tl["events"], key=lambda x: x["start"]):
+        media = e["type"] in ("video", "audio", "music") and e.get("file") and e["track"] in lane
+        events += repeat_past_end(e, asset(e["file"], e["type"]), seq_rate) if media else [e]
+    events.sort(key=lambda x: x["start"])
+    pairs = pair_up(events, tracks, seq_rate)
     merged = {id(a) for a in pairs.values()}
     ctx = {"asset": asset, "rate": seq_rate, "W": W, "H": H, "tracks": tinfo, "envs": envs, "pairs": pairs, "app": app}
-    for e in sorted(tl["events"], key=lambda x: x["start"]):
+    for e in events:
         if id(e) in merged:
             continue
         if e["track"] not in lane:
@@ -465,9 +499,6 @@ def clip_xml(tl, e, ln, ctx):
     src_end = src_in + float(length * speed)
     if not d["known"]:
         d["duration"] = max(d["duration"], src_end)          # nothing to measure: at least cover what is used
-    elif src_end > d["duration"] + 1.5 / float(d["rate"]):
-        warnings.append(f"{os.path.basename(e['file'])} at {e['start']}s is used up to {src_end:.2f}s "
-                        f"but is only {d['duration']:.2f}s long")
     grid = d["rate"] if d["video"] else Fraction(48000)
     at = d["start"] + snap(src_in, grid)
     timing = conform_xml(d["rate"], rate) if d["video"] else ""
@@ -479,7 +510,7 @@ def clip_xml(tl, e, ln, ctx):
         timing = "<timeMap>" + "".join(f'<timept time="{out(tick(v / speed))}" value="{out(tick(v))}" interp="linear"/>'
                                        for v in (d["start"], end)) + "</timeMap>"
         at = tick(at / speed)
-        warnings.append(f"speed {float(speed):g} at {e['start']}s: check it in the editor (retiming import differs between apps)")
+        warnings.append(f"speed {float(speed):g} at {round(e['start'], 3)}s: check it in the editor (retiming import differs between apps)")
 
     pic = kind == "video"
     snd = ctx["pairs"].get(id(e)) if pic else e
