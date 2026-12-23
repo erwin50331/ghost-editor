@@ -28,12 +28,19 @@ Licensor: Ya-Yun Tsai (GitHub: erwin50331)
 
 ---
 
-Clarification by the Licensor
+Additional terms by the Licensor
 
-You may earn money with the Software, but you may not sell the Software itself.
+These terms are part of the license. Where they differ from the MIT License
+below, these terms apply.
+
+You may earn money with the Software, but you may not sell the Software itself
+or rename it and present it as your own.
 
 Permitted, no need to ask:
-- Use and modify the Software for free, and share it with others for free.
+- Use the Software for free, and change its contents to fit your needs, such as
+  the editing rules, the instructions for the AI, the code and the templates.
+- Share the original or your modified version with others for free, if you follow
+  "When you share it" below.
 - Edit your own videos with it. The videos are yours, and they may earn money.
 - Edit videos for clients or for your company with it, and charge for the
   editing.
@@ -50,10 +57,21 @@ Only with the Licensor's agreement first:
 - Paid services mainly about the Software, for example installing it for
   others, consulting or technical support.
 
+Not permitted, even for free:
+- Publishing the Software, original or modified, under another name or without
+  the original author's name, as if it were your own.
+
 Not permitted:
-- Selling the Software, whether original, modified or renamed.
+- Selling the Software, whether original or modified.
 - Putting it in a paid product, website or membership, so that others have to
   pay to use it.
+
+When you share it, original or modified:
+- Keep the name Phantom Cut. Mark a modified version as modified, for example
+  "Phantom Cut (modified by Alex)".
+- Credit the original author, Ya-Yun Tsai, and link to
+  https://github.com/erwin50331/phantom-cut.
+- Include this LICENSE file unchanged.
 
 ---
 
