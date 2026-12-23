@@ -1,7 +1,7 @@
 ---
 name: phantom-cut-edit
 description: Edit a creator's new video in their own style, section by section (and optionally cut vertical Shorts from it afterwards), from a style guide made with phantom-cut-learn. Use when the user wants help choosing songs, building shot lists, timing subtitles, making previews, or having an AI build a rough-cut timeline in their editing software (VEGAS tested; Final Cut Pro and DaVinci Resolve through FCPXML; others through adapters). The creator decides; the AI prepares and builds.
-license: MIT + Commons Clause (free to use, may not be sold). Copyright (c) 2026 erwin50331. Full text at https://github.com/erwin50331/phantom-cut/blob/main/LICENSE
+license: MIT + Commons Clause (free to use, may not be sold). Copyright (c) 2026 Ya-Yun Tsai (erwin50331). Full text at https://github.com/erwin50331/phantom-cut/blob/main/LICENSE
 ---
 
 # Phantom Cut: edit

@@ -1,7 +1,7 @@
 ---
 name: phantom-cut-learn
 description: Learn a creator's own editing style from their past finished videos and their own editing project files, and write a style guide an AI editor can follow. Use when the user wants an AI to learn how they edit, build a personal editing style guide, or analyze the music, pacing, text and sound effects of their own old projects. Works with any genre and editing software. Requires finished videos the user edited themselves and their own project files; not for beginners without finished work.
-license: MIT + Commons Clause (free to use, may not be sold). Copyright (c) 2026 erwin50331. Full text at https://github.com/erwin50331/phantom-cut/blob/main/LICENSE
+license: MIT + Commons Clause (free to use, may not be sold). Copyright (c) 2026 Ya-Yun Tsai (erwin50331). Full text at https://github.com/erwin50331/phantom-cut/blob/main/LICENSE
 ---
 
 # Phantom Cut: learn

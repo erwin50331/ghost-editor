@@ -24,7 +24,7 @@ phantom-cut-learn and phantom-cut-edit)
 
 License: MIT License
 
-Licensor: erwin50331
+Licensor: Ya-Yun Tsai (GitHub: erwin50331)
 
 ---
 
@@ -37,6 +37,8 @@ itself, or a modified, renamed or bundled copy of it, or paid access to it, is
 not permitted.
 
 Teaching the Software for free, for example in videos or articles, is permitted.
+Free means the audience does not have to pay; income from ads on such videos or
+articles is fine.
 A paid course, workshop or training that is mainly about the Software needs the
 Licensor's permission first. Mentioning or showing the Software as a minor part
 of a broader paid course is permitted.
@@ -45,7 +47,7 @@ of a broader paid course is permitted.
 
 MIT License
 
-Copyright (c) 2026 erwin50331
+Copyright (c) 2026 Ya-Yun Tsai (erwin50331)
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -67,6 +69,8 @@ SOFTWARE.
 
 ---
 
-Additional request (not a condition of the license above): please follow
+Additional requests (not conditions of the license above): when you teach or
+introduce the Software, please credit the author, Ya-Yun Tsai, and link to
+https://github.com/erwin50331/phantom-cut. Please also follow
 RESPONSIBLE_USE.md. The example style guide in examples/ is the author's own
 work and is included for reference.
