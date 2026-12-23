@@ -178,9 +178,9 @@ See [RESPONSIBLE_USE.md](RESPONSIBLE_USE.md).
 
 [MIT + Commons Clause](LICENSE): free to use, and all the source is public.
 
-- ✅ Use it, change it and share it for free. The videos you make are yours, including videos that earn money and videos you edit for clients.
-- ❌ Do not sell the toolkit itself, not even renamed, modified or bundled into a paid product.
-- 🎓 Teaching: free tutorials are welcome; please credit Ya-Yun Tsai and link to this repo. A paid course mainly about this toolkit needs my permission first.
+- ✅ **You can** use it, change it and share it for free. The videos you make are yours, including paid work and client videos. Free tutorials are welcome; please credit Ya-Yun Tsai and link to this repo.
+- ✉️ **Ask me first** about paid courses, one-to-one lessons or paid services (such as installation or consulting) that are mainly about this toolkit.
+- ❌ **You can't** sell the toolkit, even modified, renamed or bundled into a paid product.
 
 The [LICENSE](LICENSE) text is what counts. Please also follow the [responsible use terms](RESPONSIBLE_USE.md).
 The style guide in `examples/` belongs to its author and is provided for reference.

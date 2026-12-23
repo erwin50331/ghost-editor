@@ -30,25 +30,30 @@ Licensor: Ya-Yun Tsai (GitHub: erwin50331)
 
 Clarification by the Licensor
 
-Videos you make with the Software are yours. Using the Software to edit videos,
-including videos that earn money and videos you edit for clients or for your
-company, is not "Selling the Software" and is permitted. Selling the Software
-itself, or a modified, renamed or bundled copy of it, is not permitted.
+You may earn money with the Software, but you may not sell the Software itself.
 
-Unless the Licensor agrees first, you may not charge others for something that
-is mainly about the Software, such as access to it, courses, workshops,
-one-to-one lessons, hosting, consulting or technical support. For example, a
-paid "Complete Phantom Cut Class" is not permitted without that agreement.
-Fees for editing videos with the Software are not covered by this paragraph.
+Permitted, no need to ask:
+- Use and modify the Software for free, and share it with others for free.
+- Edit your own videos with it. The videos are yours, and they may earn money.
+- Edit videos for clients or for your company with it, and charge for the
+  editing.
+- Teach others how to use it for free, for example in videos or articles.
+  Income from ads is fine, as long as the audience does not have to pay.
+- Show it in a small part of a broader paid course about video editing, for
+  example a short segment in a ten-lesson course. The course must credit the
+  original author, Ya-Yun Tsai, and link to
+  https://github.com/erwin50331/phantom-cut.
 
-Teaching the Software for free, for example in videos or articles, is permitted.
-Free means the audience does not have to pay; income from ads on such videos or
-articles is fine.
+Only with the Licensor's agreement first:
+- Paid courses or one-to-one lessons mainly about the Software, for example a
+  "Complete Phantom Cut Class".
+- Paid services mainly about the Software, for example installing it for
+  others, consulting or technical support.
 
-Mentioning or showing the Software as a minor part of a broader paid course (for
-example, a short demonstration in a ten-lesson editing course) is permitted,
-provided that the course credits the original author, Ya-Yun Tsai, and links to
-https://github.com/erwin50331/phantom-cut.
+Not permitted:
+- Selling the Software, whether original, modified or renamed.
+- Putting it in a paid product, website or membership, so that others have to
+  pay to use it.
 
 ---
 
@@ -77,7 +82,7 @@ SOFTWARE.
 ---
 
 Additional requests (not conditions of the license above): when you teach or
-introduce the Software for free, please also credit the author, Ya-Yun Tsai, and link to
-https://github.com/erwin50331/phantom-cut. Please also follow
+introduce the Software for free, please credit the author, Ya-Yun Tsai, and link
+to https://github.com/erwin50331/phantom-cut. Please also follow
 RESPONSIBLE_USE.md. The example style guide in examples/ is the author's own
 work and is included for reference.
