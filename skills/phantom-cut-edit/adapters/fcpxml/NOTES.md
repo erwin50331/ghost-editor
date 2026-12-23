@@ -10,7 +10,6 @@ on macOS or Windows (Resolve). Say which one with `--app finalcut` (the default)
   started one source frame late. Not yet tried with a whole real episode.
 - **Final Cut Pro 13.0.1 (macOS 27): imported and exported** with the same test timeline (December 2026), without errors or warnings.
   Cut points, 2x speed, source timecode, fades, title position, Chinese text, ducking, muted halves and markers came out right.
-  Known gap: the shadow of a title with an outline stays hidden behind the outline.
   Not yet tried with a whole real episode, nor at other frame rates than 29.97. The output also validates against Apple's FCPXML 1.10 DTD, and the way speed
   changes, frame rates, timecode, fades, photos and positions are written was compared with files Final Cut Pro exported itself.
 

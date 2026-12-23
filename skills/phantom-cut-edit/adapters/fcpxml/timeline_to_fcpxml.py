@@ -432,7 +432,8 @@ def clip_xml(tl, e, ln, ctx):
             attrs += [f'strokeColor="{rgba(st.get("outline_color", [0, 0, 0, 1]))}"',
                       f'strokeWidth="-{float(st["outline"]) * 0.3 * 1080 / 720:.1f}"']
         if st.get("shadow") and ctx["app"] != "resolve":
-            attrs += ['shadowColor="0 0 0 0.75"', 'shadowOffset="5 315"']
+            # Far enough to show beside the outline: in Final Cut (13.0) an offset of 5 stays hidden behind it.
+            attrs += ['shadowColor="0 0 0 0.75"', f'shadowOffset="{size * 20 / 108:.4g} 315"', f'shadowBlurRadius="{size * 8 / 108:.4g}"']
         text = escape(clean(e["text"]).replace("|", "\n"))
         blend = opacity_xml(e.get("fade_in", st.get("fade_in", 0)), e.get("fade_out", st.get("fade_out", 0)), length, handles=True)
         if st.get("background"):
