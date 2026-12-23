@@ -180,6 +180,7 @@ See [RESPONSIBLE_USE.md](RESPONSIBLE_USE.md).
 
 - ✅ Use it, change it and share it for free. The videos you make are yours, including videos that earn money and videos you edit for clients.
 - ❌ Do not sell the toolkit itself, not even renamed, modified or bundled into a paid product.
+- 🎓 Teaching: free tutorials are welcome. A paid course mainly about this toolkit needs my permission first.
 
 The [LICENSE](LICENSE) text is what counts. Please also follow the [responsible use terms](RESPONSIBLE_USE.md).
 The style guide in `examples/` belongs to its author and is provided for reference.
