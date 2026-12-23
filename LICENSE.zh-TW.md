@@ -12,7 +12,7 @@ Phantom Cut 採用 **MIT + Commons Clause** 授權：免費公開，但不可以
 - 用它剪自己的影片。影片是你的，可以拿去營利。
 - 用它幫客戶或公司剪片，並收取剪輯費用。
 - 免費教大家怎麼用，例如拍影片、寫文章。有廣告收入也沒關係，只要觀眾不用付費就能看。
-- 在範圍更廣的收費課程裡，順帶介紹或示範它。例如一門剪輯課有十堂，其中一小段示範這套工具。
+- 在範圍更廣的收費課程裡，順帶介紹或示範它，但要註明原作者 Ya-Yun Tsai，並附上 [GitHub 連結](https://github.com/erwin50331/phantom-cut)。例如一門剪輯課有十堂，其中一小段示範這套工具。
 
 ## ❌ 不可以
 
@@ -35,7 +35,7 @@ Phantom Cut 採用 **MIT + Commons Clause** 授權：免費公開，但不可以
 
 ## 另外的請求
 
-- 教學或介紹這套工具時，請註明作者 Ya-Yun Tsai，並附上 [GitHub 連結](https://github.com/erwin50331/phantom-cut)。
+- 免費教學或介紹這套工具時，也請註明作者 Ya-Yun Tsai，並附上 [GitHub 連結](https://github.com/erwin50331/phantom-cut)。
 - 請一併遵守[負責任使用](RESPONSIBLE_USE.md)。
 
 這兩點是作者的請求，不是授權條件。
