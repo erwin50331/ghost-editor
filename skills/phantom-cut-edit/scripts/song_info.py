@@ -26,7 +26,7 @@ def main():
         sys.exit("phantom-cut-learn is not next to this skill; copy both skill folders to the same place")
     sys.path.insert(0, LEARN)
     try:
-        import librosa
+        from audio_lib import librosa
         from music_cues import analyze_song
     except ImportError as e:
         sys.exit(f"{e.name} is not installed: pip install -r requirements.txt")

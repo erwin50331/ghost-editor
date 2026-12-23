@@ -19,7 +19,7 @@ python music_cues.py <style> [--music-tracks "A3,Background"]
 """
 import os, re, sys, csv, json, subprocess
 import numpy as np
-import librosa
+from audio_lib import librosa
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import style_dir, path
 

@@ -7,7 +7,7 @@ Writes style/work/<id>/{stats.json, audio_per_second.csv, timeline.png, frames/,
 import os, re, sys, json, csv, subprocess
 from concurrent.futures import ThreadPoolExecutor
 import numpy as np
-import librosa
+from audio_lib import librosa
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt

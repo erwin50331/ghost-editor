@@ -13,3 +13,4 @@ __pycache__/
 style/
 spend_ledger.json
 tools/private_terms.txt
+.numba_cache/
