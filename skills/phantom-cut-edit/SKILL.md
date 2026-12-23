@@ -39,7 +39,7 @@ this toolkit come from one travel vlogger; never apply their taste to someone el
 
    In the same message, list everything else as **defaults taken from the style guide**, one line each, and ask the
    creator to reply "OK" or change only what is wrong. For example: working order, length, pacing, opening hook,
-   music use (or none), subtitles and title cards, transitions, ending. Mark a default as "guessed" when the guide does not say.
+   music use (or none), subtitles and title cards, transitions, ending; with subtitles, also which language, and whether speech in another language is translated. Mark a default as "guessed" when the guide does not say.
    End the list with one open line: "Anything you want to do differently this time?" Their answer overrides the guide for this episode.
 
    The **working order** is one of these lines. Show its four options on that line so the creator can switch, and say
@@ -61,7 +61,7 @@ this toolkit come from one travel vlogger; never apply their taste to someone el
    | **1. Music first** | song → story to the song's length → timeline |
    | **2. Script and voice-over first** | `vo_align.py` (record the narration first if it is not done) → pictures and title cards to the voice → music under it |
    | **3. Story first** | story → timeline without music → measure each section → songs that fit its length and mood → place music, small picture trims |
-   | **4. Own way** | repeat the description back as numbered steps and get a yes. A common case is a **beat-driven montage** (song → beat grid from `librosa` → shots on beats) |
+   | **4. Own way** | repeat the description back as numbered steps and get a yes. A common case is a **beat-driven montage** (song → beat grid from `song_info.py --beats` → shots on beats) |
 
    Different sections may use different orders (for example a music-first travel montage, then a story-first dialogue scene).
    Ask when a section looks different from the usual. If their way of working is
@@ -133,7 +133,8 @@ Steps 1 and 2 swap places or change with the creator's working order (see "Befor
    otherwise the timing check cannot find them. In `text`, `|` is a line break; to show a bar on screen use `｜`.
 
    **Text styles, the first time.** Get them in this order: `style/timelines/<project>_text.csv` if it is there (VEGAS exports
-   write the exact font, size, colour and position; Final Cut and DaVinci exports the font, size and colours, there `size_pct` = `size_pt` / 10.8); ask the creator to read them from the old project; or measure a frame of the finished video: `size_pct` = height of a full
+   write the exact font, size, colour and position; Final Cut and DaVinci exports the font, size and colours, there `size_pct` = `size_pt` / 10.8, plus `line_spacing` and the fades; for VEGAS
+   the fades are in `<project>_events.csv`, in the row with the same track and start); ask the creator to read them from the old project; or measure a frame of the finished video: `size_pct` = height of a full
    CJK character (for Latin text: a capital letter divided by 0.7) / picture height x 100, `x` and `y` from the centre of the text
    (`y` counts from the bottom), colour from the middle of a stroke. Then put the preview next to the old frame, adjust until
    they match, and get the creator's yes. Mark measured values "measured", and keep them for the next section.
@@ -167,7 +168,8 @@ Steps 1 and 2 swap places or change with the creator's working order (see "Befor
 7. **Check the result yourself.** Read the log in `03_scripts/`, extract frames from the check render in `06_check/`
    (text size, position, overlaps, faces), measure loudness against the creator's old videos. Fix and re-run if needed.
    Do not ask the creator for screenshots.
-8. **Report** in a few lines with the preview, then start the next section.
+8. **Report** in a few lines with the preview. Name every shot in it that you flagged during inventory (a stranger's face, a child, a screen, a
+   number plate), with its time, so the creator can keep, blur or replace it; then start the next section.
 9. **Write down feedback.** Every comment from the creator becomes an entry in `creator_rules.md` the same day, marked "this episode only" or
    "from now on". A lasting change of taste also goes into the style guide, replacing the old line.
 

@@ -56,7 +56,7 @@ chapter of the guide and for `text_styles` when editing; they are exact, unlike 
 1. Open the library and click the project (the timeline, not the event) in the browser.
 2. File > Export XML...
 3. Keep the suggested version, save in `style/timelines`.
-The converter also writes `<project>_text.csv` with the words, font, size and colours of the titles (DaVinci too, when its export holds them).
+The converter also writes `<project>_text.csv` with the words, font, size, colours, line spacing and fades of the titles (DaVinci too, when its export holds them).
 
 **DaVinci Resolve**
 1. Open the project (a `.drp` must first be imported in the Project Manager: right-click > Import Project).

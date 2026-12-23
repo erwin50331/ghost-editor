@@ -190,12 +190,15 @@ class Reader:
             if x is not None:                                   # transform positions are percent of the picture height
                 mx, my = (float(v) for v in (move.get("position") or "0 0").split()[:2])
                 sx, sy = 0.5 + (x - 0.5) * scale + mx / 100 * h / w, 0.5 + (y - 0.5) * scale + my / 100
+        fi, fo = title_fades(el, t(el.get("start")), t(el.get("duration")))
+        spacing = 1 + float(g("lineSpacing") or 0) / float(g("fontSize") or 1)
         n = lambda v: "" if v is None else f"{v:.4f}"
         c = lambda k: ",".join(g(k).split())
         self.titles.append({"lane": lane, "start": float(lo), "row": [
             f"{float(lo):.4f}", f"{float(hi - lo):.4f}", words, g("font"), g("fontSize"), g("bold") == "1" or "bold" in g("fontFace").lower(), "1",
             n(x), n(y), c("fontColor"), f"{abs(float(g('strokeWidth') or 0)) / 0.45:.1f}", c("strokeColor"), bool(g("shadowColor")), c("backgroundColor"),
-            n(sx), n(sy), n(scale), n(turn), g("alignment"), move is not None and move.find("param") is not None]})
+            n(sx), n(sy), n(scale), n(turn), g("alignment"), move is not None and move.find("param") is not None,
+            f"{fi:.4f}", f"{fo:.4f}", f"{spacing:.3f}"]})
 
     def add_media(self, el, at, lo, hi, start, lane, enabled, rate, tm, speed, role, only=None):
         a = self.assets[el.get("ref")]
@@ -233,6 +236,21 @@ class Reader:
                                 "muted": not enabled, "rate": float(speed), "name": el.get("name", "")})
             if kind == "audio" and keys:
                 self.envelopes.append((len(self.events) - 1, keys))
+
+
+def title_fades(el, start, length):
+    """Fade in and out of a title in seconds, from fadeIn/fadeOut or from opacity keyframes that begin or end at 0."""
+    p = el.find("adjust-blend/param[@name='amount']")
+    if p is None:
+        return 0.0, 0.0
+    fi, fo = (float(t(x.get("duration"))) if x is not None else 0.0 for x in (p.find("fadeIn"), p.find("fadeOut")))
+    keys = [(float(t(k.get("time")) - start), float((k.get("value") or "0").split()[0])) for k in p.findall("keyframeAnimation/keyframe")]
+    if len(keys) > 1:
+        if not fi and keys[0][1] == 0 and keys[1][1] > 0:
+            fi = keys[1][0]
+        if not fo and keys[-1][1] == 0 and keys[-2][1] > 0:
+            fo = float(length) - keys[-2][0]
+    return max(fi, 0.0), max(fo, 0.0)
 
 
 def main():
@@ -311,7 +329,7 @@ def write(rd, name, out):
             w = csv.writer(f)
             w.writerow(["track_index", "track_name", "start_s", "length_s", "text", "font", "size_pt", "bold", "scale", "x", "y", "color_rgba",
                         "outline", "outline_rgba", "shadow", "background_rgba", "screen_x", "screen_y", "screen_scale", "rotation_deg",
-                        "align", "animated"])
+                        "align", "animated", "fade_in_s", "fade_out_s", "line_spacing"])
             for e in sorted(rd.titles, key=lambda x: x["start"]):
                 w.writerow([index.get(("video", e["lane"]), ""), f"V lane {e['lane']}"] + e["row"])
         print(f"{name}: {len(rd.titles)} titles -> {text_path}")

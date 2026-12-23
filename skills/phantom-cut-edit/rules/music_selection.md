@@ -9,16 +9,22 @@ Follow the working order at the top of `creator_rules.md`.
 
 **Music last.** The section is already cut. Measure its length and its emotional shape (where it is quiet, where the
 reveal or the joke lands, where speech is dense). Look for songs with a continuous stretch at least that long whose changes
-fall near those moments, using the song analysis (sections, loudest part, BPM). Make only small picture trims so the key
+fall near those moments, using the song analysis below (`--fit <seconds>`). Make only small picture trims so the key
 change lands. If nothing fits, say so and offer a different song, a different section length, or an edit of the song.
 
-**Beat-driven montage.** Choose the song first, get its beat times with librosa, and put cuts on beats or half-beats.
+**Beat-driven montage.** Choose the song first, get its beat times (`song_info.py <song> --beats`), and put cuts on beats or half-beats.
 
 **Script or voice-over first.** Music sits under the voice: choose songs that still carry when lowered a lot
 (steady groove, little vocal), and lift them in the gaps between sentences. `02_sections/vo_plan.json` gives every
 gap in the narration. A section change in the script is a natural place for a new song.
 
 ## Offering candidates
+Measure the songs first; the file name does not tell where a song gets loud:
+```
+python scripts/song_info.py <folder or song files>
+```
+It prints length, BPM, sections and the loudest part. Mood, instruments and "sounds good" are not measured: say when you are guessing.
+
 Offer three unless the creator wants more, fewer, or wants to pick the songs themselves. For each one give:
 - title and artist, and where it comes from (the creator's library or a music service)
 - BPM, length, mood, main instruments

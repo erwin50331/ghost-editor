@@ -38,6 +38,7 @@ One row per title. Columns: `track_index`, `track_name`, `start_s`, `length_s`, 
 `screen_x`, `screen_y`, `screen_scale`, `rotation_deg` (where the title really is after Pan/Crop and Track Motion; `screen_scale` multiplies `size_pt`),
 `align` (`left`, `center`, `right`: `screen_x` is the left edge, the centre or the right edge of the text), `animated` (`True` when Pan/Crop has
 several keyframes: the values are those nearest the middle of the title; check one frame).
+From FCPXML also `fade_in_s`, `fade_out_s` and `line_spacing` (1 = normal, as in `text_styles`); from VEGAS the fades are in `_events.csv`, in the row with the same track and start.
 
 From FCPXML, `size_pt` / 10.8 is the percent of the picture height (`size_pct` in `phantom-cut-edit`), `outline` can be copied to `text_styles` as it is, and the position is only filled in for Final Cut's
 Basic Title, where it is approximate (take `screen_x` and `screen_y`: the clip may have been moved after the title was placed). Other title templates have their own layout: measure a frame.
