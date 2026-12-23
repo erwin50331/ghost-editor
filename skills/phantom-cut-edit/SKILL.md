@@ -81,6 +81,8 @@ python scripts/init_episode.py <path>/<episode> --style <path>/style/style_guide
 ├── 05_songs/          candidate songs per section (A_, B_, C_)
 └── 06_check/          previews and the editor's check renders (rolling, short)
 ```
+Paths in these files are complete paths. When the episode, footage or music moves to another folder, drive or computer, run
+`python scripts/moved.py <episode> --from <old folder> --to <new folder>` for each folder that moved, then make the editor file again.
 
 ## Workflow
 The commands below are written from this skill's own folder, the one with this file in it. From anywhere else use the full path, for example
@@ -165,7 +167,7 @@ Steps 1 and 2 swap places or change with the creator's working order (see "Befor
    for what is approximate (title size and position, text background boxes) and what to do when clips are offline.
    Premiere Pro, CapCut and other editors have no adapter yet. Say so at the start, and give the creator a shot list plus the
    preview to place clips by hand: `python scripts/shot_list.py <section json>`. See `adapters/README.md`.
-7. **Check the result yourself.** Read the log in `03_scripts/`, extract frames from the check render in `06_check/`
+7. **Check the result yourself.** With VEGAS, read the log in `03_scripts/` (the other editors write none). Extract frames from the check render in `06_check/`
    (text size, position, overlaps, faces), measure loudness against the creator's old videos. Fix and re-run if needed.
    Do not ask the creator for screenshots.
 8. **Report** in a few lines with the preview. Name every shot in it that you flagged during inventory (a stranger's face, a child, a screen, a

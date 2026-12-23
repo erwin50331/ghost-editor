@@ -50,8 +50,11 @@ A valid file can still import wrongly, so check the first section closely. If yo
   so the AI can inspect it, exactly as with VEGAS.
 
 ## If clips are offline (red in Final Cut, "Media Offline" in Resolve)
-- Media paths are absolute. To open the file on another computer, put the media in the folder of the `.fcpxml` (or below it)
-  and export with `--relative`; or relink in the app (Final Cut: File > Relink Files > Original Media).
+- Media paths are absolute, so a file made before the media moved points to the old place. Run `scripts/moved.py` (see SKILL.md,
+  "Folders") and export again, or relink in the app (Final Cut: File > Relink Files > Original Media).
+- To hand the timeline and its media to somebody else as one folder: copy the media into it, point a copy of the timeline JSON at those copies, and export with
+  `--out <that folder>/<name>.fcpxml --relative`. `--relative` only works for media in the folder of the `.fcpxml` or below it, so not
+  for the usual `03_scripts/`. Resolve has not been tried with relative paths; use full paths there.
 - The free version of Resolve on Windows may not decode 10-bit H.265 (many GoPro, phone and mirrorless files). The clip is then
   offline although the import is right. Try an H.264 file to tell the two apart.
 
