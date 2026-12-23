@@ -12,7 +12,7 @@
 
 - **學你的風格**：AI 看你的舊片、讀你的剪輯專案檔，整理出一本你專屬的風格指南。
 - **照你的風格剪新片**：選歌、排鏡頭、對字幕、出預覽，一段一段改到你點頭。
-- **時間軸自己排好**：每段定稿後，VEGAS 跑一行指令就排好；DaVinci 用匯入檔（用測試素材實測過）；Final Cut 也用匯入檔（還沒在軟體裡實測）；其他軟體給你鏡頭表，照著手動排。
+- **時間軸自己排好**：每段定稿後，VEGAS 跑一行指令就排好；Final Cut 和 DaVinci 用匯入檔（都用測試素材在軟體裡實測過）；其他軟體給你鏡頭表，照著手動排。
 - **長片剪完，順便切 Shorts**：先問你要什麼風格，再從原始素材重剪直式短片，字幕對準人聲，封面和標題也一起做。任何類型的影片都適用。
 - **免費公開**，不綁 AI 廠商。剪出來的影片可以營利，但不可以拿這套工具去賣（[授權說明](LICENSE.zh-TW.md)）。
 
@@ -158,7 +158,7 @@ AI 看成片聽不出用了哪首歌、從第幾秒開始、放多大聲，專�
 |---|---|
 | VEGAS Pro 21 | ✅ 已實測（C# 腳本，一行指令執行；輸出建議用 Intel QSV 範本） |
 | DaVinci Resolve（Mac、Windows） | 🧪 有轉接程式，用 FCPXML 匯入匯出。已在 21.2.2 免費版（Windows）用測試素材實際匯入並輸出過；時間軸標記要另外匯入一個檔案，還沒用整支真的影片測過，見 [說明](skills/phantom-cut-edit/adapters/fcpxml/NOTES.md) |
-| Final Cut Pro（Mac） | 🧪 用同一套轉接程式。**還沒在軟體裡實際匯入過**，只照 Apple 官方格式和公開的 Final Cut 匯出檔比對過；格式正確不代表匯入一定正確，請先拿一小段試，見 [說明](skills/phantom-cut-edit/adapters/fcpxml/NOTES.md) |
+| Final Cut Pro（Mac） | 🧪 用同一套轉接程式。已在 13.0.1 用測試素材實際匯入並輸出過；還沒用整支真的影片測過，請先拿一小段試，見 [說明](skills/phantom-cut-edit/adapters/fcpxml/NOTES.md) |
 | Premiere Pro | 🧪 學風格：可以讀它匯出的 XML（File > Export > Final Cut Pro XML），只用範例檔測過，還沒用真的專案測過。自動排時間軸：還沒有轉接程式，可以匯出鏡頭表（CSV）手動排 |
 | 剪映／CapCut | ✋ 沒有公開腳本介面，最後一步匯出鏡頭表（CSV），照著手動排 |
 

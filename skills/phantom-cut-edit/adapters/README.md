@@ -7,7 +7,7 @@ check MP4 so the AI can inspect the result itself.
 | Editor | How a timeline gets in | Status |
 |---|---|---|
 | VEGAS Pro 21 | C# script (`ScriptPortal.Vegas`), run with `vegas210.exe -SCRIPT:"file.cs"` | **tested**: `vegas/timeline_to_vegas.py` |
-| Final Cut Pro | Import the FCPXML from `fcpxml/timeline_to_fcpxml.py` (File > Import > XML) | written, validated against Apple's FCPXML 1.10 DTD and compared with files Final Cut exported; **not yet imported in the app** |
+| Final Cut Pro | Import the FCPXML from `fcpxml/timeline_to_fcpxml.py` (File > Import > XML) | imported and exported in Final Cut Pro 13.0.1 with test clips; not yet with a whole episode |
 | DaVinci Resolve | The same script with `--app resolve` (File > Import > Timeline; markers come in through a separate `.edl`). The scripting API (`MediaPool.AppendToTimeline`) could also be used | imported and rendered in the free version 21.2.2 (Windows) with test clips; not yet with a whole episode |
 | Premiere Pro | No adapter yet. Premiere does not read .fcpxml; it reads the older Final Cut Pro 7 XML (xmeml), or use ExtendScript/UXP (`track.overwriteClip`, `clip.inPoint`). Until then use the shot list, as for CapCut | no adapter |
 | CapCut / 剪映 | No public scripting API. Place clips by hand from the shot list (`python scripts/shot_list.py <section json>` writes a CSV) and the preview MP4 | not tested |

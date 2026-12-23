@@ -12,7 +12,7 @@ About page: https://phantom-cut-skills.pages.dev/
 
 - **Learns your style**: the AI watches your old videos, reads your editing project files and writes a style guide that is yours alone.
 - **Edits your next episode in that style**: it picks songs, builds shot lists, times the subtitles and renders previews, section by section, until you approve.
-- **Builds the timeline for you**: once a section is approved, one command lays it out in VEGAS. DaVinci gets an import file (tried in the app with test clips), and so does Final Cut (not yet tried in the app); for other software you get a shot list to place by hand.
+- **Builds the timeline for you**: once a section is approved, one command lays it out in VEGAS. Final Cut and DaVinci get an import file (both tried in the app with test clips); for other software you get a shot list to place by hand.
 - **Cuts Shorts from the finished video**: asks what style you want, re-cuts vertical Shorts from the original footage, times subtitles to the voice, and drafts the cover and title too. Works for any genre.
 - **Free**, and not tied to any AI company. You can earn money from your videos, but you may not sell the toolkit itself ([license](LICENSE)).
 
@@ -163,7 +163,7 @@ Everything goes through a neutral timeline JSON; only the last step is specific 
 |---|---|
 | VEGAS Pro 21 | ✅ tested (C# script run with one command; use an Intel QSV render template on recent NVIDIA drivers) |
 | DaVinci Resolve (macOS, Windows) | 🧪 adapter included, importing and exporting FCPXML. Imported and rendered in the free version 21.2.2 on Windows with test clips. Timeline markers come in through a second file; not yet tried with a whole real video. See [notes](skills/phantom-cut-edit/adapters/fcpxml/NOTES.md) |
-| Final Cut Pro (macOS) | 🧪 the same adapter. **Not yet imported in the app**: only checked against Apple's DTD and against published Final Cut exports. A valid file can still import wrongly, so try one short section first; see [notes](skills/phantom-cut-edit/adapters/fcpxml/NOTES.md) |
+| Final Cut Pro (macOS) | 🧪 the same adapter. Imported and exported in version 13.0.1 with test clips; not yet tried with a whole real video, so try one short section first; see [notes](skills/phantom-cut-edit/adapters/fcpxml/NOTES.md) |
 | Premiere Pro | 🧪 learning your style: reads its XML export (File > Export > Final Cut Pro XML), tested on sample files only, not on a real project. Building the timeline: no adapter yet; export a shot list (CSV) and place clips by hand |
 | CapCut | ✋ no public scripting API; export a shot list (CSV) and place clips by hand |
 

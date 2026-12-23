@@ -160,7 +160,7 @@ Steps 1 and 2 swap places or change with the creator's working order (see "Befor
    Pass the creator's own program: the two files differ. It writes a new `.fcpxml` in `03_scripts/`, and for Resolve also a `_markers.edl` when
    the timeline has markers; pass on the import steps it prints. The creator imports it (Final Cut: File > Import > XML; Resolve:
    File > Import > Timeline) and exports a short low-quality check render into `06_check/` with the section's name.
-   DaVinci Resolve has been tried with test clips only, Final Cut not at all yet: say so, start with one short section, and read `adapters/fcpxml/NOTES.md`
+   Final Cut Pro and DaVinci Resolve have been tried with test clips only, not with a whole episode: say so, start with one short section, and read `adapters/fcpxml/NOTES.md`
    for what is approximate (title size and position, text background boxes) and what to do when clips are offline.
    Premiere Pro, CapCut and other editors have no adapter yet. Say so at the start, and give the creator a shot list plus the
    preview to place clips by hand: `python scripts/shot_list.py <section json>`. See `adapters/README.md`.

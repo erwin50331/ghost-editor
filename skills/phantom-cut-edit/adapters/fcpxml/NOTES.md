@@ -8,7 +8,10 @@ on macOS or Windows (Resolve). Say which one with `--app finalcut` (the default)
   (December 2026). Media links, cut points, 2x speed, source timecode, muted halves, ducking, fades, title position, Chinese text
   and outlines came out right. Title shadows and markers need the detour described below. Known gap: a 60 fps clip in a 29.97 project
   started one source frame late. Not yet tried with a whole real episode.
-- **Final Cut Pro: not yet imported by this project.** The output validates against Apple's FCPXML 1.10 DTD, and the way speed
+- **Final Cut Pro 13.0.1 (macOS 27): imported and exported** with the same test timeline (December 2026), without errors or warnings.
+  Cut points, 2x speed, source timecode, fades, title position, Chinese text, ducking, muted halves and markers came out right.
+  Known gap: the shadow of a title with an outline stays hidden behind the outline.
+  Not yet tried with a whole real episode, nor at other frame rates than 29.97. The output also validates against Apple's FCPXML 1.10 DTD, and the way speed
   changes, frame rates, timecode, fades, photos and positions are written was compared with files Final Cut Pro exported itself.
 
 A valid file can still import wrongly, so check the first section closely. If you try it, please report what you see.
