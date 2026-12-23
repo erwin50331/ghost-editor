@@ -40,7 +40,7 @@ One row per title. Columns: `track_index`, `track_name`, `start_s`, `length_s`, 
 several keyframes: the values are those nearest the middle of the title; check one frame).
 
 From FCPXML, `size_pt` / 10.8 is the percent of the picture height (`size_pct` in `phantom-cut-edit`), `outline` can be copied to `text_styles` as it is, and the position is only filled in for Final Cut's
-Basic Title, where it is approximate. Other title templates have their own layout: measure a frame.
+Basic Title, where it is approximate (take `screen_x` and `screen_y`: the clip may have been moved after the title was placed). Other title templates have their own layout: measure a frame.
 
 Then map each project to its finished video in `style/timelines/map.json`:
 `{"MyTrip2024": "my_trip_2024"}` where the right side is the video's file name in `style/videos/` without extension.

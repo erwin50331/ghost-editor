@@ -32,7 +32,6 @@ sys.path.insert(0, os.path.join(HERE, "..", "vegas"))
 from timeline_to_vegas import DEFAULT_STYLE, text_height  # same text defaults for every editor
 
 BASIC_TITLE = (".../Titles.localized/Bumper:Opener.localized/Basic Title.localized/Basic Title.moti")
-POSITION_KEY = "9999/999166631/999166633/1/100/101"
 IMAGE_EXT = (".jpg", ".jpeg", ".png", ".tif", ".tiff", ".bmp", ".webp", ".heic")
 warnings = []
 _ts = [0]
@@ -302,29 +301,38 @@ def build(tl, base=None):
 
 
 def volume_xml(e, track, env, at, length):
-    """adjust-volume with base gain, track envelope keyframes and fades; `at` is the clip's own start time, and
-    keyframes run on from it in timeline seconds."""
+    """adjust-volume with base gain, track envelope and fades; `at` is the clip's own start time, and keyframes run on
+    from it in timeline seconds. The fades are written as volume keyframes, not as fadeIn/fadeOut handles, because
+    DaVinci Resolve (21.2) ignores those handles on sound."""
     base = float(e.get("gain", 1)) * float(track.get("gain", 1))
     fi, fo = fades(e.get("fade_in"), e.get("fade_out"), length)
-    a, b = e["start"], e["start"] + e["length"]
-    keys = []
-    if env:
-        pts = [a] + [t for t, _ in env if a < t < b] + [b]
-        vals = [env_value(env, t) for t in pts]
-        if any(abs(v - vals[0]) > 1e-6 for v in vals) or abs(vals[0] - 1) > 1e-6:
-            for t, v in zip(pts, vals):
-                keys.append(f'<keyframe time="{out(tick(at + Fraction(t - a)))}" value="{db(base * v):.2f}dB"/>')
-    if abs(base - 1) < 1e-6 and not keys and not fi and not fo:
-        return ""
-    inner = ""
+    first = Fraction(e["start"]).limit_denominator(1_000_000)
+    flat = not env or all(abs(env_value(env, float(first + t)) - 1) < 1e-6
+                          for t in [Fraction(0), length] + [Fraction(p) - first for p, _ in env if 0 < p - first < length])
+    if flat and not fi and not fo:
+        return "" if abs(base - 1) < 1e-6 else f'<adjust-volume amount="{db(base):.2f}dB"></adjust-volume>'
+
+    def level(t):
+        v = 1.0 if flat else env_value(env, float(first + t))
+        if fi and t < fi:
+            v *= float(t / fi)
+        if fo and t > length - fo:
+            v *= float((length - t) / fo)
+        return v
+
+    # Volume moves in a straight line between keyframes in dB, so a fade needs a few points to sound like a fade.
+    steps = lambda f: [Fraction(n, 100) for n in ((0, 10, 25, 50, 75, 100) if f > Fraction(1, 5) else (0, 50, 100))]
+    times = {Fraction(0), Fraction(length)}
     if fi:
-        inner += f'<fadeIn type="easeIn" duration="{out(fi)}"/>'
+        times |= {fi * k for k in steps(fi)}
     if fo:
-        inner += f'<fadeOut type="easeOut" duration="{out(fo)}"/>'
-    if keys:
-        inner += "<keyframeAnimation>" + "".join(keys) + "</keyframeAnimation>"
-    param = f'<param name="amount">{inner}</param>' if inner else ""
-    return f'<adjust-volume amount="{db(base):.2f}dB">{param}</adjust-volume>'
+        times |= {length - fo * k for k in steps(fo)}
+    if not flat:
+        times |= {Fraction(p) - first for p, _ in env if 0 < p - first < length}
+    keys = {tick(at + t): f"{db(base * level(t)):.2f}dB" for t in sorted(times)}
+    return (f'<adjust-volume amount="{db(base):.2f}dB"><param name="amount"><keyframeAnimation>'
+            + "".join(f'<keyframe time="{out(t)}" value="{v}"/>' for t, v in keys.items())
+            + "</keyframeAnimation></param></adjust-volume>")
 
 
 def fades(fi, fo, length):
@@ -334,14 +342,16 @@ def fades(fi, fo, length):
     return tick(fi * k), tick(fo * k)
 
 
-def opacity_xml(fi, fo, length, at=Fraction(0), retimed=False):
-    """Video fade in/out on adjust-blend; `at` is the clip's own start time."""
+def opacity_xml(fi, fo, length, at=Fraction(0), handles=False):
+    """Video fade in/out on adjust-blend; `at` is the clip's own start time. `handles` writes fadeIn/fadeOut, the way
+    Final Cut writes fades on titles and photos. DaVinci Resolve (21.2) needs that there: of opacity keyframes on a
+    title or a photo it keeps only the first, so a title that fades in would stay invisible."""
     fi, fo = fades(fi, fo, length)
     if not fi and not fo:
         return ""
-    if retimed:      # fade handles: no keyframe times that a speed change could move
-        k = (f'<fadeIn type="linear" duration="{out(fi)}"/>' if fi else "") + (
-            f'<fadeOut type="linear" duration="{out(fo)}"/>' if fo else "")
+    if handles:
+        k = (f'<fadeIn type="easeIn" duration="{out(fi)}"/>' if fi else "") + (
+            f'<fadeOut type="easeOut" duration="{out(fo)}"/>' if fo else "")
         return f'<adjust-blend amount="1"><param name="amount">{k}</param></adjust-blend>'
     k = []
     if fi:
@@ -374,8 +384,10 @@ def clip_xml(tl, e, ln, ctx):
     if kind == "text":
         st = resolve_style(tl, e)
         size = text_height(st, H) * 1080                                                    # Basic Title sizes are 1080p-based
-        dx = (float(st["x"]) - 0.5) * 1080 * W / H
-        dy = (float(st["y"]) - 0.5) * 1080
+        # Placed with the clip's transform (percent of the picture height, both ways). DaVinci Resolve ignores the
+        # Position parameter of the title itself and would leave every subtitle in the middle of the picture.
+        dx, dy = (float(st["x"]) - 0.5) * 100 * W / H, (float(st["y"]) - 0.5) * 100
+        move = f'<adjust-transform position="{dx:.4g} {dy:.4g}"/>' if abs(dx) > 1e-6 or abs(dy) > 1e-6 else ""
         face = st.get("font_face") or ("Bold" if st.get("bold") else "Regular")
         attrs = [f'font={attr(st["font"])}', f'fontSize="{size:.1f}"',
                  f'fontFace={attr(face)}', f'fontColor="{rgba(st["color"])}"',
@@ -393,20 +405,19 @@ def clip_xml(tl, e, ln, ctx):
         text = escape(clean(e["text"]).replace("|", "\n"))
         _ts[0] += 1
         tsid = f"ts{_ts[0]}"
-        blend = opacity_xml(e.get("fade_in", st.get("fade_in", 0)), e.get("fade_out", st.get("fade_out", 0)), length)
+        blend = opacity_xml(e.get("fade_in", st.get("fade_in", 0)), e.get("fade_out", st.get("fade_out", 0)), length, handles=True)
         if st.get("background"):
             warnings.append(f"text {e['text'][:20]!r}: background box not exported (add a shape or Custom title in the editor)")
         return (f'<title ref="title" {place} start="0s" name={label}>'
-                f'<param name="Position" key="{POSITION_KEY}" value="{dx:.1f} {dy:.1f}"/>'
                 f'<text><text-style ref="{tsid}">{text}</text-style></text>'
-                f'<text-style-def id="{tsid}"><text-style {" ".join(attrs)}/></text-style-def>{blend}</title>')
+                f'<text-style-def id="{tsid}"><text-style {" ".join(attrs)}/></text-style-def>{move}{blend}</title>')
 
     if "file" not in e:
         warnings.append(f"{kind} event at {e['start']}s has no file; skipped")
         return "<!-- skipped event without file -->"
     d = ctx["asset"](e["file"], kind)
     if kind == "image" or d["image"]:
-        blend = opacity_xml(e.get("fade_in"), e.get("fade_out"), length)
+        blend = opacity_xml(e.get("fade_in"), e.get("fade_out"), length, handles=True)
         return f'<video ref="{d["id"]}" {place} start="0s" name={label}>{blend}</video>'
 
     speed = Fraction(float(e.get("speed", 1) or 1)).limit_denominator(10000)
@@ -441,7 +452,7 @@ def clip_xml(tl, e, ln, ctx):
         return "<!-- skipped: no sound in file -->"
     role = blend = volume = ""
     if pic:
-        blend = opacity_xml(e.get("fade_in"), e.get("fade_out"), length, at, retimed)
+        blend = opacity_xml(e.get("fade_in"), e.get("fade_out"), length, at, handles=retimed)      # retimed: no keyframe times that the speed could move
     if snd:
         track = ctx["tracks"][snd["track"]]
         sfx = track.get("role") == "sfx" or any(k in snd["track"].lower() for k in ("sfx", "effect", "音效"))

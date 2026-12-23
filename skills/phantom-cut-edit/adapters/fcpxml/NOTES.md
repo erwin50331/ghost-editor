@@ -3,8 +3,14 @@
 `timeline_to_fcpxml.py` writes FCPXML 1.10 for **Final Cut Pro** (10.6 or newer) and **DaVinci Resolve** (18 or newer),
 on macOS or Windows (Resolve).
 
-**Status: not yet imported in either app by this project.** The output validates against Apple's FCPXML 1.10 DTD, and the
-way speed changes, frame rates, timecode, fades and photos are written was compared with files Final Cut Pro exported itself.
+**Status**
+- **DaVinci Resolve 21.2.2 (free version, Windows): imported and rendered** with a 26-second test timeline made of synthetic clips
+  (December 2026). Media links, cut points, 2x speed, source timecode, muted halves, ducking, fades, title position, Chinese text
+  and outlines came out right. Known gaps: markers and title shadows do not arrive, and a 60 fps clip in a 29.97 project
+  started one source frame late. Not yet tried with a whole real episode.
+- **Final Cut Pro: not yet imported by this project.** The output validates against Apple's FCPXML 1.10 DTD, and the way speed
+  changes, frame rates, timecode, fades, photos and positions are written was compared with files Final Cut Pro exported itself.
+
 A valid file can still import wrongly, so check the first section closely. If you try it, please report what you see.
 
 ## What is written
@@ -16,18 +22,21 @@ A valid file can still import wrongly, so check the first section closely. If yo
   [Resolve ignores `srcEnable`](https://github.com/jelloshooter848/ReCut/pull/83). In Resolve a sound taken from a video
   file may therefore show an extra, invisible picture clip.
 - Lengths, clip volume, track volume and volume envelopes (folded into each clip's volume keyframes, since Final Cut has
-  no track volume), audio fades, video and title fades.
+  no track volume), video, photo and title fades. Audio fades are written as volume keyframes too, not as fade handles,
+  because Resolve ignores the handles; to change such a fade, move the keyframes.
 - Start and end of every event are rounded to whole frames of the project, so clips that touch in the timeline touch here too.
 - In points, including the start timecode the camera wrote into the file (drop-frame and non-drop), read with ffprobe.
 - Speed changes at a constant rate, written the way Final Cut writes them. Check them; retiming import differs between apps.
 - Files with another frame rate than the project play at real speed (rate conforming off).
 - Audio roles: `music` for music events, `effects` for tracks named SFX/effects, `dialogue` for the rest.
-- Markers and regions (regions become markers with a duration). Resolve probably does not show them.
+- Markers and regions (regions become markers with a duration). Resolve does not show them.
 
 ## What is approximate or missing
 - **Titles** use Final Cut's Basic Title. Font, colour, outline, shadow and alignment are set; **give the size as
   `size_pct`** (percent of the picture height; the point size of a Basic Title / 1080 x 100). `size` is read as VEGAS points and
   comes out much larger. Position and outline width are approximate: check the first section and adjust `text_styles`.
+  The position is the transform of the title clip (Inspector > Transform), not the Position field of the title, which Resolve ignores.
+  Resolve drops the shadow; use an outline when the text must stay readable there.
 - **Fonts** must exist on the computer that opens the file. A Mac usually has no Microsoft JhengHei; use for example
   `PingFang TC`. If the weight has another name than Regular or Bold, set `"font_face": "Semibold"` in the style.
 - **Text background boxes** are not exported (a warning is printed). Add a shape or your own title template.
