@@ -167,6 +167,14 @@ Everything goes through a neutral timeline JSON; only the last step is specific 
 | Premiere Pro | 🧪 learning your style: reads its XML export (File > Export > Final Cut Pro XML), tested on sample files only, not on a real project. Building the timeline: no adapter yet; export a shot list (CSV) and place clips by hand |
 | CapCut | ✋ no public scripting API; export a shot list (CSV) and place clips by hand |
 
+**Test record (December 2026)**
+
+| Final Cut Pro 13.0.1 (macOS) | DaVinci Resolve 21.2.2, free version (Windows) |
+|---|---|
+| ![The test timeline after importing it into Final Cut Pro](docs/images/test-finalcut.jpg) | ![The same frame, rendered by DaVinci Resolve](docs/images/test-davinci.jpg) |
+
+<sub>↑ One test timeline, stopped on the same frame: imported into Final Cut Pro on the left, rendered by DaVinci Resolve on the right. The pictures are test cards, not real footage; the seconds and frame numbers on them show whether every cut landed in the right place.</sub>
+
 ## 🤝 Responsible use
 
 - Use it only on your own work or work you have permission to use.

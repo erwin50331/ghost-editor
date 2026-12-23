@@ -162,6 +162,14 @@ AI 看成片聽不出用了哪首歌、從第幾秒開始、放多大聲，專�
 | Premiere Pro | 🧪 學風格：可以讀它匯出的 XML（File > Export > Final Cut Pro XML），只用範例檔測過，還沒用真的專案測過。自動排時間軸：還沒有轉接程式，可以匯出鏡頭表（CSV）手動排 |
 | 剪映／CapCut | ✋ 沒有公開腳本介面，最後一步匯出鏡頭表（CSV），照著手動排 |
 
+**實測紀錄（2026 年 12 月）**
+
+| Final Cut Pro 13.0.1（Mac） | DaVinci Resolve 21.2.2 免費版（Windows） |
+|---|---|
+| ![測試時間軸匯入 Final Cut Pro 後的畫面](docs/images/test-finalcut.jpg) | ![DaVinci Resolve 輸出的同一格畫面](docs/images/test-davinci.jpg) |
+
+<sub>↑ 同一條測試時間軸，左邊是匯入 Final Cut Pro 的畫面，右邊是 DaVinci Resolve 輸出的影片，停在同一格。畫面是測試用的色塊，不是真的影片；上面的秒數和格數用來核對有沒有剪在對的位置。</sub>
+
 ## 🤝 負責任使用
 
 - 只用在你自己的作品，或已取得授權的作品。
