@@ -216,11 +216,14 @@ def main():
         if s:
             report("cards_apart", f"card and subtitle on screen together at {max(c['start'], s['start']):.2f}s: '{c['text']}' / '{s['text']}'")
 
-    n_checked = 0
+    n_checked = silent_subs = 0
     for s in subs if checks["subtitle_early"] != "off" else []:
         src = s.get("source"); where = f"at {s['start']:.2f}s: '{s['text']}'"
+        if "source" in s and src is None:
+            silent_subs += 1; continue                    # written as "source": null: a note nobody says
         if not src:
-            warns.append(f"NOT CHECKED: subtitle without source {where}"); continue
+            warns.append(f"NOT CHECKED: subtitle without source {where}. Add the clip and time where it is said, "
+                         "or \"source\": null if nobody says it (a note about the picture)"); continue
         clip = C.clip_id(clips, src["file"]); rows, words = tr.get(src["file"]); at = src["at"]
         if any(abs(at - x) < 0.06 for x in ver.get(f"{clip}|{s['text']}", [])):
             n_checked += 1; continue
@@ -289,7 +292,7 @@ def main():
             report("black_gap", f"no picture for {s - t:.2f}s at {t:.2f}s")
         t = max(t, e)
 
-    print(f"{tl['name']}: {len(ev)} events, {len(subs)} subtitles ({n_checked} timing-checked)")
+    print(f"{tl['name']}: {len(ev)} events, {len(subs)} subtitles ({n_checked} timing-checked" + (f", {silent_subs} marked as not spoken)" if silent_subs else ")"))
     changed = {k: v for k, v in checks.items() if v != DEFAULT_CHECKS[k]}
     if changed:
         print("  creator's own check settings:", ", ".join(f"{k}={v}" for k, v in changed.items()))

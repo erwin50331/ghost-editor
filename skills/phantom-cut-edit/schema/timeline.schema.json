@@ -73,8 +73,8 @@
           "style": {"type": "string", "description": "For type text: a key of text_styles."},
           "overrides": {"$ref": "#/$defs/textStyle"},
           "source": {
-            "type": "object",
-            "description": "For subtitles: the clip and in-clip time where the words are spoken. Used by check_timeline.py to make sure no subtitle appears before the voice.",
+            "type": ["object", "null"],
+            "description": "For subtitles: the clip and in-clip time where the words are spoken; null for a subtitle nobody says, such as a note about the picture. Used by check_timeline.py to make sure no subtitle appears before the voice.",
             "properties": {"file": {"type": "string"}, "at": {"type": "number"},
                            "spoken": {"type": "string", "description": "The words exactly as they are in the transcript, when the subtitle says it differently (translated, shortened, corrected). The check looks for these instead of the subtitle text."}}
           }
@@ -103,7 +103,7 @@
       "properties": {
         "font": {"type": "string"},
         "font_face": {"type": "string", "description": "Optional weight name for Final Cut, for example Semibold. Default: Bold or Regular."},
-        "fallback_font": {"type": "string", "description": "Used for characters the main font lacks."},
+        "fallback_font": {"type": "string", "description": "Used for the characters in fallback_chars, which the main font lacks. Only the VEGAS adapter reads it; Final Cut, Resolve and the preview pick a substitute font themselves, so look at such a title there."},
         "bold": {"type": "boolean"},
         "size": {"type": "number", "description": "Point size as VEGAS Titles & Text shows it. For any other editor use size_pct."},
         "size_pct": {"type": "number", "description": "Text size in percent of the picture height; the same look in every editor. Wins over size. Measure it on a frame of an old video, or: point size shown in the old project / height that size is based on x 100 (Final Cut Basic Title: 1080)."},
