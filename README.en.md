@@ -176,7 +176,12 @@ See [RESPONSIBLE_USE.md](RESPONSIBLE_USE.md).
 
 ## 📄 License
 
-Code and documents: [MIT](LICENSE), used together with the [responsible use terms](RESPONSIBLE_USE.md).
+[MIT + Commons Clause](LICENSE): free to use, and all the source is public.
+
+- ✅ Use it, change it and share it for free. The videos you make are yours, including videos that earn money and videos you edit for clients.
+- ❌ Do not sell the toolkit itself, not even renamed, modified or bundled into a paid product.
+
+The [LICENSE](LICENSE) text is what counts. Please also follow the [responsible use terms](RESPONSIBLE_USE.md).
 The style guide in `examples/` belongs to its author and is provided for reference.
 
 ---

@@ -26,7 +26,7 @@ Phantom Cut 是讓創作者延續**自己的**風格，不是拿來複製別人�
 None of this can stop someone determined to misuse open files. It makes the intended use clear and puts responsibility
 where it belongs. Learning techniques from others is normal and fine; style in general is not protected, but footage, music and identity are.
 
-開源的檔案擋不住存心濫用的人。這些設計是讓正當用途清楚、責任寫明。向別人學手法很正常；風格本身通常不受保護，但影片、音樂和身分受保護。
+公開的檔案擋不住存心濫用的人。這些設計是讓正當用途清楚、責任寫明。向別人學手法很正常；風格本身通常不受保護，但影片、音樂和身分受保護。
 
 ## Privacy ｜ 隱私
 

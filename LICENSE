@@ -1,3 +1,39 @@
+"Commons Clause" License Condition v1.0
+
+The Software is provided to you by the Licensor under the License, as defined
+below, subject to the following condition.
+
+Without limiting other conditions in the License, the grant of rights under
+the License will not include, and the License does not grant to you, the right
+to Sell the Software.
+
+For purposes of the foregoing, "Sell" means practicing any or all of the
+rights granted to you under the License to provide to third parties, for a fee
+or other consideration (including without limitation fees for hosting or
+consulting/ support services related to the Software), a product or service
+whose value derives, entirely or substantially, from the functionality of the
+Software. Any license notice or attribution required by the License must also
+include this Commons Clause License Condition notice.
+
+Software: Phantom Cut (the phantom-cut repository, including the skills
+phantom-cut-learn and phantom-cut-edit)
+
+License: MIT License
+
+Licensor: erwin50331
+
+---
+
+Clarification by the Licensor
+
+Videos you make with the Software are yours. Using the Software to edit videos,
+including videos that earn money and videos you edit for clients or for your
+company, is not "Selling the Software" and is permitted. Selling the Software
+itself, or a modified, renamed or bundled copy of it, or paid access to it, is
+not permitted.
+
+---
+
 MIT License
 
 Copyright (c) 2026 erwin50331
@@ -21,6 +57,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ---
-Additional request (not a condition of the MIT license above): please follow
+
+Additional request (not a condition of the license above): please follow
 RESPONSIBLE_USE.md. The example style guide in examples/ is the author's own
 work and is included for reference.
