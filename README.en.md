@@ -14,7 +14,7 @@ About page: https://phantom-cut-skills.pages.dev/
 - **Edits your next episode in that style**: it picks songs, builds shot lists, times the subtitles and renders previews, section by section, until you approve.
 - **Builds the timeline for you**: once a section is approved, one command lays it out in VEGAS. Final Cut and DaVinci get an import file (not yet tried in the apps); for other software you get a shot list to place by hand.
 - **Cuts Shorts from the finished video**: asks what style you want, re-cuts vertical Shorts from the original footage, times subtitles to the voice, and drafts the cover and title too. Works for any genre.
-- **Free**, and not tied to any AI company.
+- **Free**, and not tied to any AI company. You can earn money from your videos, but you may not sell the toolkit itself ([license](LICENSE)).
 
 **You direct. The AI edits.** What you say now always comes first; the style guide is only a starting point. Want to try something you have never done? Just say so. Habits from my own vlogs are marked as examples and are not applied to you.
 
