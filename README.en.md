@@ -163,7 +163,7 @@ Everything goes through a neutral timeline JSON; only the last step is specific 
 |---|---|
 | VEGAS Pro 21 | ✅ tested (C# script run with one command; use an Intel QSV render template on recent NVIDIA drivers) |
 | DaVinci Resolve (macOS, Windows) | 🧪 adapter included, importing and exporting FCPXML. Imported and rendered in the free version 21.2.2 on Windows with test clips. Timeline markers come in through a second file; not yet tried with a whole real video. See [notes](skills/phantom-cut-edit/adapters/fcpxml/NOTES.md) |
-| Final Cut Pro (macOS) | 🧪 the same adapter. Imported and exported in version 13.0.1 with test clips; not yet tried with a whole real video, so try one short section first; see [notes](skills/phantom-cut-edit/adapters/fcpxml/NOTES.md) |
+| Final Cut Pro (macOS) | 🧪 the same adapter. Version 13.0.1 imported and exported the full timeline of a 33-minute video (with stand-in footage); no video has been edited in it from start to finish yet, so try one short section first; see [notes](skills/phantom-cut-edit/adapters/fcpxml/NOTES.md) |
 | Premiere Pro | 🧪 learning your style: reads its XML export (File > Export > Final Cut Pro XML), tested on sample files only, not on a real project. Building the timeline: no adapter yet; export a shot list (CSV) and place clips by hand |
 | CapCut | ✋ no public scripting API; export a shot list (CSV) and place clips by hand |
 
