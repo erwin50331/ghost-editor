@@ -6,7 +6,7 @@
 
 ![Type a note and the AI re-edits the video](docs/images/demo.en.webp)
 
-[![Phantom Cut about page](docs/images/phantom-cut-site.jpg)](https://phantom-cut-skills.pages.dev/en/)
+[![Phantom Cut about page](docs/images/phantom-cut-site.en.jpg)](https://phantom-cut-skills.pages.dev/en/)
 
 About page: https://phantom-cut-skills.pages.dev/en/
 
