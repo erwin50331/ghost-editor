@@ -4,11 +4,11 @@
 
 **Let your AI learn how you edited your past videos, then edit your next one in your style, under your direction.**
 
-![Type a note and the AI re-edits the video](docs/images/demo.en.webp)
-
 [![Phantom Cut about page](docs/images/phantom-cut-site.en.jpg)](https://phantom-cut-skills.pages.dev/en/)
 
 About page: https://phantom-cut-skills.pages.dev/en/
+
+![Type a note and the AI re-edits the video](docs/images/demo.en.webp)
 
 ## ✨ What it does
 

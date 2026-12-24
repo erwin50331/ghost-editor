@@ -4,11 +4,11 @@
 
 **讓你的 AI 先看懂你過去怎麼剪片，再照你的指示，用你的風格剪新的一集。**
 
-![打一句意見，AI 就改好這一段影片](docs/images/demo.zh-TW.webp)
-
 [![Phantom Cut 介紹網站](docs/images/phantom-cut-site.jpg)](https://phantom-cut-skills.pages.dev/)
 
 介紹網站：https://phantom-cut-skills.pages.dev/
+
+![打一句意見，AI 就改好這一段影片](docs/images/demo.zh-TW.webp)
 
 ## ✨ 它能幫你做什麼
 
